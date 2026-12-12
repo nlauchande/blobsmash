@@ -409,13 +409,43 @@ html.is-sorting * {
 }
 
 .file__thumb {
+  appearance: none;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 3.5rem;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
   background: var(--paper);
   color: var(--muted);
+  cursor: pointer;
+}
+
+.file__thumb:disabled {
+  cursor: default;
+}
+
+.file__thumb[data-shows='page'] {
+  background: none;
+}
+
+.file__thumb canvas,
+.page__sheet canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(26 24 34 / 14%),
+    0 1px 3px rgb(26 24 34 / 14%);
+}
+
+.file__thumb:hover:not(:disabled) canvas {
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 1px 3px rgb(26 24 34 / 14%);
 }
 
 .file__body {
@@ -433,6 +463,88 @@ html.is-sorting * {
 .file__meta {
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+.file__toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: -0.15rem 0 -0.15rem -0.3rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.3rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.file__toggle:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.file__toggle svg {
+  transition: transform 120ms ease;
+}
+
+.file__toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.file__pages {
+  grid-column: 1 / -1;
+  max-height: 21rem;
+  margin: 0.5rem 0 0 0.25rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.file__pages--empty {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: 0.75rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.page__sheet {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 8rem;
+}
+
+/* Until a page is drawn, hold its place with a blank sheet. */
+.page__sheet:empty::before {
+  content: '';
+  width: 5.65rem;
+  height: 8rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--surface) 70%, var(--line));
+}
+
+.page__number {
+  font: 500 0.72rem/1 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .file__tools {

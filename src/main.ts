@@ -1,6 +1,7 @@
 import './style.css';
 import { formatBytes, plural, toPdfFilename } from './format';
 import { inspect, merge } from './pdf/client';
+import { openPreview, type Preview } from './pdf/preview';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
 
@@ -10,7 +11,20 @@ interface Item {
   status: 'checking' | 'ready' | 'error';
   pageCount?: number;
   error?: string;
+  /** First page, drawn once the file has been read. */
+  thumb?: HTMLCanvasElement;
+  /** Whether the strip of page previews is open. */
+  expanded?: boolean;
 }
+
+interface Panel {
+  element: HTMLElement;
+  observer: IntersectionObserver;
+  preview: Promise<Preview>;
+}
+
+const THUMB_BOX = { width: 44, height: 56 };
+const PAGE_BOX = { width: 96, height: 128 };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -34,6 +48,7 @@ let items: Item[] = [];
 let merging = false;
 let downloadUrl: string | undefined;
 const rows = new Map<string, HTMLLIElement>();
+const panels = new Map<string, Panel>();
 
 // ── Adding files ───────────────────────────────────────────────────────────
 
@@ -56,6 +71,7 @@ async function check(item: Item): Promise<void> {
     if (result.ok) {
       item.status = 'ready';
       item.pageCount = result.pageCount;
+      queueThumb(item);
     } else {
       item.status = 'error';
       item.error = result.message;
@@ -65,6 +81,89 @@ async function check(item: Item): Promise<void> {
     item.error = "Couldn't read this file.";
   }
   if (items.includes(item)) render();
+}
+
+// ── Previews ───────────────────────────────────────────────────────────────
+
+// Thumbnails are a nicety: if pdf.js can't draw a file, the row keeps its
+// generic icon and the file still merges.
+let thumbQueue: Promise<void> = Promise.resolve();
+
+function queueThumb(item: Item): void {
+  thumbQueue = thumbQueue.then(async () => {
+    if (!items.includes(item)) return;
+    try {
+      const preview = await openPreview(item.file);
+      try {
+        const canvas = document.createElement('canvas');
+        await preview.renderPage(1, canvas, THUMB_BOX);
+        item.thumb = canvas;
+        if (items.includes(item)) render();
+      } finally {
+        preview.close(); // don't keep every file open in pdf.js
+      }
+    } catch {
+      // Keep the icon.
+    }
+  });
+}
+
+function openPanel(item: Item, row: HTMLLIElement): void {
+  const element = document.createElement('div');
+  element.className = 'file__pages';
+  element.id = `pages-${item.id}`;
+
+  const grid = document.createElement('ol');
+  grid.className = 'pages';
+  grid.setAttribute('aria-label', `Pages of ${item.file.name}`);
+  element.append(grid);
+
+  const preview = openPreview(item.file);
+  preview.catch(() => {
+    element.textContent = "Previews aren't available for this file. It will still be merged.";
+    element.classList.add('file__pages--empty');
+  });
+
+  // Only draw pages as they scroll into view; a 500-page file shouldn't
+  // render 500 canvases up front.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const tile = entry.target as HTMLElement;
+        const canvas = document.createElement('canvas');
+        preview
+          .then((p) => p.renderPage(Number(tile.dataset.page), canvas, PAGE_BOX))
+          .then(
+            () => tile.querySelector('.page__sheet')!.replaceChildren(canvas),
+            () => tile.classList.add('is-blank'),
+          );
+      }
+    },
+    { root: element, rootMargin: '160px 0px' },
+  );
+
+  for (let page = 1; page <= (item.pageCount ?? 0); page++) {
+    const tile = document.createElement('li');
+    tile.className = 'page';
+    tile.dataset.page = String(page);
+    tile.innerHTML = `<span class="page__sheet"></span><span class="page__number">${page}</span>`;
+    grid.append(tile);
+    observer.observe(tile);
+  }
+
+  row.append(element);
+  panels.set(item.id, { element, observer, preview });
+}
+
+function closePanel(id: string): void {
+  const panel = panels.get(id);
+  if (!panel) return;
+  panel.observer.disconnect();
+  panel.preview.then((p) => p.close()).catch(() => undefined);
+  panel.element.remove();
+  panels.delete(id);
 }
 
 /** Files from a drop, ignoring folders (which browsers hand over as empty pseudo-files). */
@@ -122,10 +221,12 @@ function createRow(item: Item): HTMLLIElement {
   row.innerHTML = `
     <button class="file__grip" type="button">${icons.grip}</button>
     <span class="file__index" aria-hidden="true"></span>
-    <div class="file__thumb"></div>
+    <button class="file__thumb" type="button" data-action="pages" tabindex="-1" aria-hidden="true"></button>
     <div class="file__body">
       <p class="file__name"></p>
-      <p class="file__meta"></p>
+      <p class="file__meta">
+        <button class="file__toggle" type="button" data-action="pages" aria-expanded="false" aria-controls="pages-${item.id}"><span></span>${icons.chevron}</button><span class="file__detail"></span>
+      </p>
     </div>
     <div class="file__tools">
       <button class="icon-btn" type="button" data-action="up">${icons.up}</button>
@@ -149,13 +250,36 @@ function createRow(item: Item): HTMLLIElement {
 function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   row.dataset.status = item.status;
   row.querySelector('.file__index')!.textContent = String(index + 1);
-  row.querySelector('.file__thumb')!.innerHTML = item.status === 'error' ? icons.alert : icons.doc;
+
+  // Only touch the thumbnail when what it shows changes, so a drawn canvas
+  // isn't thrown away on every re-render.
+  const thumb = row.querySelector<HTMLButtonElement>('.file__thumb')!;
+  const shows = item.status === 'error' ? 'alert' : item.thumb ? 'page' : 'icon';
+  if (thumb.dataset.shows !== shows) {
+    thumb.dataset.shows = shows;
+    if (shows === 'page') thumb.replaceChildren(item.thumb!);
+    else thumb.innerHTML = shows === 'alert' ? icons.alert : icons.doc;
+  }
+  thumb.disabled = item.status !== 'ready';
+  thumb.title = item.status === 'ready' ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
 
   const size = formatBytes(item.file.size);
-  const meta = row.querySelector<HTMLElement>('.file__meta')!;
-  if (item.status === 'checking') meta.textContent = `Reading… · ${size}`;
-  else if (item.status === 'ready') meta.textContent = `${plural(item.pageCount ?? 0, 'page')} · ${size}`;
-  else meta.textContent = `${item.error} It will be skipped.`;
+  const toggle = row.querySelector<HTMLButtonElement>('.file__toggle')!;
+  const detail = row.querySelector<HTMLElement>('.file__detail')!;
+  toggle.hidden = item.status !== 'ready';
+  if (item.status === 'checking') {
+    detail.textContent = `Reading… · ${size}`;
+  } else if (item.status === 'ready') {
+    toggle.firstElementChild!.textContent = plural(item.pageCount ?? 0, 'page');
+    toggle.setAttribute('aria-expanded', String(Boolean(item.expanded)));
+    detail.textContent = `· ${size}`;
+  } else {
+    detail.textContent = `${item.error} It will be skipped.`;
+  }
+
+  const open = item.status === 'ready' && Boolean(item.expanded);
+  if (open && !panels.has(item.id)) openPanel(item, row);
+  else if (!open) closePanel(item.id);
 
   row.querySelector<HTMLButtonElement>('[data-action="up"]')!.disabled = merging || index === 0;
   row.querySelector<HTMLButtonElement>('[data-action="down"]')!.disabled =
@@ -168,6 +292,7 @@ function render(): void {
   const live = new Set(items.map((item) => item.id));
   for (const [id, row] of rows) {
     if (live.has(id)) continue;
+    closePanel(id);
     row.remove();
     rows.delete(id);
   }
@@ -262,6 +387,11 @@ list.addEventListener('click', (event) => {
   if (action === 'up') move(index, index - 1, 'up');
   else if (action === 'down') move(index, index + 1, 'down');
   else if (action === 'remove') remove(index);
+  else if (action === 'pages') {
+    const item = items[index]!;
+    item.expanded = !item.expanded;
+    render();
+  }
 });
 
 list.addEventListener('keydown', (event) => {

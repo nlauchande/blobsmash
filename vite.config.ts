@@ -1,3 +1,6 @@
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -32,11 +35,42 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * pdf.js loads fonts, character maps and image decoders at runtime. Copy them
+ * from the npm package into public/ so they are served from this site rather
+ * than a CDN. The folder is generated (and git-ignored), keyed on the pdf.js
+ * version so an upgrade refreshes it.
+ */
+function pdfjsAssets(): Plugin {
+  return {
+    name: 'blobsmash:pdfjs-assets',
+    buildStart() {
+      const require = createRequire(import.meta.url);
+      const manifest = require.resolve('pdfjs-dist/package.json');
+      const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as { version: string };
+      const source = dirname(manifest);
+      const target = join(import.meta.dirname, 'public', 'pdfjs');
+      const marker = join(target, '.version');
+      if (existsSync(marker) && readFileSync(marker, 'utf8') === version) return;
+
+      rmSync(target, { recursive: true, force: true });
+      for (const dir of ['cmaps', 'standard_fonts', 'iccs', 'wasm']) {
+        cpSync(join(source, dir), join(target, dir), {
+          recursive: true,
+          // QuickJS runs scripts embedded in PDFs; previews never do that.
+          filter: (path) => !/quickjs/i.test(path),
+        });
+      }
+      writeFileSync(marker, version);
+    },
+  };
+}
+
 export default defineConfig({
   // Relative asset paths, so the build works under /blobsmash/ on GitHub
   // Pages, at a custom domain root, or opened from any static host.
   base: './',
-  plugins: [contentSecurityPolicy()],
+  plugins: [contentSecurityPolicy(), pdfjsAssets()],
   worker: { format: 'es' },
   build: { target: 'es2022' },
 });

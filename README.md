@@ -10,6 +10,9 @@ PDF. **Nothing gets uploaded** — there is no server to upload to.
 blobsmash is a static page. Your files are read with the browser's File API
 and merged by [pdf-lib](https://pdf-lib.js.org/) running in a Web Worker in
 the same tab. The merged PDF is handed straight back to you as a download.
+Page thumbnails are drawn locally too, by
+[pdf.js](https://mozilla.github.io/pdf.js/), which is only loaded once you add
+a file.
 
 You don't have to take that on trust:
 
@@ -44,12 +47,18 @@ npm run build
 relative asset paths, so the output can be served from any folder on any
 static host.
 
+The fonts, character maps and image decoders pdf.js needs are copied from
+`node_modules` into `public/pdfjs/` by a small Vite plugin when you run `dev`
+or `build`, so they are self-hosted rather than fetched from a CDN. That
+folder is generated and git-ignored.
+
 ### Layout
 
 | Path | What lives there |
 | --- | --- |
 | `src/pdf/core.ts` | Inspecting and merging PDFs. Pure functions, unit tested. |
 | `src/pdf/worker.ts`, `client.ts` | Runs the core in a Web Worker so the page stays responsive. |
+| `src/pdf/preview.ts` | Page thumbnails via pdf.js, loaded on demand. |
 | `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
 | `src/main.ts` | The page: file list, reordering, merge and download. |
 | `tests/` | Vitest unit tests. |
