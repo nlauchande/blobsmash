@@ -65,13 +65,54 @@
 
       <p class="status" id="status" role="status"></p>
       <p class="sr-only" id="announcer" aria-live="polite"></p>
+
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">Built so your files stay yours</h2>
+        <ul class="how__grid">
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8 7.5 9.5 4.4-1.5 7.5-5 7.5-9.5V6z" />
+              <path d="m9 12 2.25 2.25L15.25 10" />
+            </svg>
+            <h3>Private by design</h3>
+            <p>
+              No uploads, no accounts, no cookies, no analytics. This site is only static files, so
+              there is no server that could receive your PDFs.
+            </p>
+          </li>
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+              <path d="M9.5 3.5v3m5-3v3m-5 11v3m5-3v3m-11-11h3m-3 5h3m11-5h3m-3 5h3" />
+            </svg>
+            <h3>Processed locally</h3>
+            <p>
+              Your browser reads, unlocks, previews and merges the files in this tab. Passwords you
+              type stay in memory and are gone when you close it.
+            </p>
+          </li>
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="m6.5 17.5 11-11" />
+            </svg>
+            <h3>Zero tokens</h3>
+            <p>
+              No AI model, no API keys, no sign-in, no usage credits. Nothing is sent away to be
+              processed, so there is nothing to meter, bill or leak.
+            </p>
+          </li>
+        </ul>
+        <p class="how__proof">
+          <strong>Check it yourself.</strong> The page is locked down so it can only fetch its own
+          code from this site. Open your browser's network tab and merge something: your files never
+          appear in it. Or
+          <a href="https://github.com/nlauchande/blobsmash#architecture" rel="noopener">read how it works</a>.
+        </p>
+      </section>
     </main>
 
     <footer class="foot">
-      <p>
-        No server, no accounts, no tracking. Your files are read by code running in this page and
-        never leave your device — the page is locked down so it can only talk to the site it was loaded from.
-      </p>
       <p>
         Free and open source under the MIT license.
         <a href="https://github.com/nlauchande/blobsmash" rel="noopener">Read the code</a>.
