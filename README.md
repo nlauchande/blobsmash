@@ -50,6 +50,38 @@ You don't have to take that on trust:
 
 One file's problem never blocks the rest of the merge.
 
+## Use it as a library
+
+The merge engine is also on npm, without the page around it. It works on
+bytes, so it runs in Node (22.13 or newer) as well as in a browser or worker.
+
+```bash
+npm install blobsmash
+```
+
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { mergePdfs, MergeSourceError } from 'blobsmash';
+
+try {
+  const { bytes, pageCount } = await mergePdfs([
+    { read: () => readFile('a.pdf') },
+    { read: () => readFile('b.pdf'), password: 'secret' },
+  ]);
+  await writeFile('merged.pdf', bytes);
+  console.log(`Merged ${pageCount} pages`);
+} catch (error) {
+  if (!(error instanceof MergeSourceError)) throw error;
+  // error.index is the file that stopped the merge; error.problem.reason is
+  // 'locked', 'wrong-password', 'damaged', 'not-pdf', and so on.
+  console.error(error.index, error.problem);
+}
+```
+
+`inspectPdf(bytes, options)` checks one file without merging it and returns
+its page count or the problem. Pass `allowPartial: true` to accept the
+surviving pages of a damaged file. The API is 0.x and may still change.
+
 ## Development
 
 Requires Node 22.13 or newer.

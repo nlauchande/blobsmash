@@ -1,31 +1,55 @@
 {
   "name": "blobsmash",
   "version": "0.1.0",
-  "description": "Merge PDFs entirely in your browser. Nothing gets uploaded.",
+  "description": "Merge PDFs locally, in the browser or in Node. Opens password-protected files and reports damaged ones instead of silently dropping pages.",
+  "keywords": [
+    "pdf",
+    "merge",
+    "combine",
+    "pdf-lib",
+    "client-side",
+    "privacy",
+    "encrypted-pdf"
+  ],
   "license": "MIT",
-  "private": true,
   "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "types": "./lib/index.d.ts",
+  "files": [
+    "lib"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nlauchande/blobsmash.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nlauchande/blobsmash/issues"
   },
   "homepage": "https://nlauchande.github.io/blobsmash/",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:lib": "node -e \"fs.rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.lib.json",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepack": "npm run build:lib"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
-    "@cantoo/pdf-lib": "^2.11.1",
-    "pdfjs-dist": "^6.5.438"
+    "@cantoo/pdf-lib": "^2.11.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "pdfjs-dist": "^6.5.438",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
