@@ -1,6 +1,7 @@
 import './style.css';
 import { formatBytes, plural, toPdfFilename } from './format';
 import { inspect, merge } from './pdf/client';
+import type { InspectResult, Problem } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
@@ -8,9 +9,17 @@ import { makeSortable } from './ui/sortable';
 interface Item {
   id: string;
   file: File;
-  status: 'checking' | 'ready' | 'error';
+  /** `locked` is waiting for a password; `error` can't be merged as it stands. */
+  status: 'checking' | 'ready' | 'locked' | 'error';
   pageCount?: number;
-  error?: string;
+  problem?: Problem | { reason: 'crashed' };
+  password?: string;
+  /** Encrypted at the source; the merged copy won't be. */
+  wasEncrypted?: boolean;
+  /** The user chose to merge a damaged file's surviving pages. */
+  allowPartial?: boolean;
+  /** How many pages a damaged file claims to have (more than `pageCount`). */
+  declaredPages?: number;
   /** First page, drawn once the file has been read. */
   thumb?: HTMLCanvasElement;
   /** Whether the strip of page previews is open. */
@@ -35,6 +44,8 @@ const dropHint = dropZone.querySelector<HTMLElement>('.drop__hint')!;
 const queue = $('queue');
 const summary = $('summary');
 const clearButton = $<HTMLButtonElement>('clear');
+const pruneButton = $<HTMLButtonElement>('prune');
+const notes = $('notes');
 const list = $<HTMLOListElement>('files');
 const actions = $<HTMLFormElement>('actions');
 const filename = $<HTMLInputElement>('filename');
@@ -66,22 +77,59 @@ function addFiles(files: Iterable<File>): void {
 }
 
 async function check(item: Item): Promise<void> {
+  const { file, password, allowPartial } = item;
   try {
-    const result = await inspect(item.file);
-    if (result.ok) {
-      item.status = 'ready';
-      item.pageCount = result.pageCount;
-      queueThumb(item);
-    } else {
-      item.status = 'error';
-      item.error = result.message;
-    }
+    applyResult(item, await inspect({ file, password, allowPartial }));
   } catch {
+    // The worker itself fell over, most likely out of memory.
     item.status = 'error';
-    item.error = "Couldn't read this file.";
+    item.problem = { reason: 'crashed' };
   }
   if (items.includes(item)) render();
 }
+
+function applyResult(item: Item, result: InspectResult | ({ ok: false } & Problem)): void {
+  if (result.ok) {
+    item.status = 'ready';
+    item.problem = undefined;
+    item.pageCount = result.pageCount;
+    item.wasEncrypted = result.wasEncrypted;
+    item.declaredPages = result.declaredPages;
+    if (!item.thumb) queueThumb(item);
+    return;
+  }
+  item.problem = result;
+  if (result.reason === 'locked' || result.reason === 'wrong-password') {
+    item.status = 'locked';
+    item.password = undefined;
+  } else {
+    item.status = 'error';
+  }
+}
+
+function describe(problem: Item['problem']): string {
+  switch (problem?.reason) {
+    case 'empty':
+      return 'This file is empty (0 bytes).';
+    case 'not-pdf':
+      return "This isn't a PDF.";
+    case 'locked':
+      return 'Password-protected. Enter the password to include it.';
+    case 'wrong-password':
+      return "That password didn't work. Try again.";
+    case 'unsupported-protection':
+      return "This PDF is protected in a way that can't be opened here, such as with a certificate.";
+    case 'damaged':
+      return problem.readablePages > 0
+        ? `Damaged: only ${problem.readablePages} of its ${problem.declaredPages ?? 'several'} pages can be read.`
+        : "This PDF is damaged and can't be read. Try downloading or exporting it again.";
+    default:
+      return "Couldn't read this file. It may be too large for this device.";
+  }
+}
+
+const isRecoverable = (item: Item) =>
+  item.status === 'error' && item.problem?.reason === 'damaged' && item.problem.readablePages > 0;
 
 // ── Previews ───────────────────────────────────────────────────────────────
 
@@ -90,10 +138,13 @@ async function check(item: Item): Promise<void> {
 let thumbQueue: Promise<void> = Promise.resolve();
 
 function queueThumb(item: Item): void {
+  // A damaged file's surviving pages may not line up with what pdf.js makes
+  // of it, so don't show previews that could mislead.
+  if (item.declaredPages) return;
   thumbQueue = thumbQueue.then(async () => {
     if (!items.includes(item)) return;
     try {
-      const preview = await openPreview(item.file);
+      const preview = await openPreview(item.file, item.password);
       try {
         const canvas = document.createElement('canvas');
         await preview.renderPage(1, canvas, THUMB_BOX);
@@ -113,12 +164,24 @@ function openPanel(item: Item, row: HTMLLIElement): void {
   element.className = 'file__pages';
   element.id = `pages-${item.id}`;
 
+  if (item.declaredPages) {
+    element.textContent = "Previews aren't shown for damaged files. Its readable pages will still be merged.";
+    element.classList.add('file__pages--empty');
+    row.append(element);
+    panels.set(item.id, {
+      element,
+      observer: new IntersectionObserver(() => undefined),
+      preview: Promise.reject(new Error('No preview for damaged files.')),
+    });
+    return;
+  }
+
   const grid = document.createElement('ol');
   grid.className = 'pages';
   grid.setAttribute('aria-label', `Pages of ${item.file.name}`);
   element.append(grid);
 
-  const preview = openPreview(item.file);
+  const preview = openPreview(item.file, item.password);
   preview.catch(() => {
     element.textContent = "Previews aren't available for this file. It will still be merged.";
     element.classList.add('file__pages--empty');
@@ -227,6 +290,13 @@ function createRow(item: Item): HTMLLIElement {
       <p class="file__meta">
         <button class="file__toggle" type="button" data-action="pages" aria-expanded="false" aria-controls="pages-${item.id}"><span></span>${icons.chevron}</button><span class="file__detail"></span>
       </p>
+      <form class="file__fix unlock" hidden>
+        <input type="password" name="password" autocomplete="off" placeholder="Password" required />
+        <button class="btn btn--small" type="submit">Unlock</button>
+      </form>
+      <div class="file__fix recover" hidden>
+        <button class="btn btn--small" type="button" data-action="recover"></button>
+      </div>
     </div>
     <div class="file__tools">
       <button class="icon-btn" type="button" data-action="up">${icons.up}</button>
@@ -244,6 +314,9 @@ function createRow(item: Item): HTMLLIElement {
   const grip = row.querySelector<HTMLElement>('.file__grip')!;
   grip.setAttribute('aria-label', `Reorder ${item.file.name}`);
   grip.title = 'Drag to reorder, or press the arrow keys';
+  row
+    .querySelector('.unlock input')!
+    .setAttribute('aria-label', `Password for ${item.file.name}`);
   return row;
 }
 
@@ -254,11 +327,18 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   // Only touch the thumbnail when what it shows changes, so a drawn canvas
   // isn't thrown away on every re-render.
   const thumb = row.querySelector<HTMLButtonElement>('.file__thumb')!;
-  const shows = item.status === 'error' ? 'alert' : item.thumb ? 'page' : 'icon';
+  const shows =
+    item.status === 'error'
+      ? 'alert'
+      : item.status === 'locked'
+        ? 'lock'
+        : item.status === 'ready' && item.thumb
+          ? 'page'
+          : 'doc';
   if (thumb.dataset.shows !== shows) {
     thumb.dataset.shows = shows;
     if (shows === 'page') thumb.replaceChildren(item.thumb!);
-    else thumb.innerHTML = shows === 'alert' ? icons.alert : icons.doc;
+    else thumb.innerHTML = icons[shows];
   }
   thumb.disabled = item.status !== 'ready';
   thumb.title = item.status === 'ready' ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
@@ -272,9 +352,34 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   } else if (item.status === 'ready') {
     toggle.firstElementChild!.textContent = plural(item.pageCount ?? 0, 'page');
     toggle.setAttribute('aria-expanded', String(Boolean(item.expanded)));
-    detail.textContent = `· ${size}`;
+    detail.textContent = [
+      '',
+      size,
+      item.wasEncrypted ? 'unlocked' : '',
+      item.declaredPages ? `${item.declaredPages - (item.pageCount ?? 0)} lost to damage` : '',
+    ]
+      .filter((part, i) => i === 0 || part)
+      .join(' · ')
+      .trimStart();
+  } else if (item.status === 'locked' || isRecoverable(item)) {
+    detail.textContent = describe(item.problem);
   } else {
-    detail.textContent = `${item.error} It will be skipped.`;
+    detail.textContent = `${describe(item.problem)} It will be skipped.`;
+  }
+
+  const unlock = row.querySelector<HTMLFormElement>('.unlock')!;
+  unlock.hidden = item.status !== 'locked';
+  for (const control of unlock.elements) (control as HTMLInputElement).disabled = merging;
+  const passwordInput = unlock.querySelector('input')!;
+  if (item.problem?.reason === 'wrong-password') passwordInput.setAttribute('aria-invalid', 'true');
+  else passwordInput.removeAttribute('aria-invalid');
+
+  const recover = row.querySelector<HTMLElement>('.recover')!;
+  recover.hidden = !isRecoverable(item);
+  if (!recover.hidden && item.problem?.reason === 'damaged') {
+    const button = recover.querySelector('button')!;
+    button.textContent = `Use the ${plural(item.problem.readablePages, 'readable page')}`;
+    button.disabled = merging;
   }
 
   const open = item.status === 'ready' && Boolean(item.expanded);
@@ -309,6 +414,7 @@ function render(): void {
   const ready = items.filter((item) => item.status === 'ready');
   const checking = items.some((item) => item.status === 'checking');
   const skipped = items.filter((item) => item.status === 'error').length;
+  const locked = items.filter((item) => item.status === 'locked').length;
   const pages = ready.reduce((sum, item) => sum + (item.pageCount ?? 0), 0);
 
   const empty = items.length === 0;
@@ -319,11 +425,25 @@ function render(): void {
   chooseButton.disabled = merging;
   dropHint.textContent = empty ? 'or drop them anywhere on this page' : 'or drop them anywhere';
   clearButton.disabled = merging;
+  pruneButton.disabled = merging;
+  pruneButton.hidden = skipped === 0;
   filename.disabled = merging;
+
+  notes.textContent = [
+    locked > 0
+      ? `${plural(locked, 'locked file')} will be left out unless you unlock ${locked === 1 ? 'it' : 'them'}.`
+      : '',
+    ready.some((item) => item.wasEncrypted)
+      ? "The merged PDF won't be password-protected."
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   summary.textContent = [
     plural(items.length, 'file'),
     pages > 0 ? plural(pages, 'page') : '',
+    locked > 0 ? `${locked} locked` : '',
     skipped > 0 ? `${skipped} skipped` : '',
   ]
     .filter(Boolean)
@@ -391,6 +511,39 @@ list.addEventListener('click', (event) => {
     const item = items[index]!;
     item.expanded = !item.expanded;
     render();
+  } else if (action === 'recover') {
+    const item = items[index]!;
+    item.allowPartial = true;
+    item.status = 'checking';
+    render();
+    rows.get(item.id)?.querySelector<HTMLElement>('.file__grip')?.focus();
+    void check(item);
+  }
+});
+
+// Unlocking a password-protected file.
+list.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.target as HTMLFormElement;
+  const item = items[indexOfRow(form)];
+  const input = form.querySelector<HTMLInputElement>('input')!;
+  if (!item || merging || !input.value) return;
+
+  item.password = input.value;
+  item.status = 'checking';
+  input.value = '';
+  render();
+  await check(item);
+
+  const row = rows.get(item.id);
+  if (!row) return;
+  const outcome = item.status as Item['status']; // `check` changed it; undo TS narrowing
+  if (outcome === 'locked') {
+    row.querySelector<HTMLInputElement>('.unlock input')?.focus();
+    announcer.textContent = `That password didn't open ${item.file.name}.`;
+  } else if (outcome === 'ready') {
+    row.querySelector<HTMLElement>('.file__toggle')?.focus();
+    announcer.textContent = `${item.file.name} unlocked.`;
   }
 });
 
@@ -404,6 +557,12 @@ list.addEventListener('keydown', (event) => {
 });
 
 makeSortable(list, { item: '.file', handle: '.file__grip', onMove: (from, to) => move(from, to) });
+
+pruneButton.addEventListener('click', () => {
+  items = items.filter((item) => item.status !== 'error');
+  render();
+  clearButton.focus();
+});
 
 clearButton.addEventListener('click', () => {
   items = [];
@@ -451,7 +610,7 @@ actions.addEventListener('submit', async (event) => {
 
   try {
     const outcome = await merge(
-      sources.map((item) => item.file),
+      sources.map(({ file, password, allowPartial }) => ({ file, password, allowPartial })),
       ({ done, total }) => {
         setProgress(done / (total + 1)); // the last slice is writing the output
         mergeButton.textContent =
@@ -476,10 +635,9 @@ actions.addEventListener('submit', async (event) => {
       status.append(again);
     } else {
       const culprit = sources[outcome.index]!;
-      culprit.status = 'error';
-      culprit.error = outcome.message;
+      applyResult(culprit, { ok: false, ...outcome.problem });
       setStatus(
-        `${culprit.file.name} couldn't be merged, so nothing was downloaded. It's now marked to be skipped — merge again to continue without it.`,
+        `${culprit.file.name} couldn't be merged, so nothing was downloaded. It has been flagged in the list — merge again to continue without it.`,
         'error',
       );
     }

@@ -226,6 +226,13 @@ main {
   box-shadow: none;
 }
 
+.btn--small {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.75rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+}
+
 .btn--quiet {
   min-height: 2rem;
   padding: 0.2rem 0.6rem;
@@ -334,6 +341,23 @@ main {
   padding-left: 0.25rem;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+.queue__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.notes {
+  margin-top: 0.75rem;
+  padding-left: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.notes:empty {
+  display: none;
 }
 
 .files {
@@ -549,6 +573,49 @@ html.is-sorting * {
 
 .file__tools {
   display: flex;
+}
+
+.file__fix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.4rem 0.15rem;
+}
+
+.unlock input {
+  flex: 0 1 12rem;
+  min-width: 6rem;
+  min-height: 2.1rem;
+  padding: 0.2rem 0.6rem;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.unlock input:focus-visible {
+  border-color: var(--indigo);
+  outline-offset: 0;
+}
+
+.unlock input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.file[data-status='locked'] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+
+.file[data-status='locked'] .file__meta:has(+ .unlock input[aria-invalid='true']) {
+  color: var(--danger);
+}
+
+.file[data-status='error'] .file__meta,
+.file[data-status='locked'] .file__meta {
+  text-wrap: pretty;
 }
 
 .file[data-status='error'] {

@@ -46,10 +46,11 @@ function enqueue<T>(job: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export async function openPreview(file: Blob): Promise<Preview> {
+export async function openPreview(file: Blob, password?: string): Promise<Preview> {
   const pdfjs = await loadLibrary();
   const task = pdfjs.getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
+    password,
     cMapUrl: assetUrl('cmaps'),
     standardFontDataUrl: assetUrl('standard_fonts'),
     wasmUrl: assetUrl('wasm'),
