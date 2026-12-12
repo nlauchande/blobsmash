@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>blobsmash — merge PDFs in your browser</title>
+    <meta
+      name="description"
+      content="Merge PDFs without uploading them. Drop files in, drag them into order, download one PDF. Free, open source, and it all runs in your browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="blobsmash home">
+        <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle class="brand__a" cx="12" cy="13" r="10" />
+          <circle class="brand__b" cx="20" cy="19" r="10" />
+        </svg>
+        <span>blobsmash</span>
+      </a>
+      <a class="top__link" href="https://github.com/nlauchande/blobsmash" rel="noopener">Source on GitHub</a>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>Smash your PDFs into one.</h1>
+        <p>
+          Drop them in, drag them into order, download a single file. It all happens in this tab —
+          <strong>nothing is uploaded</strong>.
+        </p>
+      </section>
+
+      <section class="drop" id="drop" aria-label="Add PDFs">
+        <input id="picker" type="file" accept="application/pdf,.pdf" multiple hidden />
+        <button class="btn btn--primary" id="choose" type="button">Choose PDFs</button>
+        <p class="drop__hint">or drop them anywhere on this page</p>
+      </section>
+
+      <section class="queue" id="queue" aria-label="Files to merge" hidden>
+        <div class="queue__head">
+          <p id="summary"></p>
+          <button class="btn btn--quiet" id="clear" type="button">Clear all</button>
+        </div>
+        <ol class="files" id="files"></ol>
+
+        <form class="actions" id="actions">
+          <label class="field">
+            <span class="field__label">Save as</span>
+            <span class="field__box">
+              <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
+              <span aria-hidden="true">.pdf</span>
+            </span>
+          </label>
+          <button class="btn btn--primary" id="merge" type="submit">Merge &amp; download</button>
+          <div class="actions__bar" id="progress" hidden><span></span></div>
+        </form>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+      <p class="sr-only" id="announcer" aria-live="polite"></p>
+    </main>
+
+    <footer class="foot">
+      <p>
+        No server, no accounts, no tracking. Your files are read by code running in this page and
+        never leave your device — the page is locked down so it can only talk to the site it was loaded from.
+      </p>
+      <p>
+        Free and open source under the MIT license.
+        <a href="https://github.com/nlauchande/blobsmash" rel="noopener">Read the code</a>.
+      </p>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden><p>Drop to add</p></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

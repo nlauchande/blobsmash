@@ -1,0 +1,73 @@
+# blobsmash
+
+Merge PDFs in your browser. Drop files in, drag them into order, download one
+PDF. **Nothing gets uploaded** — there is no server to upload to.
+
+**Use it:** https://nlauchande.github.io/blobsmash/
+
+## How it stays private
+
+blobsmash is a static page. Your files are read with the browser's File API
+and merged by [pdf-lib](https://pdf-lib.js.org/) running in a Web Worker in
+the same tab. The merged PDF is handed straight back to you as a download.
+
+You don't have to take that on trust:
+
+- The built page ships a strict
+  [Content-Security-Policy](vite.config.ts) (`connect-src 'self'`,
+  `form-action 'none'`), so the browser itself refuses to let the page contact
+  any other server.
+- There are no analytics, fonts, or scripts loaded from third parties.
+- Open your browser's network tab while merging: no requests are made.
+
+## Development
+
+Requires Node 22.13 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+`npm run build` type-checks and writes the static site to `dist/`. It uses
+relative asset paths, so the output can be served from any folder on any
+static host.
+
+### Layout
+
+| Path | What lives there |
+| --- | --- |
+| `src/pdf/core.ts` | Inspecting and merging PDFs. Pure functions, unit tested. |
+| `src/pdf/worker.ts`, `client.ts` | Runs the core in a Web Worker so the page stays responsive. |
+| `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
+| `src/main.ts` | The page: file list, reordering, merge and download. |
+| `tests/` | Vitest unit tests. |
+
+## Deployment
+
+Pushes to `main` are built, tested and published to GitHub Pages by
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). One-time
+setup: in the repository's **Settings → Pages**, set **Source** to
+**GitHub Actions**.
+
+## Known limits
+
+- Document-level extras — bookmarks/outlines, and fillable form fields — are
+  not carried into the merged file. Page content, links and annotations are.
+- Everything is held in memory, so very large merges are bounded by what your
+  device can spare.
+
+## License
+
+[MIT](LICENSE)
