@@ -8,8 +8,8 @@ PDF. **Nothing gets uploaded** — there is no server to upload to.
 ## How it stays private
 
 blobsmash is a static page. Your files are read with the browser's File API
-and merged by [pdf-lib](https://pdf-lib.js.org/) running in a Web Worker in
-the same tab. The merged PDF is handed straight back to you as a download.
+and merged by [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) running in a
+Web Worker in the same tab. The merged PDF is handed straight back to you as a download.
 Page thumbnails are drawn locally too, by
 [pdf.js](https://mozilla.github.io/pdf.js/), which is only loaded once you add
 a file.
@@ -22,6 +22,22 @@ You don't have to take that on trust:
   any other server.
 - There are no analytics, fonts, or scripts loaded from third parties.
 - Open your browser's network tab while merging: no requests are made.
+
+## Awkward files
+
+- **Password-protected PDFs** show a password field. Once unlocked they merge
+  like any other file. PDFs that open freely but restrict editing or printing
+  are unlocked automatically. Either way the merged PDF is *not* encrypted,
+  and the page says so. The password stays in the tab's memory and is never
+  stored.
+- **Damaged PDFs** are never merged silently. A truncated download can parse
+  "successfully" with pages missing, so blobsmash compares the pages that are
+  really present, content included, against the count the file declares. If
+  some survive you can choose to merge just those; otherwise the file is
+  skipped.
+- **Things that aren't PDFs**, and empty files, are flagged and skipped.
+
+One file's problem never blocks the rest of the merge.
 
 ## Development
 
@@ -56,12 +72,20 @@ folder is generated and git-ignored.
 
 | Path | What lives there |
 | --- | --- |
-| `src/pdf/core.ts` | Inspecting and merging PDFs. Pure functions, unit tested. |
+| `src/pdf/core.ts` | Inspecting, decrypting and merging PDFs. Pure functions, unit tested. |
 | `src/pdf/worker.ts`, `client.ts` | Runs the core in a Web Worker so the page stays responsive. |
 | `src/pdf/preview.ts` | Page thumbnails via pdf.js, loaded on demand. |
 | `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
 | `src/main.ts` | The page: file list, reordering, merge and download. |
-| `tests/` | Vitest unit tests. |
+| `tests/` | Vitest unit tests, with encrypted fixtures made by an independent tool. |
+
+### Why the `@cantoo/pdf-lib` fork
+
+The original `pdf-lib` cannot decrypt: it either refuses encrypted files or,
+with `ignoreEncryption`, copies the still-encrypted bytes and produces
+garbage. [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib) is a
+maintained, API-compatible fork that adds real RC4 and AES decryption, which
+is what makes unlocking possible without a server.
 
 ## Deployment
 
@@ -74,6 +98,7 @@ setup: in the repository's **Settings → Pages**, set **Source** to
 
 - Document-level extras — bookmarks/outlines, and fillable form fields — are
   not carried into the merged file. Page content, links and annotations are.
+- PDFs protected with a certificate rather than a password can't be opened.
 - Everything is held in memory, so very large merges are bounded by what your
   device can spare.
 

@@ -12,18 +12,24 @@ self.onmessage = async ({ data: request }: MessageEvent<Request>) => {
   const { id } = request;
   try {
     if (request.type === 'inspect') {
-      send({ id, type: 'inspected', result: await inspectPdf(await read(request.file)) });
+      const { password, allowPartial } = request;
+      const result = await inspectPdf(await read(request.file), { password, allowPartial });
+      send({ id, type: 'inspected', result });
       return;
     }
     const { bytes, pageCount } = await mergePdfs(
-      request.files.map((file) => () => read(file)),
+      request.sources.map(({ file, password, allowPartial }) => ({
+        read: () => read(file),
+        password,
+        allowPartial,
+      })),
       (progress) => send({ id, type: 'progress', progress }),
     );
     const buffer = bytes.buffer as ArrayBuffer;
     send({ id, type: 'merged', bytes: buffer, pageCount }, [buffer]);
   } catch (error) {
     if (error instanceof MergeSourceError) {
-      send({ id, type: 'merge-failed', index: error.index, message: error.message });
+      send({ id, type: 'merge-failed', index: error.index, problem: error.problem });
     } else {
       send({ id, type: 'crashed', message: error instanceof Error ? error.message : String(error) });
     }

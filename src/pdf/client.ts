@@ -1,9 +1,11 @@
-import type { InspectResult, MergeProgress } from './core';
-import type { Request, Response } from './protocol';
+import type { InspectResult, MergeProgress, Problem } from './core';
+import type { FileSource, Request, Response } from './protocol';
+
+export type { FileSource };
 
 export type MergeOutcome =
   | { ok: true; blob: Blob; pageCount: number }
-  | { ok: false; index: number; message: string };
+  | { ok: false; index: number; problem: Problem };
 
 interface Pending {
   resolve: (response: Response) => void;
@@ -53,23 +55,23 @@ function call(body: RequestBody, onProgress?: (progress: MergeProgress) => void)
   });
 }
 
-export async function inspect(file: Blob): Promise<InspectResult> {
-  const response = await call({ type: 'inspect', file });
+export async function inspect(source: FileSource): Promise<InspectResult> {
+  const response = await call({ type: 'inspect', ...source });
   if (response.type !== 'inspected') throw new Error('Unexpected worker response.');
   return response.result;
 }
 
 export async function merge(
-  files: Blob[],
+  sources: FileSource[],
   onProgress?: (progress: MergeProgress) => void,
 ): Promise<MergeOutcome> {
-  const response = await call({ type: 'merge', files }, onProgress);
+  const response = await call({ type: 'merge', sources }, onProgress);
   if (response.type === 'merged') {
     const blob = new Blob([response.bytes], { type: 'application/pdf' });
     return { ok: true, blob, pageCount: response.pageCount };
   }
   if (response.type === 'merge-failed') {
-    return { ok: false, index: response.index, message: response.message };
+    return { ok: false, index: response.index, problem: response.problem };
   }
   throw new Error('Unexpected worker response.');
 }

@@ -8,5 +8,6 @@ export const icons = {
   chevron: svg('<path d="m6 8 4 4 4-4"/>', 14),
   remove: svg('<path d="m5.5 5.5 9 9m0-9-9 9"/>'),
   doc: svg('<path d="M5 2.75h6.5L15.5 6.5v10.75H5z"/><path d="M11.25 2.75V7h4.25"/>', 22),
+  lock: svg('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>', 22),
   alert: svg('<path d="M10 3 2.5 16.5h15z"/><path d="M10 8.5v3.5m0 2.25v.01"/>', 22),
 };
