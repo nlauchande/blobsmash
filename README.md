@@ -154,6 +154,23 @@ setup: in the repository's **Settings → Pages**, set **Source** to
 - Everything is held in memory, so very large merges are bounded by what your
   device can spare.
 
+## How we work
+
+From change `0000-repo-init` on, every change goes through intent, spec, plan, build and
+review, with gates in CI. This follows the
+[AI-native SDLC template](https://github.com/vibeops-central/ai-native-sdlc-template).
+
+- [`docs/sdlc.md`](docs/sdlc.md): how the process works
+- [`AGENTS.md`](AGENTS.md): the rules every coding agent follows
+- [`REVIEW.md`](REVIEW.md): how changes are reviewed
+
+```bash
+python scripts/gate.py new <slug>   # start a change
+python scripts/gate.py check        # the SDLC gates (what CI runs)
+python scripts/gate.py test         # acceptance tests of approved changes
+npm test                            # unit tests
+```
+
 ## License
 
 [MIT](LICENSE)

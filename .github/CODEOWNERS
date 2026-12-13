@@ -1,0 +1,11 @@
+# A human must approve changes to the answer key and to the rules agents follow.
+
+**/acceptance.lock   @nlauchande
+/tests/acceptance/   @nlauchande
+/AGENTS.md           @nlauchande
+/CLAUDE.md           @nlauchande
+/REVIEW.md           @nlauchande
+/sdlc.toml           @nlauchande
+/.claude/            @nlauchande
+/scripts/gate.py     @nlauchande
+/vitest.acceptance.config.ts @nlauchande
