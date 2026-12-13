@@ -137,6 +137,24 @@ main,
   color: var(--ink);
 }
 
+.top__link {
+  display: inline-flex;
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+}
+
+.gh-icon {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+
+.foot__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 main {
   flex: 1;
   padding-bottom: 3rem;
