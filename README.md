@@ -1,6 +1,6 @@
 # blobsmash
 
-Merge PDFs, CSVs and Excel workbooks in your browser. Drop files in, drag them
+Merge PDFs, photos and scans, CSVs and Excel workbooks in your browser. Drop files in, drag them
 into order, download one file. **Nothing gets uploaded** — there is no server
 to upload to.
 
@@ -8,7 +8,7 @@ First pick what you're combining, then add the files:
 
 | You pick | You get |
 | --- | --- |
-| PDFs | One PDF, pages in the order of the list |
+| Files (PDFs and JPEG, PNG or HEIC images) | One PDF, pages in the order of the list. Each image becomes one page, A4 or the image's own size, and can be turned a quarter at a time. |
 | CSVs | One CSV with a single header row. If the files' headers differ, columns are lined up by name and missing cells left blank. |
 | Excel (.xlsx, .xlsm) | One workbook with every sheet of every file |
 

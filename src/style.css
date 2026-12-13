@@ -497,6 +497,30 @@ main {
   display: none;
 }
 
+.gaps {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--danger-tint);
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.gaps:empty {
+  display: none;
+}
+
+.file__badge {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .files {
   display: flex;
   flex-direction: column;
@@ -823,7 +847,12 @@ html.is-sorting * {
   outline-offset: 0;
 }
 
-.field__box input {
+.field--narrow {
+  flex: 0 1 10rem;
+}
+
+.field__box input,
+.field__box select {
   flex: 1;
   min-width: 0;
   padding: 0;

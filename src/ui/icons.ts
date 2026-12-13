@@ -14,6 +14,7 @@ export const icons = {
   down: svg('<path d="m5 8 5 5 5-5"/>'),
   chevron: svg('<path d="m6 8 4 4 4-4"/>', 14),
   remove: svg('<path d="m5.5 5.5 9 9m0-9-9 9"/>'),
+  rotate: svg('<path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9"/><path d="M14.25 3v3.25H11"/>'),
   doc: svg('<path d="M5 2.75h6.5L15.5 6.5v10.75H5z"/><path d="M11.25 2.75V7h4.25"/>', 22),
   lock: svg('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>', 22),
   pdf: fileIcon('PDF'),

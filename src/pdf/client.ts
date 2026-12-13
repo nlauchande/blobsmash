@@ -1,4 +1,4 @@
-import type { InspectResult, MergeProgress, Problem } from './core';
+import type { InspectResult, MergeProgress, PageSize, Problem } from './core';
 import type { FileSource, Request, Response } from './protocol';
 
 export type { FileSource };
@@ -64,8 +64,9 @@ export async function inspect(source: FileSource): Promise<InspectResult> {
 export async function merge(
   sources: FileSource[],
   onProgress?: (progress: MergeProgress) => void,
+  pageSize: PageSize = 'a4',
 ): Promise<MergeOutcome> {
-  const response = await call({ type: 'merge', sources }, onProgress);
+  const response = await call({ type: 'merge', sources, pageSize }, onProgress);
   if (response.type === 'merged') {
     const blob = new Blob([response.bytes], { type: 'application/pdf' });
     return { ok: true, blob, pageCount: response.pageCount };

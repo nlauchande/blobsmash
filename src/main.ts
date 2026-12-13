@@ -1,8 +1,18 @@
 import './style.css';
 import { formatBytes, plural, toFilename } from './format';
-import { acceptFor, extensionOf, KIND_NAMES, KINDS, kindOf, OUTPUT_EXTENSION, type Kind } from './kinds';
+import { isLowResolution, naturalCompare, numberingGaps } from './files';
+import {
+  acceptFor,
+  combineLabel,
+  extensionOf,
+  KIND_NAMES,
+  KINDS,
+  kindOf,
+  OUTPUT_EXTENSION,
+  type Kind,
+} from './kinds';
 import { inspect, merge } from './pdf/client';
-import type { InspectResult, Problem } from './pdf/core';
+import type { InspectResult, PageSize, Problem, Rotation } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
 import { handleLaunchedFiles, registerServiceWorker } from './pwa';
 import { inspectTable, mergeTables } from './table/client';
@@ -29,6 +39,10 @@ interface Item {
   declaredPages?: number;
   /** First page, drawn once the file has been read. */
   thumb?: HTMLCanvasElement;
+  /** Set for a JPEG or PNG: its format and its size as it is meant to be seen. */
+  image?: { format: 'jpeg' | 'png'; width: number; height: number };
+  /** For images: a turn clockwise, chosen with the rotate button. */
+  rotation?: Rotation;
   /** Whether the strip of page previews is open. */
   expanded?: boolean;
   /** For spreadsheets: data rows, columns (CSV) and sheets (workbooks). */
@@ -66,6 +80,9 @@ const progress = $('progress');
 const status = $('status');
 const announcer = $('announcer');
 const overlay = $('overlay');
+const gapsNote = $('gaps');
+const pageSizeField = $('page-size-field');
+const pageSizeSelect = $<HTMLSelectElement>('page-size');
 
 let items: Item[] = [];
 /** The kind of file being combined, picked by the person. */
@@ -74,6 +91,8 @@ let merging = false;
 let downloadUrl: string | undefined;
 const rows = new Map<string, HTMLLIElement>();
 const panels = new Map<string, Panel>();
+/** Small decoded copies of images, for their thumbnails. Freed when the row goes. */
+const bitmaps = new Map<string, ImageBitmap>();
 
 // ── Adding files ───────────────────────────────────────────────────────────
 
@@ -98,12 +117,14 @@ function addFiles(files: Iterable<File>): void {
     else added.push({ id: crypto.randomUUID(), file, kind: chosen, unknownType: !kind, status: 'checking' });
   }
   if (added.length === 0 && refused.length === 0) return;
+  // A batch goes in natural name order (Scan 2 before Scan 10), after the files already there.
+  added.sort((a, b) => naturalCompare(a.file.name, b.file.name));
   items.push(...added);
   clearStatus();
   if (refused.length > 0) {
     const names = refused.length === 1 ? refused[0]!.name : plural(refused.length, 'file');
     setStatus(
-      `${names} ${refused.length === 1 ? "wasn't" : "weren't"} added: only ${KIND_NAMES[chosen]} are being combined. Choose another kind above to combine those instead.`,
+      `${names} ${refused.length === 1 ? "wasn't" : "weren't"} added: only ${chosen === 'pdf' ? 'PDFs and images (JPEG, PNG, HEIC)' : KIND_NAMES[chosen]} are being combined. Choose another kind above to combine those instead.`,
       'error',
     );
   }
@@ -131,6 +152,7 @@ function applyResult(item: Item, result: InspectResult | ({ ok: false } & Proble
     item.pageCount = result.pageCount;
     item.wasEncrypted = result.wasEncrypted;
     item.declaredPages = result.declaredPages;
+    item.image = result.image;
     if (!item.thumb) queueThumb(item);
     return;
   }
@@ -156,13 +178,20 @@ function applyTableResult(item: Item, result: TableInspectResult): void {
   }
 }
 
+/** Named like an image: its problems are worded for images. */
+const looksLikeImage = (item: Item) =>
+  ['jpg', 'jpeg', 'png', 'heic', 'heif'].includes(extensionOf(item.file.name)) ||
+  item.file.type.startsWith('image/');
+
 function describe(item: Item): string {
   const problem = item.problem;
   switch (problem?.reason) {
     case 'empty':
       return item.file.size === 0 ? 'This file is empty (0 bytes).' : 'This file has no values in it.';
     case 'not-pdf':
-      return "This isn't a PDF.";
+      return looksLikeImage(item) ? "This isn't a readable image." : "This isn't a PDF or an image.";
+    case 'heic-unsupported':
+      return "This browser can't open HEIC photos. Save it as a JPEG and add it again.";
     case 'not-csv':
       return "This isn't a CSV text file.";
     case 'not-excel':
@@ -178,6 +207,7 @@ function describe(item: Item): string {
     case 'unsupported-protection':
       return "This PDF is protected in a way that can't be opened here, such as with a certificate.";
     case 'damaged':
+      if (item.image) return "This image is damaged and can't be read.";
       return problem.readablePages > 0
         ? `Damaged: only ${problem.readablePages} of its ${problem.declaredPages ?? 'several'} pages can be read.`
         : "This PDF is damaged and can't be read. Try downloading or exporting it again.";
@@ -195,10 +225,51 @@ const isRecoverable = (item: Item) =>
 // generic icon and the file still merges.
 let thumbQueue: Promise<void> = Promise.resolve();
 
+/** Draws an image's thumbnail, turned by its rotation, from its decoded copy. */
+function drawImageThumb(item: Item): void {
+  const bitmap = bitmaps.get(item.id);
+  if (!bitmap) return;
+  const sideways = (item.rotation ?? 0) % 180 !== 0;
+  const shown = sideways
+    ? { width: bitmap.height, height: bitmap.width }
+    : { width: bitmap.width, height: bitmap.height };
+  const fit = Math.min(THUMB_BOX.width / shown.width, THUMB_BOX.height / shown.height);
+  const density = Math.min(window.devicePixelRatio || 1, 2);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(shown.width * fit * density));
+  canvas.height = Math.max(1, Math.round(shown.height * fit * density));
+  canvas.style.width = `${Math.round(shown.width * fit)}px`;
+  canvas.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+  const context = canvas.getContext('2d')!;
+  context.translate(canvas.width / 2, canvas.height / 2);
+  context.rotate(((item.rotation ?? 0) * Math.PI) / 180);
+  const scale = (fit * density);
+  context.drawImage(bitmap, (-bitmap.width * scale) / 2, (-bitmap.height * scale) / 2, bitmap.width * scale, bitmap.height * scale);
+  item.thumb = canvas;
+}
+
 function queueThumb(item: Item): void {
   // A damaged file's surviving pages may not line up with what pdf.js makes
   // of it, so don't show previews that could mislead.
   if (item.declaredPages) return;
+  if (item.image) {
+    const { width, height } = item.image;
+    // Decode a small copy only; the browser applies the EXIF orientation.
+    const resize =
+      width >= height
+        ? { resizeWidth: Math.min(width, THUMB_BOX.width * 4) }
+        : { resizeHeight: Math.min(height, THUMB_BOX.height * 4) };
+    createImageBitmap(item.file, { ...resize, resizeQuality: 'medium' }).then(
+      (bitmap) => {
+        if (!items.includes(item)) return bitmap.close();
+        bitmaps.set(item.id, bitmap);
+        drawImageThumb(item);
+        render();
+      },
+      () => undefined, // keep the icon
+    );
+    return;
+  }
   thumbQueue = thumbQueue.then(async () => {
     if (!items.includes(item)) return;
     try {
@@ -385,7 +456,7 @@ function createRow(item: Item): HTMLLIElement {
     <div class="file__body">
       <p class="file__name"></p>
       <p class="file__meta">
-        <button class="file__toggle" type="button" data-action="pages" aria-expanded="false" aria-controls="pages-${item.id}"><span></span>${icons.chevron}</button><span class="file__detail"></span>
+        <button class="file__toggle" type="button" data-action="pages" aria-expanded="false" aria-controls="pages-${item.id}"><span></span>${icons.chevron}</button><span class="file__detail"></span><span class="file__badge" hidden title="Under 150 pixels per inch on A4, so it may print blurry.">Low quality</span>
       </p>
       <form class="file__fix unlock" hidden>
         <input type="password" name="password" autocomplete="off" placeholder="Password" required />
@@ -396,6 +467,7 @@ function createRow(item: Item): HTMLLIElement {
       </div>
     </div>
     <div class="file__tools">
+      <button class="icon-btn" type="button" data-action="rotate" hidden>${icons.rotate}</button>
       <button class="icon-btn" type="button" data-action="up">${icons.up}</button>
       <button class="icon-btn" type="button" data-action="down">${icons.down}</button>
       <button class="icon-btn icon-btn--danger" type="button" data-action="remove">${icons.remove}</button>
@@ -408,6 +480,7 @@ function createRow(item: Item): HTMLLIElement {
   label('up', `Move ${item.file.name} up`);
   label('down', `Move ${item.file.name} down`);
   label('remove', `Remove ${item.file.name}`);
+  label('rotate', `Rotate ${item.file.name} clockwise`);
   const grip = row.querySelector<HTMLElement>('.file__grip')!;
   grip.setAttribute('aria-label', `Reorder ${item.file.name}`);
   grip.title = 'Drag to reorder, or press the arrow keys';
@@ -438,12 +511,13 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
         : item.status === 'ready' && item.thumb
           ? 'page'
           : item.kind;
-  if (thumb.dataset.shows !== shows) {
+  if (thumb.dataset.shows !== shows || (shows === 'page' && thumb.firstChild !== item.thumb)) {
     thumb.dataset.shows = shows;
     if (shows === 'page') thumb.replaceChildren(item.thumb!);
     else thumb.innerHTML = icons[shows];
   }
-  const pages = item.kind === 'pdf' && item.status === 'ready';
+  const isImage = item.status === 'ready' && Boolean(item.image);
+  const pages = item.kind === 'pdf' && item.status === 'ready' && !isImage;
   thumb.disabled = !pages;
   thumb.title = pages ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
 
@@ -455,6 +529,8 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
     detail.textContent = `Reading… · ${size}`;
   } else if (item.status === 'ready' && item.kind !== 'pdf') {
     detail.textContent = `${tableDetail(item)} · ${size}`;
+  } else if (isImage) {
+    detail.textContent = `1 page · ${size}`;
   } else if (item.status === 'ready') {
     toggle.firstElementChild!.textContent = plural(item.pageCount ?? 0, 'page');
     toggle.setAttribute('aria-expanded', String(Boolean(item.expanded)));
@@ -496,14 +572,24 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   row.querySelector<HTMLButtonElement>('[data-action="down"]')!.disabled =
     merging || index === items.length - 1;
   row.querySelector<HTMLButtonElement>('[data-action="remove"]')!.disabled = merging;
+  const rotate = row.querySelector<HTMLButtonElement>('[data-action="rotate"]')!;
+  rotate.hidden = !isImage;
+  rotate.disabled = merging;
+  row.querySelector<HTMLElement>('.file__badge')!.hidden =
+    !isImage || !isLowResolution(item.image!.width, item.image!.height);
   row.querySelector<HTMLButtonElement>('.file__grip')!.disabled = merging || items.length < 2;
 }
 
-/** The label on the merge button. */
-function mergeLabel(count: number): string {
-  if (chosen === 'excel') return `Combine ${count} workbooks & download`;
-  if (chosen === 'csv') return `Combine ${count} CSVs & download`;
-  return `Merge ${count} PDFs & download`;
+/** The warning about gaps in numbered names, such as no Scan 9 between Scan 8 and Scan 10. */
+function gapsMessage(): string {
+  if (chosen !== 'pdf') return '';
+  return numberingGaps(items.map((item) => item.file.name))
+    .map(({ after, before, missing }) => {
+      const numbers =
+        missing.length === 1 ? `file numbered ${missing[0]}` : `files numbered ${missing[0]} to ${missing.at(-1)}`;
+      return `No ${numbers} between ${after} and ${before}.`;
+    })
+    .join(' ');
 }
 
 /** The combined file's extension: a list of .tsv files makes a .tsv. */
@@ -516,6 +602,8 @@ function render(): void {
   const live = new Set(items.map((item) => item.id));
   for (const [id, row] of rows) {
     if (live.has(id)) continue;
+    bitmaps.get(id)?.close();
+    bitmaps.delete(id);
     closePanel(id);
     row.remove();
     rows.delete(id);
@@ -552,13 +640,16 @@ function render(): void {
   pruneButton.hidden = skipped === 0;
   filename.disabled = merging;
   extension.textContent = `.${outputExtension(ready)}`;
+  pageSizeField.hidden = chosen !== 'pdf';
+  pageSizeSelect.disabled = merging;
+  gapsNote.textContent = gapsMessage();
 
   notes.textContent = [
     locked > 0
       ? `${plural(locked, 'locked file')} will be left out unless you unlock ${locked === 1 ? 'it' : 'them'}.`
       : '',
     ready.some((item) => item.wasEncrypted)
-      ? "The merged PDF won't be password-protected."
+      ? "The combined PDF won't be password-protected."
       : '',
     chosen === 'excel'
       ? 'Each sheet keeps its values, dates, column widths and merged cells. Formatting, charts and formulas are not copied: a formula cell keeps its last result.'
@@ -585,7 +676,7 @@ function render(): void {
   } else if (ready.length < 2) {
     mergeButton.textContent = `Add at least 2 ${KIND_NAMES[chosen]}`;
   } else {
-    mergeButton.textContent = mergeLabel(ready.length);
+    mergeButton.textContent = combineLabel(chosen, ready.length);
   }
 }
 
@@ -635,6 +726,13 @@ list.addEventListener('click', (event) => {
   if (action === 'up') move(index, index - 1, 'up');
   else if (action === 'down') move(index, index + 1, 'down');
   else if (action === 'remove') remove(index);
+  else if (action === 'rotate') {
+    const item = items[index]!;
+    item.rotation = (((item.rotation ?? 0) + 90) % 360) as Rotation;
+    drawImageThumb(item);
+    render();
+    announcer.textContent = `${item.file.name} turned to ${item.rotation} degrees.`;
+  }
   else if (action === 'pages') {
     const item = items[index]!;
     item.expanded = !item.expanded;
@@ -775,7 +873,7 @@ actions.addEventListener('submit', async (event) => {
   merging = true;
   clearStatus();
   setProgress(0);
-  mergeButton.textContent = `Merging 1 of ${sources.length}…`;
+  mergeButton.textContent = `Combining 1 of ${sources.length}…`;
   const ext = outputExtension(sources);
   render();
 
@@ -785,12 +883,13 @@ actions.addEventListener('submit', async (event) => {
       return;
     }
     const outcome = await merge(
-      sources.map(({ file, password, allowPartial }) => ({ file, password, allowPartial })),
+      sources.map(({ file, password, allowPartial, rotation }) => ({ file, password, allowPartial, rotation })),
       ({ done, total }) => {
         setProgress(done / (total + 1)); // the last slice is writing the output
         mergeButton.textContent =
-          done < total ? `Merging ${done + 1} of ${total}…` : 'Writing the merged PDF…';
+          done < total ? `Combining ${done + 1} of ${total}…` : 'Writing the PDF…';
       },
+      pageSizeSelect.value as PageSize,
     );
 
     if (outcome.ok) {
@@ -798,19 +897,19 @@ actions.addEventListener('submit', async (event) => {
       deliver(
         outcome.blob,
         name,
-        `Merged ${plural(sources.length, 'file')} into ${name} — ${plural(outcome.pageCount, 'page')}, ${formatBytes(outcome.blob.size)}. `,
+        `Combined ${plural(sources.length, 'file')} into ${name} — ${plural(outcome.pageCount, 'page')}, ${formatBytes(outcome.blob.size)}. `,
       );
     } else {
       const culprit = sources[outcome.index]!;
       applyResult(culprit, { ok: false, ...outcome.problem });
       setStatus(
-        `${culprit.file.name} couldn't be merged, so nothing was downloaded. It has been flagged in the list — merge again to continue without it.`,
+        `${culprit.file.name} couldn't be combined, so nothing was downloaded. It has been flagged in the list — combine again to continue without it.`,
         'error',
       );
     }
   } catch {
     setStatus(
-      'Something went wrong while merging — the files may be too large for this device. Nothing was downloaded.',
+      'Something went wrong while combining — the files may be too large for this device. Nothing was downloaded.',
       'error',
     );
   } finally {
