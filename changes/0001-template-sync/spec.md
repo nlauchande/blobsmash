@@ -1,6 +1,6 @@
 # Spec: 0001-template-sync
 
-Status: draft
+Status: approved
 Risk: higher
 <!-- draft -> approved (a human sets this here AND in intent.md) -> done -->
 <!-- Risk: higher, because this change replaces the gate tooling and edits the agent's rules. -->
