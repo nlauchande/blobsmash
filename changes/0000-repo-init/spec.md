@@ -1,6 +1,6 @@
 # Spec: 0000-repo-init
 
-Status: draft
+Status: approved
 Risk: higher
 <!-- draft -> approved: the owner sets this here AND in intent.md, in the setup pull request. -->
 <!-- Risk: higher, because this change sets who owns the agent's rules. -->

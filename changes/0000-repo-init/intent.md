@@ -1,6 +1,6 @@
 # Intent: 0000-repo-init
 
-Status: draft
+Status: approved
 <!-- The owner reviews this change, then sets Status: approved here and in spec.md. -->
 **Owner (human):** @nlauchande
 **Date:** 2026-12-13
