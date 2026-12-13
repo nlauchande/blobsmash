@@ -1,7 +1,6 @@
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { configDefaults } from 'vitest/config';
 import { defineConfig, type Plugin } from 'vite';
 import { serviceWorker } from './tools/pwa';
 
@@ -75,7 +74,7 @@ export default defineConfig({
   plugins: [contentSecurityPolicy(), pdfjsAssets(), serviceWorker(join(import.meta.dirname, 'src', 'sw.ts'))],
   worker: { format: 'es' },
   build: { target: 'es2022' },
-  // Acceptance tests run only through `python scripts/gate.py test` (vitest.acceptance.config.ts),
-  // and only for approved changes: a draft change's tests are expected to fail.
-  test: { exclude: [...configDefaults.exclude, 'tests/acceptance/**'] },
+  // No test block: `npm test` leaves out tests/acceptance/ with --exclude (package.json),
+  // because a draft change's tests are expected to fail. `python scripts/gate.py test` runs
+  // the acceptance tests of approved changes with this config, so it must not exclude them.
 });

@@ -68,10 +68,17 @@ the class, use the stricter one.
 python scripts/gate.py check            # the SDLC gates (what CI runs)
 python scripts/gate.py pr-check main    # the change-class check CI runs on a PR
 python scripts/gate.py test             # acceptance tests of approved changes (vitest)
+python scripts/gate.py language         # the repo's language
 npm test                                # the app's unit tests (vitest)
 npm run build                           # type check and production build
 python -m pytest tests/sdlc             # tests for the gate tooling itself
 ```
+
+The repo's language is set by `language` in `sdlc.toml`: `python` (the default) or
+`typescript`. Write acceptance tests in that language. `gate.py test` runs them with its
+runner (pytest, or Vitest through `npx`; run `npm ci` first) and fails unless every test file
+ran and every test passed. A skipped test is not a pass. Never change test-runner config to
+make tests stop running; `pr-check` flags such changes for the reviewer.
 
 ## Project-specific rules
 
@@ -89,7 +96,9 @@ Add your own architecture, style and domain rules below this line.
   `pdfjs-dist`. A new one needs a reason in the PR, including its size in the build.
 - **Must keep working offline.** A new runtime file must be precached by the service worker
   (`src/sw.ts`, `tools/pwa.ts`).
-- **Acceptance tests are vitest files** (`tests/acceptance/NNNN-slug/*.test.ts`). `npm test`
-  skips them; `python scripts/gate.py test` runs those of approved changes.
+- **Acceptance tests are vitest files** (`tests/acceptance/NNNN-slug/*.test.ts`), because
+  `language = "typescript"` in `sdlc.toml`. `npm test` skips them (`--exclude` in
+  `package.json`); `python scripts/gate.py test` runs those of approved changes with
+  `vite.config.ts`, which must not exclude them.
 - **Changes before 0000-repo-init** (PRs #1 to #8) were merged without change folders. Don't
   back-fill them; their behaviour is covered by the unit tests in `tests/`.

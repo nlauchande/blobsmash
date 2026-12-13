@@ -8,4 +8,4 @@
 /sdlc.toml           @nlauchande
 /.claude/            @nlauchande
 /scripts/gate.py     @nlauchande
-/vitest.acceptance.config.ts @nlauchande
+/vite.config.ts      @nlauchande
