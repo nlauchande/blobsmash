@@ -174,8 +174,23 @@ main {
   color: var(--muted);
 }
 
-.foot p + p {
+.foot p + p,
+.foot p + ul,
+.foot ul + p {
   margin-top: 0.5rem;
+}
+
+.foot__credit {
+  color: var(--ink);
+}
+
+.foot__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ── How it works ──────────────────────────────────────────────────────── */
