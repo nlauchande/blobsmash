@@ -7,8 +7,8 @@
 #   `gate.py lock`; editing them fails CI and the hook blocks the agent.
 acceptance_lock = false
 
-# How `gate.py test` runs the acceptance tests of approved changes. The change folders
-# (tests/acceptance/NNNN-slug) are appended. blobsmash is TypeScript, so its acceptance tests
-# are vitest files (*.test.ts) with their own config; `npm test` leaves them out, because
-# draft changes are expected to fail. Leave this out to use pytest (the template's default).
-acceptance_command = ["npx", "vitest", "run", "--config", "vitest.acceptance.config.ts"]
+# The repo's language: "python" (the default if this line is missing) or "typescript".
+# It decides which files in tests/acceptance/<change>/ are tests and which runner
+# `gate.py test` uses (pytest, or Vitest through npx). See "Languages" in docs/sdlc.md.
+# blobsmash is TypeScript, so its acceptance tests are Vitest files.
+language = "typescript"

@@ -51,7 +51,8 @@ file, so the switch itself goes through the full loop.
 | An approved spec has a plan and acceptance tests | CI: `gate.py check` |
 | Edits to approved acceptance tests are visible | Lock off: CI warning + hook log. Lock on: CI fails |
 | The agent can't edit approved tests or the lock, or run the lock | Lock on only: Claude Code hook (`.claude/hooks/`) |
-| Approved acceptance tests pass | CI: `gate.py test` |
+| Approved acceptance tests ran and passed (every test file, every test, read from the runner's report) | CI: `gate.py test` |
+| Changes to test-runner config are visible | CI warning: `gate.py pr-check` |
 | Plan matches the diff, scope, evidence of "done", risk class | Review, against `REVIEW.md` |
 
 The hook covers Claude Code's file tools and obvious shell commands; it is a guardrail, not
@@ -79,16 +80,61 @@ In Claude Code, you can use this command instead:
 
 The agent makes the change and writes a draft intent. Then it stops for your review.
 
+## Languages
+
+The gate and its own tests are Python in every repo. The language setting decides how your
+acceptance tests are found and run. Set it in `sdlc.toml`:
+
+```toml
+language = "python"      # the default if the line is missing
+language = "typescript"
+```
+
+| Language | Acceptance test files | `gate.py test` runs |
+|---|---|---|
+| python | `test_*.py`, `*_test.py` | `python -m pytest` |
+| typescript | `*.test.ts`, `*.spec.ts` (also `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs`) | `npx --no-install vitest run` |
+
+In both languages, `gate.py test` reads the runner's report and fails unless every test file
+in an approved change's acceptance folder ran, and every test in it passed. Skipped tests
+count as not passed. This catches config outside the folder (a Vitest `exclude`, a root
+`conftest.py`) that stops tests from running without touching them. `gate.py check` fails if
+an approved acceptance folder holds tests of the other language, and `gate.py pr-check` warns
+when a PR changes test-runner config (`conftest.py`, `pytest.ini`, `pyproject.toml`,
+`setup.cfg`, `tox.ini`; or `vitest.config.*`, `vite.config.*`, `vitest.workspace.*`,
+`package.json`). One language per repo.
+
+For TypeScript, the gate never downloads anything: install the project's dependencies first
+with `npm ci`. CI does this, and sets up Node 22, only when `gate.py language` says
+`typescript`.
+
+### Add a language
+
+Add one language per change, through the full loop (it changes the gate tooling, so it is
+higher risk). The change adds:
+
+1. An entry in `LANGUAGES` in `scripts/gate.py`: its test-file patterns and its runner
+   config files.
+2. Its runner in `run_tests`, asking for a machine-readable report, and a reader for that
+   report.
+3. CI setup for its toolchain in `.github/workflows/sdlc-gates.yml`, only for that language.
+4. An example in `docs/examples/`, and a row in the table above.
+
+Python and TypeScript need no change when a third language is added.
+
 ## How blobsmash adopted it
 
 blobsmash adopted this process in change `0000-repo-init`, from then on: PRs #1 to #8
 were merged before it and are not back-filled. Differences from the template:
 
-- **Acceptance tests are vitest files**, `tests/acceptance/NNNN-slug/*.test.ts`.
-  `gate.py test` runs them with `acceptance_command` from `sdlc.toml` and
-  `vitest.acceptance.config.ts`. `npm test` skips them, because a draft change's tests are
-  expected to fail.
-- **Not adopted yet:** `evals/` (no runner), the `greet` example, `pyproject.toml`.
+- **Acceptance tests are vitest files**, `tests/acceptance/NNNN-slug/*.test.ts`, with
+  `language = "typescript"` in `sdlc.toml`. `gate.py test` runs them with blobsmash's
+  `vite.config.ts`, which must not exclude them. `npm test` skips them (`--exclude` in
+  `package.json`), because a draft change's tests are expected to fail.
+- **Tooling synced by hand.** blobsmash shares no git history with the template, so template
+  updates are copied across by hand. The first sync (to the template's main at `e0d59b9`,
+  the language setting) was done as a chore in PR #10, without a change folder.
+- **Not adopted yet:** `evals/` (no runner), the `greet` and `greet-ts` examples, `pyproject.toml`.
 - **Solo repo:** branch protection requires the `gates` check, not a Code Owner review.
 
 ## Files
@@ -96,8 +142,8 @@ were merged before it and are not back-filled. Differences from the template:
 ```
 AGENTS.md / CLAUDE.md      rules every agent follows (CLAUDE.md imports AGENTS.md)
 REVIEW.md                  the review policy
-sdlc.toml                  settings: acceptance_lock (off), acceptance_command (vitest)
-vitest.acceptance.config.ts  vitest config for acceptance tests
+sdlc.toml                  settings: acceptance_lock (off), language (typescript)
+vite.config.ts             also the vitest config for acceptance tests (`gate.py test`)
 .sdlc/acceptance-edits.jsonl  log of agent edits to approved tests (made by the hook; committed, append-only)
 changes/                   one folder per change: intent, spec, plan (and lock, if on);
                            0000-repo-init is the adoption

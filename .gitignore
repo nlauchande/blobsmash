@@ -8,3 +8,4 @@ public/pdfjs/
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
