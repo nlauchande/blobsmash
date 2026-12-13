@@ -3,6 +3,7 @@ import { formatBytes, plural, toPdfFilename } from './format';
 import { inspect, merge } from './pdf/client';
 import type { InspectResult, Problem } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
+import { handleLaunchedFiles, registerServiceWorker } from './pwa';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
 
@@ -654,3 +655,13 @@ actions.addEventListener('submit', async (event) => {
 });
 
 render();
+
+// ── Offline and the installed app ─────────────────────────────────────────
+
+const updateBar = $('update');
+registerServiceWorker((apply) => {
+  updateBar.hidden = false;
+  // Never reload on our own: the person may be partway through a merge.
+  $<HTMLButtonElement>('reload').addEventListener('click', apply, { once: true });
+});
+handleLaunchedFiles(addFiles);

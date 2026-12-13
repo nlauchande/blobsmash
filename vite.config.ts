@@ -2,6 +2,7 @@ import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { serviceWorker } from './tools/pwa';
 
 /**
  * The privacy promise, enforced by the browser: the built page may only talk
@@ -70,7 +71,7 @@ export default defineConfig({
   // Relative asset paths, so the build works under /blobsmash/ on GitHub
   // Pages, at a custom domain root, or opened from any static host.
   base: './',
-  plugins: [contentSecurityPolicy(), pdfjsAssets()],
+  plugins: [contentSecurityPolicy(), pdfjsAssets(), serviceWorker(join(import.meta.dirname, 'src', 'sw.ts'))],
   worker: { format: 'es' },
   build: { target: 'es2022' },
 });

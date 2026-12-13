@@ -3,15 +3,16 @@
 Merge PDFs in your browser. Drop files in, drag them into order, download one
 PDF. **Nothing gets uploaded** — there is no server to upload to.
 
-**Use it:** https://nlauchande.github.io/blobsmash/
+**Use it:** https://blobsmash.com. After your first visit it works offline,
+and you can install it as an app from your browser's menu.
 
 ## Architecture
 
 blobsmash is a static page with no backend. Three rules shape it.
 
-**Privacy-preserving.** No uploads, accounts, cookies, storage or analytics.
-There is no server that could receive a file: GitHub Pages only hands out the
-page's own HTML, CSS and JavaScript.
+**Privacy-preserving.** No uploads, accounts, cookies or analytics, and your
+files are never stored. There is no server that could receive a file: GitHub
+Pages only hands out the page's own HTML, CSS and JavaScript.
 
 **Local processing.** Files are read with the browser's File API and merged
 by [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) in a Web Worker in the
@@ -19,6 +20,14 @@ same tab. Page thumbnails are drawn locally by
 [pdf.js](https://mozilla.github.io/pdf.js/), loaded only once you add a file.
 Passwords for protected PDFs are held in memory and never stored. The merged
 PDF is handed straight back as a download.
+
+**Works offline.** A service worker ([`src/sw.ts`](src/sw.ts)) saves a copy of
+the site's own files (code, pdf.js fonts, character maps and decoders, about
+6 MB) in the browser on the first visit, then serves the site from that copy.
+It only ever reads this site's files, never your PDFs. A web app manifest
+makes it installable, and the installed app can open PDFs from your file
+manager on Chromium desktop browsers. When a new version is deployed, the page
+offers a reload instead of interrupting you.
 
 **Zero tokens.** No AI model, no API keys, no sign-in or session tokens, no
 usage credits. Nothing is sent to a third party to be processed, so there is
@@ -79,6 +88,13 @@ The fonts, character maps and image decoders pdf.js needs are copied from
 or `build`, so they are self-hosted rather than fetched from a CDN. That
 folder is generated and git-ignored.
 
+`npm run build` also writes `dist/sw.js`, the service worker, with a list of
+every built file and a version hash baked in by
+[`tools/pwa.ts`](tools/pwa.ts). The worker is only registered in production
+builds, so the dev server keeps hot reload. To try offline mode, run
+`npm run build && npm run preview`, load the page once, then stop the server
+and reload.
+
 ### Layout
 
 | Path | What lives there |
@@ -88,6 +104,8 @@ folder is generated and git-ignored.
 | `src/pdf/preview.ts` | Page thumbnails via pdf.js, loaded on demand. |
 | `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
 | `src/main.ts` | The page: file list, reordering, merge and download. |
+| `src/sw.ts`, `src/pwa.ts` | Offline support: the service worker, and registering it and offering updates. |
+| `tools/pwa.ts` | Vite plugin that builds the service worker and its list of files to cache. |
 | `tests/` | Vitest unit tests, with encrypted fixtures made by an independent tool. |
 
 ### Why the `@cantoo/pdf-lib` fork
