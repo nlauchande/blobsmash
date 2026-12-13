@@ -174,23 +174,47 @@ main {
   color: var(--muted);
 }
 
-.foot p + p,
-.foot p + ul,
-.foot ul + p {
+.foot p + p {
   margin-top: 0.5rem;
 }
 
-.foot__credit {
+.foot__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.foot__icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.foot__icons a {
+  display: inline-flex;
+  padding: 0.3rem;
+  border-radius: 0.375rem;
+  color: var(--muted);
+}
+
+.foot__icons a:hover {
   color: var(--ink);
 }
 
-.foot__social {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.foot__icon {
+  display: block;
+  fill: currentColor;
+}
+
+.foot__icon--line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ── How it works ──────────────────────────────────────────────────────── */
