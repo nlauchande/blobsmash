@@ -133,7 +133,7 @@ were merged before it and are not back-filled. Differences from the template:
   `package.json`), because a draft change's tests are expected to fail.
 - **Tooling synced by hand.** blobsmash shares no git history with the template, so template
   updates are copied across by hand. The first sync (to the template's main at `e0d59b9`,
-  the language setting) was done as a chore in PR #10, without a change folder.
+  the language setting) is change `0001-template-sync`.
 - **Not adopted yet:** `evals/` (no runner), the `greet` and `greet-ts` examples, `pyproject.toml`.
 - **Solo repo:** branch protection requires the `gates` check, not a Code Owner review.
 
