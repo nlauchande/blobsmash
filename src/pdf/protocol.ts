@@ -1,12 +1,14 @@
-import type { InspectResult, MergeProgress, OpenOptions, Problem } from './core';
+import type { InspectResult, MergeProgress, OpenOptions, PageSize, Problem, Rotation } from './core';
 
 export interface FileSource extends OpenOptions {
   file: Blob;
+  /** For images: a turn clockwise. */
+  rotation?: Rotation;
 }
 
 export type Request =
   | ({ id: number; type: 'inspect' } & FileSource)
-  | { id: number; type: 'merge'; sources: FileSource[] };
+  | { id: number; type: 'merge'; sources: FileSource[]; pageSize: PageSize };
 
 export type Response =
   | { id: number; type: 'inspected'; result: InspectResult }

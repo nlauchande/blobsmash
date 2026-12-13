@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>blobsmash — merge PDFs, CSVs and Excel files in your browser</title>
+    <title>blobsmash — merge PDFs, images, CSVs and Excel files in your browser</title>
     <meta
       name="description"
-      content="Merge PDFs, CSVs and Excel workbooks without uploading them. Drop files in, drag them into order, download one file. Free, open source, and it all runs in your browser."
+      content="Merge PDFs and images into one PDF, or CSVs and Excel workbooks, without uploading them. Drop files in, drag them into order, download one file. Free, open source, and it all runs in your browser."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -44,14 +44,14 @@
 
       <fieldset class="kind-pick" id="kind">
         <legend>What do you want to combine?</legend>
-        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>PDFs <small>into one PDF</small></span></label>
+        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>Files <small>into one PDF</small></span></label>
         <label data-kind="csv"><input type="radio" name="kind" value="csv" /><span>CSVs <small>into one CSV</small></span></label>
         <label data-kind="excel"><input type="radio" name="kind" value="excel" /><span>Excel <small>into one workbook</small></span></label>
       </fieldset>
 
-      <section class="drop" id="drop" aria-label="Add PDFs">
-        <input id="picker" type="file" accept="application/pdf,.pdf" multiple hidden />
-        <button class="btn btn--primary" id="choose" type="button">Choose PDFs</button>
+      <section class="drop" id="drop" aria-label="Add files">
+        <input id="picker" type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.heic,.heif" multiple hidden />
+        <button class="btn btn--primary" id="choose" type="button">Choose files</button>
         <p class="drop__hint">or drop them anywhere on this page</p>
       </section>
 
@@ -63,6 +63,7 @@
             <button class="btn btn--quiet" id="clear" type="button">Clear all</button>
           </span>
         </div>
+        <p class="gaps" id="gaps" role="note"></p>
         <ol class="files" id="files"></ol>
         <p class="notes" id="notes"></p>
 
@@ -74,7 +75,16 @@
               <span id="ext" aria-hidden="true">.pdf</span>
             </span>
           </label>
-          <button class="btn btn--primary" id="merge" type="submit">Merge &amp; download</button>
+          <label class="field field--narrow" id="page-size-field">
+            <span class="field__label">Page size</span>
+            <span class="field__box">
+              <select id="page-size">
+                <option value="a4" selected>A4</option>
+                <option value="image">Image size</option>
+              </select>
+            </span>
+          </label>
+          <button class="btn btn--primary" id="merge" type="submit">Combine &amp; download</button>
           <div class="actions__bar" id="progress" hidden><span></span></div>
         </form>
       </section>
