@@ -14,12 +14,14 @@ export function plural(count: number, singular: string, pluralForm = `${singular
   return `${count.toLocaleString()} ${count === 1 ? singular : pluralForm}`;
 }
 
-/** Turn whatever the user typed into a safe download name ending in .pdf. */
-export function toPdfFilename(input: string): string {
+/** Turn whatever the user typed into a safe download name ending in `.extension`. */
+export function toFilename(input: string, extension: string): string {
   const cleaned = input
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, '')
-    .replace(/\.pdf$/i, '')
+    .replace(/\.(pdf|csv|tsv|xlsx)$/i, '')
     .replace(/^[.\s]+|[.\s]+$/g, '');
-  return `${cleaned || 'merged'}.pdf`;
+  return `${cleaned || 'merged'}.${extension}`;
 }
+
+export const toPdfFilename = (input: string) => toFilename(input, 'pdf');

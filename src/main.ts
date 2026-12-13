@@ -1,19 +1,25 @@
 import './style.css';
-import { formatBytes, plural, toPdfFilename } from './format';
+import { formatBytes, plural, toFilename } from './format';
+import { ACCEPT, extensionOf, familyOf, kindOf, sniffKind, type Family, type Kind } from './kinds';
 import { inspect, merge } from './pdf/client';
 import type { InspectResult, Problem } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
 import { handleLaunchedFiles, registerServiceWorker } from './pwa';
+import { inspectTable, mergeTables } from './table/client';
+import type { TableInspectResult, TableProblem } from './table/core';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
 
 interface Item {
   id: string;
   file: File;
+  kind: Kind;
+  /** Neither the name nor the type said what the file is; `kind` is a guess until checked. */
+  unknownType?: boolean;
   /** `locked` is waiting for a password; `error` can't be merged as it stands. */
   status: 'checking' | 'ready' | 'locked' | 'error';
   pageCount?: number;
-  problem?: Problem | { reason: 'crashed' };
+  problem?: Problem | TableProblem | { reason: 'crashed' };
   password?: string;
   /** Encrypted at the source; the merged copy won't be. */
   wasEncrypted?: boolean;
@@ -25,6 +31,10 @@ interface Item {
   thumb?: HTMLCanvasElement;
   /** Whether the strip of page previews is open. */
   expanded?: boolean;
+  /** For spreadsheets: data rows, columns (CSV) and sheets (workbooks). */
+  rows?: number;
+  columns?: number;
+  sheets?: number;
 }
 
 interface Panel {
@@ -50,6 +60,7 @@ const notes = $('notes');
 const list = $<HTMLOListElement>('files');
 const actions = $<HTMLFormElement>('actions');
 const filename = $<HTMLInputElement>('filename');
+const extension = $('ext');
 const mergeButton = $<HTMLButtonElement>('merge');
 const progress = $('progress');
 const status = $('status');
@@ -65,11 +76,10 @@ const panels = new Map<string, Panel>();
 // ── Adding files ───────────────────────────────────────────────────────────
 
 function addFiles(files: Iterable<File>): void {
-  const added: Item[] = [...files].map((file) => ({
-    id: crypto.randomUUID(),
-    file,
-    status: 'checking',
-  }));
+  const added: Item[] = [...files].map((file) => {
+    const kind = kindOf(file);
+    return { id: crypto.randomUUID(), file, kind: kind ?? 'pdf', unknownType: !kind, status: 'checking' };
+  });
   if (added.length === 0) return;
   items.push(...added);
   clearStatus();
@@ -80,7 +90,9 @@ function addFiles(files: Iterable<File>): void {
 async function check(item: Item): Promise<void> {
   const { file, password, allowPartial } = item;
   try {
-    applyResult(item, await inspect({ file, password, allowPartial }));
+    if (item.unknownType) item.kind = sniffKind(new Uint8Array(await file.slice(0, 4).arrayBuffer()));
+    if (item.kind === 'pdf') applyResult(item, await inspect({ file, password, allowPartial }));
+    else applyTableResult(item, await inspectTable({ kind: item.kind, file }));
   } catch {
     // The worker itself fell over, most likely out of memory.
     item.status = 'error';
@@ -108,12 +120,34 @@ function applyResult(item: Item, result: InspectResult | ({ ok: false } & Proble
   }
 }
 
-function describe(problem: Item['problem']): string {
+function applyTableResult(item: Item, result: TableInspectResult): void {
+  if (result.ok) {
+    item.status = 'ready';
+    item.problem = undefined;
+    item.rows = result.rows;
+    item.columns = result.columns;
+    item.sheets = result.sheets;
+  } else {
+    item.status = 'error';
+    item.problem = result;
+  }
+}
+
+function describe(item: Item): string {
+  const problem = item.problem;
   switch (problem?.reason) {
     case 'empty':
-      return 'This file is empty (0 bytes).';
+      return item.file.size === 0 ? 'This file is empty (0 bytes).' : 'This file has no values in it.';
     case 'not-pdf':
-      return "This isn't a PDF.";
+      return item.unknownType ? "This isn't a PDF, CSV or Excel file." : "This isn't a PDF.";
+    case 'not-csv':
+      return "This isn't a CSV text file.";
+    case 'not-excel':
+      return "This isn't an Excel workbook, or it's damaged.";
+    case 'unsupported-excel':
+      return "This is an old .xls file or a password-protected workbook, which can't be opened here. Save it from Excel as an unprotected .xlsx.";
+    case 'too-many-rows':
+      return 'This CSV has more rows than one Excel sheet can hold.';
     case 'locked':
       return 'Password-protected. Enter the password to include it.';
     case 'wrong-password':
@@ -266,10 +300,14 @@ window.addEventListener('drop', (event) => {
   overlay.hidden = true;
   if (merging) return;
   const files = droppedFiles(event.dataTransfer!);
-  if (files.length === 0) setStatus("Folders can't be added — drop the PDF files themselves.", 'error');
+  if (files.length === 0) setStatus("Folders can't be added — drop the files themselves.", 'error');
   addFiles(files);
 });
 
+picker.accept = ACCEPT;
+for (const entry of document.querySelectorAll<HTMLElement>('#kinds [data-kind]')) {
+  entry.insertAdjacentHTML('afterbegin', icons[entry.dataset.kind as Kind]);
+}
 chooseButton.addEventListener('click', () => picker.click());
 picker.addEventListener('change', () => {
   addFiles(picker.files ?? []);
@@ -321,8 +359,26 @@ function createRow(item: Item): HTMLLIElement {
   return row;
 }
 
-function updateRow(row: HTMLLIElement, item: Item, index: number): void {
+/** The kind of file a merge would make, set by the first file in the list that can be used. */
+function target(): Family | undefined {
+  const first = items.find((item) => item.status !== 'error');
+  return first && familyOf(first.kind);
+}
+
+const isLeftOut = (item: Item, family = target()) => family !== undefined && familyOf(item.kind) !== family;
+
+const FAMILY_NAME: Record<Family, string> = { pdf: 'PDFs', table: 'spreadsheets' };
+
+function tableDetail(item: Item): string {
+  if (item.kind === 'csv') return `${plural(item.rows ?? 0, 'row')} · ${plural(item.columns ?? 0, 'column')}`;
+  return `${plural(item.sheets ?? 0, 'sheet')} · ${plural(item.rows ?? 0, 'row')}`;
+}
+
+function updateRow(row: HTMLLIElement, item: Item, index: number, family: Family | undefined): void {
   row.dataset.status = item.status;
+  row.dataset.kind = item.kind;
+  const leftOut = item.status === 'ready' && isLeftOut(item, family);
+  row.classList.toggle('is-left-out', leftOut);
   row.querySelector('.file__index')!.textContent = String(index + 1);
 
   // Only touch the thumbnail when what it shows changes, so a drawn canvas
@@ -335,21 +391,27 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
         ? 'lock'
         : item.status === 'ready' && item.thumb
           ? 'page'
-          : 'doc';
+          : item.kind;
   if (thumb.dataset.shows !== shows) {
     thumb.dataset.shows = shows;
     if (shows === 'page') thumb.replaceChildren(item.thumb!);
     else thumb.innerHTML = icons[shows];
   }
-  thumb.disabled = item.status !== 'ready';
-  thumb.title = item.status === 'ready' ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
+  const pages = item.kind === 'pdf' && item.status === 'ready';
+  thumb.disabled = !pages;
+  thumb.title = pages ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
 
   const size = formatBytes(item.file.size);
   const toggle = row.querySelector<HTMLButtonElement>('.file__toggle')!;
   const detail = row.querySelector<HTMLElement>('.file__detail')!;
-  toggle.hidden = item.status !== 'ready';
+  toggle.hidden = !pages;
   if (item.status === 'checking') {
     detail.textContent = `Reading… · ${size}`;
+  } else if (leftOut) {
+    const first = family === 'pdf' ? 'a PDF' : 'a spreadsheet';
+    detail.textContent = `Left out, as the first file is ${first}. Move this file to the top to combine ${FAMILY_NAME[familyOf(item.kind)]} instead.`;
+  } else if (item.status === 'ready' && item.kind !== 'pdf') {
+    detail.textContent = `${tableDetail(item)} · ${size}`;
   } else if (item.status === 'ready') {
     toggle.firstElementChild!.textContent = plural(item.pageCount ?? 0, 'page');
     toggle.setAttribute('aria-expanded', String(Boolean(item.expanded)));
@@ -363,9 +425,9 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
       .join(' · ')
       .trimStart();
   } else if (item.status === 'locked' || isRecoverable(item)) {
-    detail.textContent = describe(item.problem);
+    detail.textContent = describe(item);
   } else {
-    detail.textContent = `${describe(item.problem)} It will be skipped.`;
+    detail.textContent = `${describe(item)} It will be skipped.`;
   }
 
   const unlock = row.querySelector<HTMLFormElement>('.unlock')!;
@@ -383,7 +445,7 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
     button.disabled = merging;
   }
 
-  const open = item.status === 'ready' && Boolean(item.expanded);
+  const open = pages && Boolean(item.expanded);
   if (open && !panels.has(item.id)) openPanel(item, row);
   else if (!open) closePanel(item.id);
 
@@ -394,7 +456,24 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   row.querySelector<HTMLButtonElement>('.file__grip')!.disabled = merging || items.length < 2;
 }
 
+/** What merging the usable files would produce, or undefined if there is nothing to merge. */
+function output(ready: Item[]): { extension: string; label: string } {
+  const family = ready[0] && familyOf(ready[0].kind);
+  const count = ready.length;
+  if (family === 'table' && ready.some((item) => item.kind === 'excel')) {
+    return { extension: 'xlsx', label: `Combine ${count} into one workbook & download` };
+  }
+  if (family === 'table') {
+    return {
+      extension: extensionOf(ready[0]!.file.name) === 'tsv' ? 'tsv' : 'csv',
+      label: `Combine ${count} CSVs & download`,
+    };
+  }
+  return { extension: 'pdf', label: `Merge ${count} PDFs & download` };
+}
+
 function render(): void {
+  const family = target();
   const live = new Set(items.map((item) => item.id));
   for (const [id, row] of rows) {
     if (live.has(id)) continue;
@@ -408,11 +487,14 @@ function render(): void {
       row = createRow(item);
       rows.set(item.id, row);
     }
-    updateRow(row, item, index);
+    updateRow(row, item, index, family);
     if (list.children[index] !== row) list.insertBefore(row, list.children[index] ?? null);
   });
 
-  const ready = items.filter((item) => item.status === 'ready');
+  const ready = items.filter((item) => item.status === 'ready' && !isLeftOut(item, family));
+  const leftOut = items.filter((item) => item.status === 'ready' && isLeftOut(item, family)).length;
+  const result = output(ready);
+  const rowCount = ready.reduce((sum, item) => sum + (item.kind === 'pdf' ? 0 : (item.rows ?? 0)), 0);
   const checking = items.some((item) => item.status === 'checking');
   const skipped = items.filter((item) => item.status === 'error').length;
   const locked = items.filter((item) => item.status === 'locked').length;
@@ -421,7 +503,7 @@ function render(): void {
   const empty = items.length === 0;
   queue.hidden = empty;
   dropZone.classList.toggle('drop--compact', !empty);
-  chooseButton.textContent = empty ? 'Choose PDFs' : 'Add more PDFs';
+  chooseButton.textContent = empty ? 'Choose files' : 'Add more files';
   chooseButton.classList.toggle('btn--primary', empty);
   chooseButton.disabled = merging;
   dropHint.textContent = empty ? 'or drop them anywhere on this page' : 'or drop them anywhere';
@@ -429,13 +511,20 @@ function render(): void {
   pruneButton.disabled = merging;
   pruneButton.hidden = skipped === 0;
   filename.disabled = merging;
+  extension.textContent = `.${result.extension}`;
 
   notes.textContent = [
     locked > 0
       ? `${plural(locked, 'locked file')} will be left out unless you unlock ${locked === 1 ? 'it' : 'them'}.`
       : '',
+    leftOut > 0 && family
+      ? `Only ${FAMILY_NAME[family]} can be combined with the first file, so ${plural(leftOut, 'other file')} will be left out.`
+      : '',
     ready.some((item) => item.wasEncrypted)
       ? "The merged PDF won't be password-protected."
+      : '',
+    result.extension === 'xlsx'
+      ? 'Each sheet keeps its values, dates, column widths and merged cells. Formatting, charts and formulas are not copied: a formula cell keeps its last result.'
       : '',
   ]
     .filter(Boolean)
@@ -444,6 +533,8 @@ function render(): void {
   summary.textContent = [
     plural(items.length, 'file'),
     pages > 0 ? plural(pages, 'page') : '',
+    family === 'table' && ready.length > 0 ? plural(rowCount, 'row') : '',
+    leftOut > 0 ? `${leftOut} left out` : '',
     locked > 0 ? `${locked} locked` : '',
     skipped > 0 ? `${skipped} skipped` : '',
   ]
@@ -456,9 +547,9 @@ function render(): void {
   } else if (checking) {
     mergeButton.textContent = 'Reading files…';
   } else if (ready.length < 2) {
-    mergeButton.textContent = 'Add at least 2 PDFs';
+    mergeButton.textContent = `Add at least 2 ${family ? FAMILY_NAME[family] : 'files'}`;
   } else {
-    mergeButton.textContent = `Merge ${ready.length} PDFs & download`;
+    mergeButton.textContent = result.label;
   }
 }
 
@@ -598,18 +689,66 @@ function download(url: string, name: string): void {
   link.remove();
 }
 
+/** Downloads the result and offers it again in the status line. */
+function deliver(blob: Blob, name: string, message: string): void {
+  if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+  downloadUrl = URL.createObjectURL(blob);
+  download(downloadUrl, name);
+  setStatus(message, 'success');
+  const again = document.createElement('a');
+  again.href = downloadUrl;
+  again.download = name;
+  again.textContent = 'Download again';
+  status.append(again);
+}
+
+async function combineTables(sources: Item[], ext: string): Promise<void> {
+  const outcome = await mergeTables(
+    sources.map(({ kind, file }) => ({ kind: kind as 'csv' | 'excel', file })),
+    ({ done, total }) => {
+      setProgress(done / (total + 1));
+      mergeButton.textContent = done < total ? `Combining ${done + 1} of ${total}…` : 'Writing the file…';
+    },
+  );
+  if (!outcome.ok) {
+    const culprit = sources[outcome.index]!;
+    applyTableResult(culprit, { ok: false, ...outcome.problem });
+    setStatus(
+      `${culprit.file.name} couldn't be combined, so nothing was downloaded. It has been flagged in the list — combine again to continue without it.`,
+      'error',
+    );
+    return;
+  }
+  const name = toFilename(filename.value, ext);
+  const what =
+    outcome.format === 'xlsx' ? plural(outcome.sheets, 'sheet') : plural(outcome.rows, 'row');
+  deliver(
+    outcome.blob,
+    name,
+    `Combined ${plural(sources.length, 'file')} into ${name} — ${what}, ${formatBytes(outcome.blob.size)}. ${
+      outcome.alignedByName ? 'Their header rows differed, so columns were lined up by name. ' : ''
+    }`,
+  );
+}
+
 actions.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const sources = items.filter((item) => item.status === 'ready');
+  const family = target();
+  const sources = items.filter((item) => item.status === 'ready' && !isLeftOut(item, family));
   if (merging || sources.length < 2) return;
 
   merging = true;
   clearStatus();
   setProgress(0);
   mergeButton.textContent = `Merging 1 of ${sources.length}…`;
+  const { extension: ext } = output(sources);
   render();
 
   try {
+    if (family === 'table') {
+      await combineTables(sources, ext);
+      return;
+    }
     const outcome = await merge(
       sources.map(({ file, password, allowPartial }) => ({ file, password, allowPartial })),
       ({ done, total }) => {
@@ -620,20 +759,12 @@ actions.addEventListener('submit', async (event) => {
     );
 
     if (outcome.ok) {
-      const name = toPdfFilename(filename.value);
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-      downloadUrl = URL.createObjectURL(outcome.blob);
-      download(downloadUrl, name);
-
-      setStatus(
+      const name = toFilename(filename.value, 'pdf');
+      deliver(
+        outcome.blob,
+        name,
         `Merged ${plural(sources.length, 'file')} into ${name} — ${plural(outcome.pageCount, 'page')}, ${formatBytes(outcome.blob.size)}. `,
-        'success',
       );
-      const again = document.createElement('a');
-      again.href = downloadUrl;
-      again.download = name;
-      again.textContent = 'Download again';
-      status.append(again);
     } else {
       const culprit = sources[outcome.index]!;
       applyResult(culprit, { ok: false, ...outcome.problem });

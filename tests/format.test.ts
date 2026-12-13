@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, plural, toPdfFilename } from '../src/format';
+import { formatBytes, plural, toFilename, toPdfFilename } from '../src/format';
 
 describe('toPdfFilename', () => {
   it.each([
@@ -36,5 +36,17 @@ describe('plural', () => {
     expect(plural(1, 'page')).toBe('1 page');
     expect(plural(2, 'page')).toBe('2 pages');
     expect(plural(0, 'file')).toBe('0 files');
+  });
+});
+
+describe('toFilename', () => {
+  it.each([
+    ['merged', 'csv', 'merged.csv'],
+    ['report.csv', 'csv', 'report.csv'],
+    ['report.xlsx', 'xlsx', 'report.xlsx'],
+    ['report.pdf', 'xlsx', 'report.xlsx'],
+    ['', 'tsv', 'merged.tsv'],
+  ])('%j as %s → %j', (input, extension, expected) => {
+    expect(toFilename(input, extension)).toBe(expected);
   });
 });
