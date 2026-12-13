@@ -10,7 +10,11 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
     <header class="top">
@@ -88,7 +92,8 @@
             <h3>Processed locally</h3>
             <p>
               Your browser reads, unlocks, previews and merges the files in this tab. Passwords you
-              type stay in memory and are gone when you close it.
+              type stay in memory and are gone when you close it. After your first visit it works
+              offline too, and you can install it as an app.
             </p>
           </li>
           <li class="how__card">
@@ -118,6 +123,11 @@
         <a href="https://github.com/nlauchande/blobsmash" rel="noopener">Read the code</a>.
       </p>
     </footer>
+
+    <div class="update" id="update" role="status" hidden>
+      <p>A new version of blobsmash is ready.</p>
+      <button class="btn btn--quiet" id="reload" type="button">Reload</button>
+    </div>
 
     <div class="overlay" id="overlay" hidden><p>Drop to add</p></div>
 

@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/nlauchande/blobsmash.git"
   },
-  "homepage": "https://nlauchande.github.io/blobsmash/",
+  "homepage": "https://blobsmash.com/",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
