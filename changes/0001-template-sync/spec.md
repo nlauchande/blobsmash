@@ -46,6 +46,14 @@ Risk: higher
 - **`changes/0000-repo-init/`** still names `acceptance_command` as how it ran. It stays as
   written, as the record of adoption.
 
+## Why these tests
+These tests check process tooling, not Blobsmash features. They exist only because
+Blobsmash was ported from the template by hand and shares no git history with it, so a sync
+can't come in as a merge and the template's own tests don't cover Blobsmash's copy. The one
+with lasting value is test 3, which checks that the gate's Vitest run can see the acceptance
+tests while `npm test` still skips them: that is Blobsmash's own config. If Blobsmash is ever
+re-based on the template, most of the others can be dropped.
+
 ## Acceptance tests
 Each one maps to a test in `tests/acceptance/0001-template-sync/template-sync.test.ts` (vitest).
 
