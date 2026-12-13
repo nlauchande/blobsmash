@@ -39,16 +39,19 @@
           Drop them in, drag them into order, download a single file. It all happens in this tab —
           <strong>nothing is uploaded</strong>.
         </p>
-        <ul class="kinds" id="kinds" aria-label="Files you can combine">
-          <li data-kind="pdf"><span>PDFs</span> into one PDF</li>
-          <li data-kind="csv"><span>CSVs</span> into one CSV</li>
-          <li data-kind="excel"><span>Excel workbooks</span> into one workbook</li>
-        </ul>
+
       </section>
 
-      <section class="drop" id="drop" aria-label="Add files">
-        <input id="picker" type="file" accept="application/pdf,.pdf,text/csv,.csv,.tsv,.xlsx,.xlsm,.xls" multiple hidden />
-        <button class="btn btn--primary" id="choose" type="button">Choose files</button>
+      <fieldset class="kind-pick" id="kind">
+        <legend>What do you want to combine?</legend>
+        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>PDFs <small>into one PDF</small></span></label>
+        <label data-kind="csv"><input type="radio" name="kind" value="csv" /><span>CSVs <small>into one CSV</small></span></label>
+        <label data-kind="excel"><input type="radio" name="kind" value="excel" /><span>Excel <small>into one workbook</small></span></label>
+      </fieldset>
+
+      <section class="drop" id="drop" aria-label="Add PDFs">
+        <input id="picker" type="file" accept="application/pdf,.pdf" multiple hidden />
+        <button class="btn btn--primary" id="choose" type="button">Choose PDFs</button>
         <p class="drop__hint">or drop them anywhere on this page</p>
       </section>
 

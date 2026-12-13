@@ -4,15 +4,16 @@ Merge PDFs, CSVs and Excel workbooks in your browser. Drop files in, drag them
 into order, download one file. **Nothing gets uploaded** — there is no server
 to upload to.
 
-| You add | You get |
+First pick what you're combining, then add the files:
+
+| You pick | You get |
 | --- | --- |
 | PDFs | One PDF, pages in the order of the list |
 | CSVs | One CSV with a single header row. If the files' headers differ, columns are lined up by name and missing cells left blank. |
-| Excel workbooks (.xlsx, .xlsm), optionally with CSVs | One workbook with every sheet of every file, and each CSV as a sheet of its own |
+| Excel (.xlsx, .xlsm) | One workbook with every sheet of every file |
 
-PDFs and spreadsheets can't be combined with each other. If you add both, the
-first file in the list decides which kind is combined, and the others are
-marked as left out; drag one to the top to switch.
+Only files of the kind you picked are added; anything else is turned away
+with a note. A link such as `blobsmash.com/#csv` opens with CSVs picked.
 
 **Use it:** https://blobsmash.com. After your first visit it works offline,
 and you can install it as an app from your browser's menu.

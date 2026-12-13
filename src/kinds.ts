@@ -1,11 +1,18 @@
-/** The kinds of file blobsmash can combine, and which can be combined together. */
+/**
+ * The kinds of file blobsmash can combine. The person picks one kind, and
+ * only files of that kind are combined: PDFs into a PDF, CSVs into a CSV,
+ * workbooks into a workbook.
+ */
 
 export type Kind = 'pdf' | 'csv' | 'excel';
 
-/** PDFs combine with PDFs; CSVs and workbooks combine with each other. */
-export type Family = 'pdf' | 'table';
+export const KINDS: Kind[] = ['pdf', 'csv', 'excel'];
 
-export const familyOf = (kind: Kind): Family => (kind === 'pdf' ? 'pdf' : 'table');
+/** Plural nouns for messages: "Add at least 2 CSVs". */
+export const KIND_NAMES: Record<Kind, string> = { pdf: 'PDFs', csv: 'CSVs', excel: 'Excel workbooks' };
+
+/** What a combined file of each kind is saved as. */
+export const OUTPUT_EXTENSION: Record<Kind, string> = { pdf: 'pdf', csv: 'csv', excel: 'xlsx' };
 
 const BY_EXTENSION: Record<string, Kind> = {
   pdf: 'pdf',
@@ -32,15 +39,11 @@ export function kindOf(file: { name: string; type: string }): Kind | undefined {
   return BY_EXTENSION[extensionOf(file.name)] ?? BY_TYPE[file.type.toLowerCase()];
 }
 
-/** For a file whose name doesn't say: a zip or OLE container is most likely a workbook. */
-export function sniffKind(head: Uint8Array): Kind {
-  const zip = head[0] === 0x50 && head[1] === 0x4b;
-  const ole = head[0] === 0xd0 && head[1] === 0xcf && head[2] === 0x11 && head[3] === 0xe0;
-  return zip || ole ? 'excel' : 'pdf';
+/** What the file picker offers for a kind. */
+export function acceptFor(kind: Kind): string {
+  const pick = (map: Record<string, Kind>, prefix = '') =>
+    Object.entries(map)
+      .filter(([, value]) => value === kind)
+      .map(([key]) => prefix + key);
+  return [...pick(BY_TYPE), ...pick(BY_EXTENSION, '.')].join(',');
 }
-
-/** Accepted by the file picker. */
-export const ACCEPT = [
-  ...Object.keys(BY_TYPE),
-  ...Object.keys(BY_EXTENSION).map((extension) => `.${extension}`),
-].join(',');

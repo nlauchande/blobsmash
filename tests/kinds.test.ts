@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { familyOf, kindOf, sniffKind } from '../src/kinds';
+import { acceptFor, kindOf } from '../src/kinds';
 
 describe('kindOf', () => {
   it.each([
@@ -14,13 +14,8 @@ describe('kindOf', () => {
     expect(kindOf(file)).toBe(kind);
   });
 
-  it('guesses from the first bytes when the name does not say', () => {
-    expect(sniffKind(new Uint8Array([0x50, 0x4b, 3, 4]))).toBe('excel');
-    expect(sniffKind(new Uint8Array([0x25, 0x50, 0x44, 0x46]))).toBe('pdf');
-  });
-
-  it('groups CSVs with workbooks, apart from PDFs', () => {
-    expect(familyOf('csv')).toBe(familyOf('excel'));
-    expect(familyOf('pdf')).not.toBe(familyOf('csv'));
+  it('offers only the chosen kind in the file picker', () => {
+    expect(acceptFor('csv').split(',')).toEqual(['text/csv', 'text/tab-separated-values', '.csv', '.tsv']);
+    expect(acceptFor('pdf')).not.toContain('csv');
   });
 });
