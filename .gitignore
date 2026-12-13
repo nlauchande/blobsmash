@@ -3,3 +3,8 @@ dist/
 public/pdfjs/
 *.local
 .DS_Store
+
+# SDLC tooling (Python)
+__pycache__/
+*.pyc
+.pytest_cache/

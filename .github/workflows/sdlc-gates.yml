@@ -1,0 +1,35 @@
+name: SDLC gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: pip install pytest
+      - name: Gates (intent, spec, plan, acceptance tests; lock if on)
+        run: python scripts/gate.py check
+      - name: Change class (docs-only, or an approved change)
+        if: github.event_name == 'pull_request'
+        run: python scripts/gate.py pr-check origin/${{ github.base_ref }}
+      - name: Acceptance tests of approved changes (vitest)
+        run: python scripts/gate.py test
+      - name: Tests for the gate tooling (pytest)
+        run: python -m pytest -q tests/sdlc
