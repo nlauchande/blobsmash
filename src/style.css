@@ -902,3 +902,112 @@ html.is-sorting * {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Kinds of file ─────────────────────────────────────────────────────── */
+
+:root {
+  --kind-pdf: #c8321f;
+  --kind-csv: #2b5fc9;
+  --kind-excel: #17784a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kind-pdf: #ff7a66;
+    --kind-csv: #7ea6ff;
+    --kind-excel: #5fcf93;
+  }
+}
+
+[data-kind='pdf'] .kind-icon,
+.file__thumb[data-shows='pdf'] {
+  color: var(--kind-pdf);
+}
+
+[data-kind='csv'] .kind-icon,
+.file__thumb[data-shows='csv'] {
+  color: var(--kind-csv);
+}
+
+[data-kind='excel'] .kind-icon,
+.file__thumb[data-shows='excel'] {
+  color: var(--kind-excel);
+}
+
+@media (prefers-color-scheme: dark) {
+  .kind-icon text {
+    fill: var(--paper);
+  }
+}
+
+.kind-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.kind-pick legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.kind-pick label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.kind-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kind-pick small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.kind-pick .kind-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.kind-pick label:hover {
+  border-color: var(--muted);
+}
+
+.kind-pick label:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.kind-pick label:has(input:focus-visible) {
+  outline: 2px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+.kind-pick label:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (max-width: 30rem) {
+  .kind-pick {
+    grid-template-columns: 1fr;
+  }
+}

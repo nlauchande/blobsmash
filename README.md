@@ -1,7 +1,19 @@
 # blobsmash
 
-Merge PDFs in your browser. Drop files in, drag them into order, download one
-PDF. **Nothing gets uploaded** — there is no server to upload to.
+Merge PDFs, CSVs and Excel workbooks in your browser. Drop files in, drag them
+into order, download one file. **Nothing gets uploaded** — there is no server
+to upload to.
+
+First pick what you're combining, then add the files:
+
+| You pick | You get |
+| --- | --- |
+| PDFs | One PDF, pages in the order of the list |
+| CSVs | One CSV with a single header row. If the files' headers differ, columns are lined up by name and missing cells left blank. |
+| Excel (.xlsx, .xlsm) | One workbook with every sheet of every file |
+
+Only files of the kind you picked are added; anything else is turned away
+with a note. A link such as `blobsmash.com/#csv` opens with CSVs picked.
 
 **Use it:** https://blobsmash.com. After your first visit it works offline,
 and you can install it as an app from your browser's menu.
@@ -16,7 +28,10 @@ Pages only hands out the page's own HTML, CSS and JavaScript.
 
 **Local processing.** Files are read with the browser's File API and merged
 by [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) in a Web Worker in the
-same tab. Page thumbnails are drawn locally by
+same tab. Spreadsheets have a worker of their own: CSV parsing and the .xlsx
+reader and writer are in [`src/table/`](src/table/), with
+[fflate](https://github.com/101arrowz/fflate) for the zip format that .xlsx
+files use. Page thumbnails are drawn locally by
 [pdf.js](https://mozilla.github.io/pdf.js/), loaded only once you add a file.
 Passwords for protected PDFs are held in memory and never stored. The merged
 PDF is handed straight back as a download.
@@ -55,7 +70,15 @@ You don't have to take that on trust:
   really present, content included, against the count the file declares. If
   some survive you can choose to merge just those; otherwise the file is
   skipped.
-- **Things that aren't PDFs**, and empty files, are flagged and skipped.
+- **Workbooks** keep each cell's value, dates and times, column widths and
+  merged cells. Fonts, colours, charts and other formatting are not copied,
+  and a formula cell keeps the result Excel last calculated for it rather
+  than the formula. Old binary `.xls` files and password-protected workbooks
+  can't be opened here; save them as an unprotected `.xlsx` first.
+- **CSVs** may use commas, semicolons, tabs or pipes; the combined file uses
+  the first file's separator. Text that isn't valid UTF-8 is read as
+  Windows-1252, as older Excel exports are.
+- **Anything else**, and empty files, are flagged and skipped.
 
 One file's problem never blocks the rest of the merge.
 

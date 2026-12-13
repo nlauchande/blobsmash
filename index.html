@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>blobsmash — merge PDFs in your browser</title>
+    <title>blobsmash — merge PDFs, CSVs and Excel files in your browser</title>
     <meta
       name="description"
-      content="Merge PDFs without uploading them. Drop files in, drag them into order, download one PDF. Free, open source, and it all runs in your browser."
+      content="Merge PDFs, CSVs and Excel workbooks without uploading them. Drop files in, drag them into order, download one file. Free, open source, and it all runs in your browser."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -34,12 +34,20 @@
 
     <main>
       <section class="intro">
-        <h1>Smash your PDFs into one.</h1>
+        <h1>Smash your files into one.</h1>
         <p>
           Drop them in, drag them into order, download a single file. It all happens in this tab —
           <strong>nothing is uploaded</strong>.
         </p>
+
       </section>
+
+      <fieldset class="kind-pick" id="kind">
+        <legend>What do you want to combine?</legend>
+        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>PDFs <small>into one PDF</small></span></label>
+        <label data-kind="csv"><input type="radio" name="kind" value="csv" /><span>CSVs <small>into one CSV</small></span></label>
+        <label data-kind="excel"><input type="radio" name="kind" value="excel" /><span>Excel <small>into one workbook</small></span></label>
+      </fieldset>
 
       <section class="drop" id="drop" aria-label="Add PDFs">
         <input id="picker" type="file" accept="application/pdf,.pdf" multiple hidden />
@@ -63,7 +71,7 @@
             <span class="field__label">Save as</span>
             <span class="field__box">
               <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
-              <span aria-hidden="true">.pdf</span>
+              <span id="ext" aria-hidden="true">.pdf</span>
             </span>
           </label>
           <button class="btn btn--primary" id="merge" type="submit">Merge &amp; download</button>
@@ -85,7 +93,7 @@
             <h3>Private by design</h3>
             <p>
               No uploads, no accounts, no cookies, no analytics. This site is only static files, so
-              there is no server that could receive your PDFs.
+              there is no server that could receive your files.
             </p>
           </li>
           <li class="how__card">

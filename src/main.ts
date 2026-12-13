@@ -1,19 +1,25 @@
 import './style.css';
-import { formatBytes, plural, toPdfFilename } from './format';
+import { formatBytes, plural, toFilename } from './format';
+import { acceptFor, extensionOf, KIND_NAMES, KINDS, kindOf, OUTPUT_EXTENSION, type Kind } from './kinds';
 import { inspect, merge } from './pdf/client';
 import type { InspectResult, Problem } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
 import { handleLaunchedFiles, registerServiceWorker } from './pwa';
+import { inspectTable, mergeTables } from './table/client';
+import type { TableInspectResult, TableProblem } from './table/core';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
 
 interface Item {
   id: string;
   file: File;
+  kind: Kind;
+  /** Neither the name nor the type said what the file is, so it is read as the chosen kind. */
+  unknownType?: boolean;
   /** `locked` is waiting for a password; `error` can't be merged as it stands. */
   status: 'checking' | 'ready' | 'locked' | 'error';
   pageCount?: number;
-  problem?: Problem | { reason: 'crashed' };
+  problem?: Problem | TableProblem | { reason: 'crashed' };
   password?: string;
   /** Encrypted at the source; the merged copy won't be. */
   wasEncrypted?: boolean;
@@ -25,6 +31,10 @@ interface Item {
   thumb?: HTMLCanvasElement;
   /** Whether the strip of page previews is open. */
   expanded?: boolean;
+  /** For spreadsheets: data rows, columns (CSV) and sheets (workbooks). */
+  rows?: number;
+  columns?: number;
+  sheets?: number;
 }
 
 interface Panel {
@@ -50,6 +60,7 @@ const notes = $('notes');
 const list = $<HTMLOListElement>('files');
 const actions = $<HTMLFormElement>('actions');
 const filename = $<HTMLInputElement>('filename');
+const extension = $('ext');
 const mergeButton = $<HTMLButtonElement>('merge');
 const progress = $('progress');
 const status = $('status');
@@ -57,6 +68,8 @@ const announcer = $('announcer');
 const overlay = $('overlay');
 
 let items: Item[] = [];
+/** The kind of file being combined, picked by the person. */
+let chosen: Kind = 'pdf';
 let merging = false;
 let downloadUrl: string | undefined;
 const rows = new Map<string, HTMLLIElement>();
@@ -64,15 +77,36 @@ const panels = new Map<string, Panel>();
 
 // ── Adding files ───────────────────────────────────────────────────────────
 
+/**
+ * Adds the files of the chosen kind and turns the rest away with a note. If
+ * the list is empty and every file is of one other kind, switch to that kind
+ * rather than refuse them all.
+ */
 function addFiles(files: Iterable<File>): void {
-  const added: Item[] = [...files].map((file) => ({
-    id: crypto.randomUUID(),
-    file,
-    status: 'checking',
-  }));
-  if (added.length === 0) return;
+  const incoming = [...files];
+  const kinds = new Set(incoming.map((file) => kindOf(file)).filter((kind) => kind !== undefined));
+  if (items.length === 0 && kinds.size === 1) {
+    const [only] = kinds;
+    if (only !== chosen) choose(only!);
+  }
+
+  const added: Item[] = [];
+  const refused: File[] = [];
+  for (const file of incoming) {
+    const kind = kindOf(file);
+    if (kind && kind !== chosen) refused.push(file);
+    else added.push({ id: crypto.randomUUID(), file, kind: chosen, unknownType: !kind, status: 'checking' });
+  }
+  if (added.length === 0 && refused.length === 0) return;
   items.push(...added);
   clearStatus();
+  if (refused.length > 0) {
+    const names = refused.length === 1 ? refused[0]!.name : plural(refused.length, 'file');
+    setStatus(
+      `${names} ${refused.length === 1 ? "wasn't" : "weren't"} added: only ${KIND_NAMES[chosen]} are being combined. Choose another kind above to combine those instead.`,
+      'error',
+    );
+  }
   render();
   for (const item of added) void check(item);
 }
@@ -80,7 +114,8 @@ function addFiles(files: Iterable<File>): void {
 async function check(item: Item): Promise<void> {
   const { file, password, allowPartial } = item;
   try {
-    applyResult(item, await inspect({ file, password, allowPartial }));
+    if (item.kind === 'pdf') applyResult(item, await inspect({ file, password, allowPartial }));
+    else applyTableResult(item, await inspectTable({ kind: item.kind, file }));
   } catch {
     // The worker itself fell over, most likely out of memory.
     item.status = 'error';
@@ -108,12 +143,34 @@ function applyResult(item: Item, result: InspectResult | ({ ok: false } & Proble
   }
 }
 
-function describe(problem: Item['problem']): string {
+function applyTableResult(item: Item, result: TableInspectResult): void {
+  if (result.ok) {
+    item.status = 'ready';
+    item.problem = undefined;
+    item.rows = result.rows;
+    item.columns = result.columns;
+    item.sheets = result.sheets;
+  } else {
+    item.status = 'error';
+    item.problem = result;
+  }
+}
+
+function describe(item: Item): string {
+  const problem = item.problem;
   switch (problem?.reason) {
     case 'empty':
-      return 'This file is empty (0 bytes).';
+      return item.file.size === 0 ? 'This file is empty (0 bytes).' : 'This file has no values in it.';
     case 'not-pdf':
       return "This isn't a PDF.";
+    case 'not-csv':
+      return "This isn't a CSV text file.";
+    case 'not-excel':
+      return "This isn't an Excel workbook, or it's damaged.";
+    case 'unsupported-excel':
+      return "This is an old .xls file or a password-protected workbook, which can't be opened here. Save it from Excel as an unprotected .xlsx.";
+    case 'too-many-rows':
+      return 'This CSV has more rows than one Excel sheet can hold.';
     case 'locked':
       return 'Password-protected. Enter the password to include it.';
     case 'wrong-password':
@@ -266,9 +323,48 @@ window.addEventListener('drop', (event) => {
   overlay.hidden = true;
   if (merging) return;
   const files = droppedFiles(event.dataTransfer!);
-  if (files.length === 0) setStatus("Folders can't be added — drop the PDF files themselves.", 'error');
+  if (files.length === 0) setStatus("Folders can't be added — drop the files themselves.", 'error');
   addFiles(files);
 });
+
+// ── Choosing the kind of file ──────────────────────────────────────────────
+
+const kindPicker = $<HTMLFieldSetElement>('kind');
+for (const label of kindPicker.querySelectorAll<HTMLElement>('[data-kind]')) {
+  label.querySelector('input')!.insertAdjacentHTML('afterend', icons[label.dataset.kind as Kind]);
+}
+
+/** Switches the kind being combined. Files of the old kind can't stay, so the list is cleared. */
+function choose(kind: Kind): void {
+  if (kind === chosen) return;
+  const dropped = items.length;
+  chosen = kind;
+  items = [];
+  clearStatus();
+  kindPicker.querySelector<HTMLInputElement>(`input[value="${kind}"]`)!.checked = true;
+  picker.accept = acceptFor(kind);
+  history.replaceState(null, '', kind === 'pdf' ? location.pathname : `#${kind}`);
+  if (dropped > 0) announcer.textContent = `Now combining ${KIND_NAMES[kind]}. ${plural(dropped, 'file')} cleared from the list.`;
+  render();
+}
+
+kindPicker.addEventListener('change', (event) => {
+  const input = event.target as HTMLInputElement;
+  if (merging) {
+    kindPicker.querySelector<HTMLInputElement>(`input[value="${chosen}"]`)!.checked = true;
+    return;
+  }
+  choose(input.value as Kind);
+});
+
+picker.accept = acceptFor(chosen);
+// A link such as blobsmash.com/#csv opens with that kind chosen.
+function followLink(): void {
+  const linked = location.hash.slice(1) as Kind;
+  if (KINDS.includes(linked) && !merging) choose(linked);
+}
+followLink();
+window.addEventListener('hashchange', followLink);
 
 chooseButton.addEventListener('click', () => picker.click());
 picker.addEventListener('change', () => {
@@ -321,8 +417,14 @@ function createRow(item: Item): HTMLLIElement {
   return row;
 }
 
+function tableDetail(item: Item): string {
+  if (item.kind === 'csv') return `${plural(item.rows ?? 0, 'row')} · ${plural(item.columns ?? 0, 'column')}`;
+  return `${plural(item.sheets ?? 0, 'sheet')} · ${plural(item.rows ?? 0, 'row')}`;
+}
+
 function updateRow(row: HTMLLIElement, item: Item, index: number): void {
   row.dataset.status = item.status;
+  row.dataset.kind = item.kind;
   row.querySelector('.file__index')!.textContent = String(index + 1);
 
   // Only touch the thumbnail when what it shows changes, so a drawn canvas
@@ -335,21 +437,24 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
         ? 'lock'
         : item.status === 'ready' && item.thumb
           ? 'page'
-          : 'doc';
+          : item.kind;
   if (thumb.dataset.shows !== shows) {
     thumb.dataset.shows = shows;
     if (shows === 'page') thumb.replaceChildren(item.thumb!);
     else thumb.innerHTML = icons[shows];
   }
-  thumb.disabled = item.status !== 'ready';
-  thumb.title = item.status === 'ready' ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
+  const pages = item.kind === 'pdf' && item.status === 'ready';
+  thumb.disabled = !pages;
+  thumb.title = pages ? (item.expanded ? 'Hide pages' : 'Show pages') : '';
 
   const size = formatBytes(item.file.size);
   const toggle = row.querySelector<HTMLButtonElement>('.file__toggle')!;
   const detail = row.querySelector<HTMLElement>('.file__detail')!;
-  toggle.hidden = item.status !== 'ready';
+  toggle.hidden = !pages;
   if (item.status === 'checking') {
     detail.textContent = `Reading… · ${size}`;
+  } else if (item.status === 'ready' && item.kind !== 'pdf') {
+    detail.textContent = `${tableDetail(item)} · ${size}`;
   } else if (item.status === 'ready') {
     toggle.firstElementChild!.textContent = plural(item.pageCount ?? 0, 'page');
     toggle.setAttribute('aria-expanded', String(Boolean(item.expanded)));
@@ -363,9 +468,9 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
       .join(' · ')
       .trimStart();
   } else if (item.status === 'locked' || isRecoverable(item)) {
-    detail.textContent = describe(item.problem);
+    detail.textContent = describe(item);
   } else {
-    detail.textContent = `${describe(item.problem)} It will be skipped.`;
+    detail.textContent = `${describe(item)} It will be skipped.`;
   }
 
   const unlock = row.querySelector<HTMLFormElement>('.unlock')!;
@@ -383,7 +488,7 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
     button.disabled = merging;
   }
 
-  const open = item.status === 'ready' && Boolean(item.expanded);
+  const open = pages && Boolean(item.expanded);
   if (open && !panels.has(item.id)) openPanel(item, row);
   else if (!open) closePanel(item.id);
 
@@ -392,6 +497,19 @@ function updateRow(row: HTMLLIElement, item: Item, index: number): void {
     merging || index === items.length - 1;
   row.querySelector<HTMLButtonElement>('[data-action="remove"]')!.disabled = merging;
   row.querySelector<HTMLButtonElement>('.file__grip')!.disabled = merging || items.length < 2;
+}
+
+/** The label on the merge button. */
+function mergeLabel(count: number): string {
+  if (chosen === 'excel') return `Combine ${count} workbooks & download`;
+  if (chosen === 'csv') return `Combine ${count} CSVs & download`;
+  return `Merge ${count} PDFs & download`;
+}
+
+/** The combined file's extension: a list of .tsv files makes a .tsv. */
+function outputExtension(sources: Item[]): string {
+  if (chosen === 'csv' && sources[0] && extensionOf(sources[0].file.name) === 'tsv') return 'tsv';
+  return OUTPUT_EXTENSION[chosen];
 }
 
 function render(): void {
@@ -413,6 +531,7 @@ function render(): void {
   });
 
   const ready = items.filter((item) => item.status === 'ready');
+  const rowCount = ready.reduce((sum, item) => sum + (item.kind === 'pdf' ? 0 : (item.rows ?? 0)), 0);
   const checking = items.some((item) => item.status === 'checking');
   const skipped = items.filter((item) => item.status === 'error').length;
   const locked = items.filter((item) => item.status === 'locked').length;
@@ -421,7 +540,10 @@ function render(): void {
   const empty = items.length === 0;
   queue.hidden = empty;
   dropZone.classList.toggle('drop--compact', !empty);
-  chooseButton.textContent = empty ? 'Choose PDFs' : 'Add more PDFs';
+  const noun = chosen === 'excel' ? 'workbooks' : KIND_NAMES[chosen];
+  chooseButton.textContent = empty ? `Choose ${noun}` : `Add more ${noun}`;
+  dropZone.setAttribute('aria-label', `Add ${KIND_NAMES[chosen]}`);
+  for (const input of kindPicker.querySelectorAll('input')) input.disabled = merging;
   chooseButton.classList.toggle('btn--primary', empty);
   chooseButton.disabled = merging;
   dropHint.textContent = empty ? 'or drop them anywhere on this page' : 'or drop them anywhere';
@@ -429,6 +551,7 @@ function render(): void {
   pruneButton.disabled = merging;
   pruneButton.hidden = skipped === 0;
   filename.disabled = merging;
+  extension.textContent = `.${outputExtension(ready)}`;
 
   notes.textContent = [
     locked > 0
@@ -437,6 +560,9 @@ function render(): void {
     ready.some((item) => item.wasEncrypted)
       ? "The merged PDF won't be password-protected."
       : '',
+    chosen === 'excel'
+      ? 'Each sheet keeps its values, dates, column widths and merged cells. Formatting, charts and formulas are not copied: a formula cell keeps its last result.'
+      : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -444,6 +570,7 @@ function render(): void {
   summary.textContent = [
     plural(items.length, 'file'),
     pages > 0 ? plural(pages, 'page') : '',
+    chosen !== 'pdf' && ready.length > 0 ? plural(rowCount, 'row') : '',
     locked > 0 ? `${locked} locked` : '',
     skipped > 0 ? `${skipped} skipped` : '',
   ]
@@ -456,9 +583,9 @@ function render(): void {
   } else if (checking) {
     mergeButton.textContent = 'Reading files…';
   } else if (ready.length < 2) {
-    mergeButton.textContent = 'Add at least 2 PDFs';
+    mergeButton.textContent = `Add at least 2 ${KIND_NAMES[chosen]}`;
   } else {
-    mergeButton.textContent = `Merge ${ready.length} PDFs & download`;
+    mergeButton.textContent = mergeLabel(ready.length);
   }
 }
 
@@ -598,6 +725,48 @@ function download(url: string, name: string): void {
   link.remove();
 }
 
+/** Downloads the result and offers it again in the status line. */
+function deliver(blob: Blob, name: string, message: string): void {
+  if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+  downloadUrl = URL.createObjectURL(blob);
+  download(downloadUrl, name);
+  setStatus(message, 'success');
+  const again = document.createElement('a');
+  again.href = downloadUrl;
+  again.download = name;
+  again.textContent = 'Download again';
+  status.append(again);
+}
+
+async function combineTables(sources: Item[], ext: string): Promise<void> {
+  const outcome = await mergeTables(
+    sources.map(({ kind, file }) => ({ kind: kind as 'csv' | 'excel', file })),
+    ({ done, total }) => {
+      setProgress(done / (total + 1));
+      mergeButton.textContent = done < total ? `Combining ${done + 1} of ${total}…` : 'Writing the file…';
+    },
+  );
+  if (!outcome.ok) {
+    const culprit = sources[outcome.index]!;
+    applyTableResult(culprit, { ok: false, ...outcome.problem });
+    setStatus(
+      `${culprit.file.name} couldn't be combined, so nothing was downloaded. It has been flagged in the list — combine again to continue without it.`,
+      'error',
+    );
+    return;
+  }
+  const name = toFilename(filename.value, ext);
+  const what =
+    outcome.format === 'xlsx' ? plural(outcome.sheets, 'sheet') : plural(outcome.rows, 'row');
+  deliver(
+    outcome.blob,
+    name,
+    `Combined ${plural(sources.length, 'file')} into ${name} — ${what}, ${formatBytes(outcome.blob.size)}. ${
+      outcome.alignedByName ? 'Their header rows differed, so columns were lined up by name. ' : ''
+    }`,
+  );
+}
+
 actions.addEventListener('submit', async (event) => {
   event.preventDefault();
   const sources = items.filter((item) => item.status === 'ready');
@@ -607,9 +776,14 @@ actions.addEventListener('submit', async (event) => {
   clearStatus();
   setProgress(0);
   mergeButton.textContent = `Merging 1 of ${sources.length}…`;
+  const ext = outputExtension(sources);
   render();
 
   try {
+    if (chosen !== 'pdf') {
+      await combineTables(sources, ext);
+      return;
+    }
     const outcome = await merge(
       sources.map(({ file, password, allowPartial }) => ({ file, password, allowPartial })),
       ({ done, total }) => {
@@ -620,20 +794,12 @@ actions.addEventListener('submit', async (event) => {
     );
 
     if (outcome.ok) {
-      const name = toPdfFilename(filename.value);
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-      downloadUrl = URL.createObjectURL(outcome.blob);
-      download(downloadUrl, name);
-
-      setStatus(
+      const name = toFilename(filename.value, 'pdf');
+      deliver(
+        outcome.blob,
+        name,
         `Merged ${plural(sources.length, 'file')} into ${name} — ${plural(outcome.pageCount, 'page')}, ${formatBytes(outcome.blob.size)}. `,
-        'success',
       );
-      const again = document.createElement('a');
-      again.href = downloadUrl;
-      again.download = name;
-      again.textContent = 'Download again';
-      status.append(again);
     } else {
       const culprit = sources[outcome.index]!;
       applyResult(culprit, { ok: false, ...outcome.problem });

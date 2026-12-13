@@ -1,7 +1,7 @@
 {
-  "name": "blobsmash — merge PDFs in your browser",
+  "name": "blobsmash — merge PDFs, CSVs and Excel files in your browser",
   "short_name": "blobsmash",
-  "description": "Merge PDFs without uploading them. Works offline.",
+  "description": "Merge PDFs, CSVs and Excel workbooks without uploading them. Works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -15,6 +15,15 @@
     { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "file_handlers": [
-    { "action": "./", "accept": { "application/pdf": [".pdf"] } }
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [".pdf"],
+        "text/csv": [".csv"],
+        "text/tab-separated-values": [".tsv"],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"]
+      }
+    }
   ]
 }
