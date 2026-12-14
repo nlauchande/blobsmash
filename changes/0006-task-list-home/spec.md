@@ -85,19 +85,20 @@ This change moves things that approved tests of earlier changes look for in `ind
 | 0003 | `demo.test.ts` › placement | the home page has no `#status` line any more |
 | 0005 | `pages.test.ts` › tool cards | `nav.tools` is replaced by the task list and back links |
 
-AGENTS.md says agents never edit approved acceptance tests. **Natu decides, before approving
-this spec, how these are handled.** Options:
-- **A.** Natu approves, as part of this spec, the edit of exactly those three tests to point at
-  their new home (`combine.html`, or the task list); the hook logs the edits and the PR flags
-  them for review.
-- **B.** A small rules change first adds a "Supersedes" line to specs, so an approved later
-  spec can retire named earlier tests and `gate.py test` skips them. This touches AGENTS.md and
-  `scripts/gate.py`, so it is its own higher-risk change.
-- **C.** Keep `index.html` passing those tests (keep a hidden `#status` and the tool cards).
-  Not recommended: it keeps the clutter this change removes.
+AGENTS.md says agents never edit approved acceptance tests. **Decided by Natu on 2026-12-14
+(option A):** approving this spec also approves editing exactly these three tests, and nothing
+else in them. The edits are logged in `.sdlc/acceptance-edits.jsonl` and flagged on the PR.
+
+| Test | Edit |
+|---|---|
+| 0002 › the first tile | read `combine.html` instead of `index.html`; the assertions stay the same |
+| 0003 › placement | read `combine.html` for `#status`; on `index.html`, check only that the demo section sits before the how section and inside `<main>` |
+| 0005 › tool cards | becomes "back links": `filter.html` (and `combine.html`) have `a.back[href="./"]`, and `index.html` links to both `./filter.html` and `./combine.html` |
+
+(Options not taken: a "Supersedes" rule in AGENTS.md and `gate.py`; or keeping the old markup
+on `index.html` so the tests pass unchanged.)
 
 ## Open questions
-- How the three earlier tests are handled (above).
 - Should files dropped on the home page do something, for example go to Combine when there are
   several and to Filter rows when there is one? Left out for now to keep the list simple.
 - Should the list show a "NEW" badge on the latest task? Not in this change.

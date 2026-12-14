@@ -41,5 +41,5 @@ its own page. New tasks are added to the list over time.
 - No new dependencies. The Content-Security-Policy does not change.
 - DuckDB still never loads on the home page or on Combine.
 - Approved acceptance tests of earlier changes assume the Combine tool lives in `index.html`
-  and that both pages show tool cards. See "Earlier acceptance tests" in the spec: Natu decides
-  how those are handled before this change is approved.
+  and that both pages show tool cards. Natu chose on 2026-12-14 to approve editing exactly those
+  three tests as part of this change (listed in the spec under "Earlier acceptance tests").
