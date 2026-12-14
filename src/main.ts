@@ -17,6 +17,7 @@ import { openPreview, type Preview } from './pdf/preview';
 import { handleLaunchedFiles, registerServiceWorker } from './pwa';
 import { inspectTable, mergeTables } from './table/client';
 import type { TableInspectResult, TableProblem } from './table/core';
+import { setUpDemo } from './ui/demo';
 import { icons } from './ui/icons';
 import { makeSortable } from './ui/sortable';
 
@@ -436,6 +437,7 @@ function followLink(): void {
 }
 followLink();
 window.addEventListener('hashchange', followLink);
+setUpDemo();
 
 chooseButton.addEventListener('click', () => picker.click());
 picker.addEventListener('change', () => {
