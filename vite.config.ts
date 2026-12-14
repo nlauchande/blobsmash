@@ -73,7 +73,16 @@ export default defineConfig({
   base: './',
   plugins: [contentSecurityPolicy(), pdfjsAssets(), serviceWorker(join(import.meta.dirname, 'src', 'sw.ts'))],
   worker: { format: 'es' },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    // Each tool is its own page; they share style.css, the formats and the service worker.
+    rollupOptions: {
+      input: {
+        main: join(import.meta.dirname, 'index.html'),
+        filter: join(import.meta.dirname, 'filter.html'),
+      },
+    },
+  },
   // No test block: `npm test` leaves out tests/acceptance/ with --exclude (package.json),
   // because a draft change's tests are expected to fail. `python scripts/gate.py test` runs
   // the acceptance tests of approved changes with this config, so it must not exclude them.
