@@ -36,6 +36,15 @@ describe('precacheManifest', () => {
     expect(files.some((file) => file.includes('.version'))).toBe(false);
   });
 
+  it('leaves out videos, which stream on demand', () => {
+    build();
+    write('demo/blobsmash-demo.mp4', 'video');
+    write('demo/poster.jpg', 'poster');
+    const { files } = precacheManifest(dir);
+    expect(files).not.toContain('./demo/blobsmash-demo.mp4');
+    expect(files).toContain('./demo/poster.jpg');
+  });
+
   it('changes version when a file or the worker code changes', () => {
     build();
     const first = precacheManifest(dir, 'worker v1').version;

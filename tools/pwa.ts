@@ -10,8 +10,13 @@ export interface Precache {
   files: string[];
 }
 
-/** The worker itself and dotfiles (such as pdfjs/.version) are never cached. */
-const skip = (path: string) => path === 'sw.js' || path.split('/').some((part) => part.startsWith('.'));
+/**
+ * The worker itself and dotfiles (such as pdfjs/.version) are never cached.
+ * Nor are videos: the demo streams when someone presses play, so installing
+ * the app doesn't download megabytes nobody asked for.
+ */
+const skip = (path: string) =>
+  path === 'sw.js' || /\.(mp4|webm)$/i.test(path) || path.split('/').some((part) => part.startsWith('.'));
 
 /**
  * Lists every file in a finished build and hashes their contents together,
