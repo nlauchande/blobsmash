@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Combine files into one — blobsmash</title>
+    <meta
+      name="description"
+      content="Merge PDFs and images into one PDF, or CSVs and Excel workbooks, without uploading them. Drop files in, drag them into order, download one file. Free, open source, and it all runs in your browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="blobsmash home">
+        <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle class="brand__a" cx="12" cy="13" r="10" />
+          <circle class="brand__b" cx="20" cy="19" r="10" />
+        </svg>
+        <span>blobsmash</span>
+      </a>
+      <a class="top__link" href="https://github.com/nlauchande/blobsmash" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="gh-icon">
+          <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+        </svg>
+      </a>
+    </header>
+
+    <main>
+      <a class="back" href="./">← All tasks</a>
+
+      <section class="intro">
+        <h1>Smash your files into one.</h1>
+        <p>
+          Drop them in, drag them into order, download a single file. It all happens in this tab —
+          <strong>nothing is uploaded</strong>.
+        </p>
+        
+      </section>
+
+      <fieldset class="kind-pick" id="kind">
+        <legend>What do you want to combine?</legend>
+        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>Files <small>into one PDF</small></span></label>
+        <label data-kind="csv"><input type="radio" name="kind" value="csv" /><span>CSVs <small>into one CSV</small></span></label>
+        <label data-kind="excel"><input type="radio" name="kind" value="excel" /><span>Excel <small>into one workbook</small></span></label>
+      </fieldset>
+
+      <section class="drop" id="drop" aria-label="Add files">
+        <input id="picker" type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.heic,.heif" multiple hidden />
+        <button class="btn btn--primary" id="choose" type="button">Choose files</button>
+        <p class="drop__hint">or drop them anywhere on this page</p>
+      </section>
+
+      <section class="queue" id="queue" aria-label="Files to merge" hidden>
+        <div class="queue__head">
+          <p id="summary"></p>
+          <span class="queue__tools">
+            <button class="btn btn--quiet" id="prune" type="button" hidden>Remove skipped</button>
+            <button class="btn btn--quiet" id="clear" type="button">Clear all</button>
+          </span>
+        </div>
+        <p class="gaps" id="gaps" role="note"></p>
+        <ol class="files" id="files"></ol>
+        <p class="notes" id="notes"></p>
+
+        <form class="actions" id="actions">
+          <label class="field">
+            <span class="field__label">Save as</span>
+            <span class="field__box">
+              <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
+              <span id="ext" aria-hidden="true">.pdf</span>
+            </span>
+          </label>
+          <label class="field field--narrow" id="page-size-field">
+            <span class="field__label">Page size</span>
+            <span class="field__box">
+              <select id="page-size">
+                <option value="a4" selected>A4</option>
+                <option value="image">Image size</option>
+              </select>
+            </span>
+          </label>
+          <button class="btn btn--primary" id="merge" type="submit">Combine &amp; download</button>
+          <div class="actions__bar" id="progress" hidden><span></span></div>
+        </form>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+      <p class="sr-only" id="announcer" aria-live="polite"></p>
+
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">Built so your files stay yours</h2>
+        <ul class="how__grid">
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8 7.5 9.5 4.4-1.5 7.5-5 7.5-9.5V6z" />
+              <path d="m9 12 2.25 2.25L15.25 10" />
+            </svg>
+            <h3>Private by design</h3>
+            <p>
+              No uploads, no accounts, no cookies, no analytics. This site is only static files, so
+              there is no server that could receive your files.
+            </p>
+          </li>
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+              <path d="M9.5 3.5v3m5-3v3m-5 11v3m5-3v3m-11-11h3m-3 5h3m11-5h3m-3 5h3" />
+            </svg>
+            <h3>Processed locally</h3>
+            <p>
+              Your browser reads, unlocks, previews and merges the files in this tab. Passwords you
+              type stay in memory and are gone when you close it. After your first visit it works
+              offline too, and you can install it as an app.
+            </p>
+          </li>
+          <li class="how__card">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="m6.5 17.5 11-11" />
+            </svg>
+            <h3>Zero tokens</h3>
+            <p>
+              No AI model, no API keys, no sign-in, no usage credits. Nothing is sent away to be
+              processed, so there is nothing to meter, bill or leak.
+            </p>
+          </li>
+        </ul>
+        <p class="how__proof">
+          <strong>Check it yourself.</strong> The page is locked down so it can only fetch its own
+          code from this site. Open your browser's network tab and merge something: your files never
+          appear in it. Or
+          <a href="https://github.com/nlauchande/blobsmash#architecture" rel="noopener">read how it works</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Free and open source under the MIT license.
+        <a class="foot__code" href="https://github.com/nlauchande/blobsmash" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="gh-icon">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+          </svg>Read the code</a>.
+      </p>
+      <p class="foot__note">
+        <span>Built with love by Natu Lauchande</span>
+        <span class="foot__icons">
+          <a href="https://nlauchande.github.io/" rel="me noopener" aria-label="Natu Lauchande's homepage" title="Homepage">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon foot__icon--line">
+              <path d="M3.5 10.5 12 3.5l8.5 7" />
+              <path d="M5.5 9v11h5v-6h3v6h5V9" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/natu-lauchande-0955714/" rel="me noopener" aria-label="Natu Lauchande on LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+            </svg>
+          </a>
+          <a href="https://x.com/nlauchande" rel="me noopener" aria-label="Natu Lauchande on X" title="X">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z" />
+            </svg>
+          </a>
+        </span>
+      </p>
+    </footer>
+
+    <div class="update" id="update" role="status" hidden>
+      <p>A new version of blobsmash is ready.</p>
+      <button class="btn btn--quiet" id="reload" type="button">Reload</button>
+    </div>
+
+    <div class="overlay" id="overlay" hidden><p>Drop to add</p></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

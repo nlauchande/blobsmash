@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>blobsmash — merge PDFs, images, CSVs and Excel files in your browser</title>
+    <title>blobsmash — local tools for your files</title>
     <meta
       name="description"
-      content="Merge PDFs and images into one PDF, or CSVs and Excel workbooks, without uploading them. Drop files in, drag them into order, download one file. Free, open source, and it all runs in your browser."
+      content="Filter big CSV, Excel, Parquet and JSON files, or combine PDFs, CSVs and Excel workbooks, without uploading them. Free, open source, and it all runs in your browser."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -34,9 +34,9 @@
 
     <main>
       <section class="intro">
-        <h1>Smash your files into one.</h1>
+        <h1>What do you need to do?</h1>
         <p>
-          Drop them in, drag them into order, download a single file. It all happens in this tab —
+          Pick a task, then add your files. It all happens in this tab —
           <strong>nothing is uploaded</strong>.
         </p>
         <a class="demo-thumb" href="#demo">
@@ -46,66 +46,24 @@
 
       </section>
 
-      <nav class="tools" aria-label="Tools">
-        <a href="./" aria-current="page">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="10" height="13" rx="1.5" /><rect x="10" y="8" width="10" height="13" rx="1.5" /></svg>
-          <span>Combine files<small>PDFs, CSVs or Excel into one</small></span>
-        </a>
-        <a href="./filter.html">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>
-          <span>Filter rows<small>Find rows in a big CSV, Excel, Parquet or JSON file</small></span>
-        </a>
+      <nav class="tasks" aria-label="Tasks">
+        <ul>
+          <li>
+            <a href="./filter.html">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>
+              <span>Find rows in a big file<small>CSV, Excel, Parquet or JSON, even too big for Excel</small></span>
+              <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+          </li>
+          <li>
+            <a href="./combine.html">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="10" height="13" rx="1.5" /><rect x="10" y="8" width="10" height="13" rx="1.5" /></svg>
+              <span>Combine files into one<small>CSVs, Excel workbooks, or PDFs and images</small></span>
+              <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+          </li>
+        </ul>
       </nav>
-
-      <fieldset class="kind-pick" id="kind">
-        <legend>What do you want to combine?</legend>
-        <label data-kind="pdf"><input type="radio" name="kind" value="pdf" checked /><span>Files <small>into one PDF</small></span></label>
-        <label data-kind="csv"><input type="radio" name="kind" value="csv" /><span>CSVs <small>into one CSV</small></span></label>
-        <label data-kind="excel"><input type="radio" name="kind" value="excel" /><span>Excel <small>into one workbook</small></span></label>
-      </fieldset>
-
-      <section class="drop" id="drop" aria-label="Add files">
-        <input id="picker" type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.heic,.heif" multiple hidden />
-        <button class="btn btn--primary" id="choose" type="button">Choose files</button>
-        <p class="drop__hint">or drop them anywhere on this page</p>
-      </section>
-
-      <section class="queue" id="queue" aria-label="Files to merge" hidden>
-        <div class="queue__head">
-          <p id="summary"></p>
-          <span class="queue__tools">
-            <button class="btn btn--quiet" id="prune" type="button" hidden>Remove skipped</button>
-            <button class="btn btn--quiet" id="clear" type="button">Clear all</button>
-          </span>
-        </div>
-        <p class="gaps" id="gaps" role="note"></p>
-        <ol class="files" id="files"></ol>
-        <p class="notes" id="notes"></p>
-
-        <form class="actions" id="actions">
-          <label class="field">
-            <span class="field__label">Save as</span>
-            <span class="field__box">
-              <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
-              <span id="ext" aria-hidden="true">.pdf</span>
-            </span>
-          </label>
-          <label class="field field--narrow" id="page-size-field">
-            <span class="field__label">Page size</span>
-            <span class="field__box">
-              <select id="page-size">
-                <option value="a4" selected>A4</option>
-                <option value="image">Image size</option>
-              </select>
-            </span>
-          </label>
-          <button class="btn btn--primary" id="merge" type="submit">Combine &amp; download</button>
-          <div class="actions__bar" id="progress" hidden><span></span></div>
-        </form>
-      </section>
-
-      <p class="status" id="status" role="status"></p>
-      <p class="sr-only" id="announcer" aria-live="polite"></p>
 
       <section class="demo" id="demo" role="dialog" aria-modal="true" aria-labelledby="demo-title">
         <div class="demo__box">
@@ -206,8 +164,6 @@
       <button class="btn btn--quiet" id="reload" type="button">Reload</button>
     </div>
 
-    <div class="overlay" id="overlay" hidden><p>Drop to add</p></div>
-
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/home.ts"></script>
   </body>
 </html>
