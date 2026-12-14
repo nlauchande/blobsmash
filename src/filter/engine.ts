@@ -8,7 +8,7 @@ import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { ExcelToCsvResponse } from './excel-worker';
 import { familyOf, quoteIdent, type Column } from './query';
 
-export type SourceKind = 'csv' | 'parquet' | 'excel';
+export type SourceKind = 'csv' | 'parquet' | 'excel' | 'json';
 
 export interface Opened {
   kind: SourceKind;
@@ -28,6 +28,7 @@ export function sourceKind(name: string): SourceKind | undefined {
   if (ext === 'csv' || ext === 'tsv' || ext === 'txt') return 'csv';
   if (ext === 'parquet' || ext === 'pq') return 'parquet';
   if (ext === 'xlsx' || ext === 'xlsm') return 'excel';
+  if (ext === 'json' || ext === 'jsonl' || ext === 'ndjson') return 'json';
   return undefined;
 }
 
@@ -84,7 +85,7 @@ export class Engine {
   /** Reads the file's columns and row count. Replaces any file opened before. */
   async open(file: File): Promise<Opened> {
     const kind = sourceKind(file.name);
-    if (!kind) throw new Error('Pick a CSV, Excel (.xlsx) or Parquet file.');
+    if (!kind) throw new Error('Pick a CSV, Excel (.xlsx), Parquet or JSON file.');
     this.db ??= await boot();
     this.conn ??= await this.db.connect();
     await this.close();
@@ -101,17 +102,26 @@ export class Engine {
     } else {
       // Read straight from disk, a slice at a time, so a multi-GB file never
       // has to fit in memory as one buffer.
-      const name = kind === 'csv' ? 'source.csv' : 'source.parquet';
+      const name = `source.${kind}`;
       await this.db.registerFileHandle(name, file, DuckDBDataProtocol.BROWSER_FILEREADER, true);
       this.registered.push(name);
-      if (kind === 'parquet') await this.loadExtension('parquet');
-      // CSV is loaded once into DuckDB's columnar format so every change of
-      // filter is fast; Parquet is already columnar, so it is queried in place.
+      if (kind === 'parquet' || kind === 'json') await this.loadExtension(kind);
+      // CSV and JSON are loaded once into DuckDB's columnar format so every
+      // change of filter is fast; Parquet is already columnar, so it is
+      // queried in place.
       await this.conn.query(
         kind === 'csv'
           ? `CREATE OR REPLACE TABLE data AS SELECT * FROM read_csv('${name}', sample_size = 100000)`
-          : `CREATE OR REPLACE VIEW data AS SELECT * FROM read_parquet('${name}')`,
+          : kind === 'json'
+            ? `CREATE OR REPLACE TABLE data AS SELECT * FROM read_json_auto('${name}', sample_size = 100000, maximum_object_size = 1073741824)`
+            : `CREATE OR REPLACE VIEW data AS SELECT * FROM read_parquet('${name}')`,
       );
+      if (kind === 'json') note = await this.unwrapJson();
+      // CSV and JSON now live in DuckDB's own table, so let go of the file.
+      if (kind !== 'parquet') {
+        await this.db.dropFile(name);
+        this.registered.pop();
+      }
     }
 
     const described = await this.conn.query(`DESCRIBE data`);
@@ -122,6 +132,23 @@ export class Engine {
     }));
     const total = await this.count('');
     return { kind, columns, total, note };
+  }
+
+  /**
+   * Many JSON files are one object holding the records in an array, such as
+   * {"data": [{...}, {...}]}. That reads as a single row; when it does, use
+   * the first array of objects as the rows instead.
+   */
+  private async unwrapJson(): Promise<string | undefined> {
+    if ((await this.count('')) !== 1) return undefined;
+    const described = (await this.conn!.query(`DESCRIBE data`)).toArray() as { column_name: string; column_type: string }[];
+    const records = described.find((c) => /^STRUCT\(.*\)\[\]$/s.test(c.column_type));
+    if (!records) return undefined;
+    const col = quoteIdent(records.column_name);
+    await this.conn!.query(`CREATE OR REPLACE TABLE rows AS SELECT r.* FROM (SELECT unnest(${col}) AS r FROM data)`);
+    await this.conn!.query(`DROP TABLE data`);
+    await this.conn!.query(`ALTER TABLE rows RENAME TO data`);
+    return `Rows from “${records.column_name}”`;
   }
 
   private loaded = new Set<string>();
@@ -154,6 +181,9 @@ export class Engine {
   }
 
   async exportCsv(where: string): Promise<Uint8Array> {
+    // COPY writes into an in-memory buffer; without registering it first,
+    // DuckDB-WASM tries to truncate a file it can't, once extensions are loaded.
+    await this.db!.registerEmptyFileBuffer('out.csv');
     await this.conn!.query(`COPY (SELECT * FROM data${where ? ` WHERE ${where}` : ''}) TO 'out.csv' (HEADER, DELIMITER ',')`);
     const bytes = await this.db!.copyFileToBuffer('out.csv');
     await this.db!.dropFile('out.csv');

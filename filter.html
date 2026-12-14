@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Filter rows — blobsmash</title>
-    <meta name="description" content="Open a CSV, Excel or Parquet file, even one too big for Excel, and pick out the rows you need with a few pickers. It all runs in your browser; nothing is uploaded." />
+    <meta name="description" content="Open a CSV, Excel, Parquet or JSON file, even one too big for Excel, and pick out the rows you need with a few pickers. It all runs in your browser; nothing is uploaded." />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
@@ -34,15 +34,15 @@
         <p class="fx__badge">Prototype</p>
         <h1>Find the rows you need.</h1>
         <p>
-          Open a CSV, Excel or Parquet file, even one too big for Excel, and pick out rows with a
+          Open a CSV, Excel, Parquet or JSON file, even one too big for Excel, and pick out rows with a
           few clicks. It all happens in this tab: <strong>nothing is uploaded</strong>.
         </p>
       </section>
 
       <section class="drop" id="drop" aria-label="Open a file">
-        <input id="picker" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,text/csv" hidden />
+        <input id="picker" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,.json,.jsonl,.ndjson,text/csv,application/json" hidden />
         <button class="btn btn--primary" id="choose" type="button">Choose a file</button>
-        <p class="drop__hint">or drop it anywhere on this page · CSV, Excel or Parquet</p>
+        <p class="drop__hint">or drop it anywhere on this page · CSV, Excel, Parquet or JSON</p>
       </section>
 
       <p class="status" id="status" role="status"></p>

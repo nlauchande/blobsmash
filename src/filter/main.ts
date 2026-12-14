@@ -59,7 +59,7 @@ function say(message: string, error = false) {
 
 async function openFile(next: File) {
   if (!sourceKind(next.name)) {
-    say(`“${next.name}” isn’t a CSV, Excel (.xlsx) or Parquet file.`, true);
+    say(`“${next.name}” isn’t a CSV, Excel (.xlsx), Parquet or JSON file.`, true);
     return;
   }
   say(
