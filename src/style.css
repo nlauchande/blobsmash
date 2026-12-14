@@ -1215,3 +1215,9 @@ html.is-sorting * {
     grid-template-columns: 1fr;
   }
 }
+
+.intro__new {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}

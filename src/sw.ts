@@ -47,11 +47,18 @@ worker.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      // Any page inside the scope is this one page.
-      const key = request.mode === 'navigate' ? scoped('./') : request;
       // ignoreVary: a module script carries an Origin header the install request didn't.
-      const hit = await cache.match(key, { ignoreSearch: true, ignoreVary: true });
-      return hit ?? fetch(request);
+      const options = { ignoreSearch: true, ignoreVary: true };
+      // A page we have (such as filter.html) is served as itself; any other
+      // page inside the scope falls back to the home page.
+      const hit =
+        (await cache.match(request, options)) ??
+        (request.mode === 'navigate' ? await cache.match(scoped('./'), options) : undefined);
+      if (hit) return hit;
+      const response = await fetch(request);
+      // Big engines skipped at install are kept the first time a tool uses them.
+      if (response.ok && /\.wasm$/i.test(new URL(request.url).pathname)) await cache.put(request, response.clone());
+      return response;
     })(),
   );
 });
