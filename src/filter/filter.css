@@ -1,0 +1,241 @@
+/* Filter rows (prototype). Builds on the shared look in ../style.css. */
+
+.fx {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+.fx #status:not(:empty) {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.fx #status.is-error {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.fx__work {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.fx__card {
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.fx__file-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.fx__name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.fx__meta,
+.fx__fine {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fx__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.85rem;
+}
+
+.fx__chip small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.fx__chip[data-family='number'] small { color: var(--indigo); }
+.fx__chip[data-family='date'] small { color: var(--success); }
+.fx__chip[data-family='boolean'] small { color: var(--accent); }
+
+.fx__rule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fx input[type='text'],
+.fx select {
+  min-height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.fx__lead {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.fx__lead select { margin-inline: 0.25rem; }
+
+.fx__rules {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx__rule select[data-role='column'] { flex: 0 1 14rem; min-width: 0; }
+.fx__rule select[data-role='op'] { flex: 0 1 10rem; min-width: 0; }
+.fx__rule input { flex: 1 1 9rem; min-width: 0; }
+.fx__rule .fx__and { color: var(--muted); }
+
+.fx__rule-problem {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.fx__rule-problem:empty { display: none; }
+
+.fx__rules-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.fx__toggle {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.fx__sql {
+  position: relative;
+  margin-top: 0.75rem;
+}
+
+.fx__sql pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 0.85rem/1.5 var(--mono);
+  white-space: pre-wrap;
+}
+
+.fx__sql button {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+}
+
+.fx__count {
+  margin-bottom: 0.75rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.fx__count strong { color: var(--accent); }
+
+.fx__count small {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.fx__table-wrap {
+  max-height: 26rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.fx__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx__table th,
+.fx__table td {
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fx__table th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font-weight: 700;
+}
+
+.fx__table td.is-num { text-align: right; }
+.fx__table td.is-null { color: var(--muted); }
+
+.fx__preview-note { margin-top: 0.4rem; }
+
+.fx__actions {
+  position: static;
+  box-shadow: none;
+}
+
+.fx__actions .btn--primary { flex: 0 1 12rem; }
+
+.fx.is-busy .fx__count { opacity: 0.55; }
+
+/* Grid items default to min-width: auto, which lets a wide table push the cards off a phone screen. */
+.fx__work > * { min-width: 0; }
+
+.fx__sheet {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

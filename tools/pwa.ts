@@ -13,10 +13,15 @@ export interface Precache {
 /**
  * The worker itself and dotfiles (such as pdfjs/.version) are never cached.
  * Nor are videos: the demo streams when someone presses play, so installing
- * the app doesn't download megabytes nobody asked for.
+ * the app doesn't download megabytes nobody asked for. The same goes for
+ * WebAssembly query engines (DuckDB is ~35 MB): src/sw.ts keeps a copy the
+ * first time a tool loads one, so it then works offline too.
  */
 const skip = (path: string) =>
-  path === 'sw.js' || /\.(mp4|webm)$/i.test(path) || path.split('/').some((part) => part.startsWith('.'));
+  path === 'sw.js' ||
+  /\.(mp4|webm)$/i.test(path) ||
+  /duckdb.*\.wasm$/i.test(path) ||
+  path.split('/').some((part) => part.startsWith('.'));
 
 /**
  * Lists every file in a finished build and hashes their contents together,
