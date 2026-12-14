@@ -1,6 +1,6 @@
 # Spec: 0006-task-list-home
 
-Status: draft
+Status: approved
 Risk: routine
 <!-- draft -> approved (a human sets this here AND in intent.md; if sdlc.toml turns the lock on, they also run `python scripts/gate.py lock 0006-task-list-home`) -> done -->
 <!-- Risk: routine (the engineer approves) or higher (a tech lead approves). See AGENTS.md. -->

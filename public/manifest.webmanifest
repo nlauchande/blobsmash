@@ -16,7 +16,7 @@
   ],
   "file_handlers": [
     {
-      "action": "./",
+      "action": "./combine.html",
       "accept": {
         "application/pdf": [".pdf"],
         "text/csv": [".csv"],

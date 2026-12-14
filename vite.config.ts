@@ -79,6 +79,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: join(import.meta.dirname, 'index.html'),
+        combine: join(import.meta.dirname, 'combine.html'),
         filter: join(import.meta.dirname, 'filter.html'),
       },
     },

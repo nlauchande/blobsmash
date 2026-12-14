@@ -39,10 +39,13 @@ describe('demo video', () => {
     }
   });
 
-  it('placement: the demo section sits after the status line and before the how section', () => {
+  // Change 0006 (edit approved by Natu, 2026-12-14): the home page is the task list and the
+  // status line moved to combine.html with the tool, so only the order against the how section
+  // is checked here, and the status line is checked on combine.html.
+  it('placement: the demo section sits before the how section; the status line lives with Combine', () => {
     const demo = html.indexOf('<section class="demo" id="demo"');
     expect(demo).toBeGreaterThan(-1);
-    expect(demo).toBeGreaterThan(html.indexOf('id="status"'));
+    expect(readFileSync(join(ROOT, 'combine.html'), 'utf8')).toMatch(/id="status"/);
     expect(demo).toBeLessThan(html.indexOf('<section class="how"'));
     expect(demo).toBeLessThan(html.indexOf('</main>'));
   });

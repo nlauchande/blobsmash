@@ -9,9 +9,6 @@ const home = read('index.html');
 const filter = read('filter.html');
 const vite = read('vite.config.ts');
 
-const nav = (html: string) => /<nav class="tools" aria-label="Tools">([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? '';
-const link = (html: string, href: string) => new RegExp(`<a[^>]*href="${href.replace('.', '\\.')}"[^>]*>`).exec(nav(html))?.[0] ?? '';
-
 describe('filter page', () => {
   it('is a Vite input that loads src/filter/main.ts and accepts the four formats', () => {
     expect(vite).toMatch(/filter\.html/);
@@ -23,18 +20,16 @@ describe('filter page', () => {
   });
 });
 
-describe('tool cards', () => {
-  it('shows both tools on both pages, marking the current one', () => {
-    for (const html of [home, filter]) {
-      expect(link(html, './')).not.toBe('');
-      expect(link(html, './filter.html')).not.toBe('');
-      expect(nav(html)).toMatch(/Combine files/);
-      expect(nav(html)).toMatch(/Filter rows/);
+// Change 0006 (edit approved by Natu, 2026-12-14): the tool cards became a task list on the
+// home page and a back link on each tool page.
+describe('back links', () => {
+  it('the home page links to both tools, and each tool page links back home', () => {
+    const tasks = /<nav class="tasks" aria-label="Tasks">([\s\S]*?)<\/nav>/.exec(home)?.[1] ?? '';
+    expect(tasks).toMatch(/href="\.\/filter\.html"/);
+    expect(tasks).toMatch(/href="\.\/combine\.html"/);
+    for (const html of [filter, read('combine.html')]) {
+      expect(html).toMatch(/<a class="back" href="\.\/">/);
     }
-    expect(link(home, './')).toMatch(/aria-current="page"/);
-    expect(link(home, './filter.html')).not.toMatch(/aria-current/);
-    expect(link(filter, './filter.html')).toMatch(/aria-current="page"/);
-    expect(link(filter, './')).not.toMatch(/aria-current/);
   });
 });
 

@@ -1,0 +1,3 @@
+{"time": "2026-12-14T21:23:12+00:00", "tool": "Edit", "target": "/home/user/blobsmash/tests/acceptance/0002-files-into-one-pdf/kinds.test.ts", "kind": "approved-test", "change": "0002-files-into-one-pdf"}
+{"time": "2026-12-14T21:23:12+00:00", "tool": "Edit", "target": "/home/user/blobsmash/tests/acceptance/0003-demo-video/demo.test.ts", "kind": "approved-test", "change": "0003-demo-video"}
+{"time": "2026-12-14T21:23:12+00:00", "tool": "Edit", "target": "/home/user/blobsmash/tests/acceptance/0005-filter-rows/pages.test.ts", "kind": "approved-test", "change": "0005-filter-rows"}

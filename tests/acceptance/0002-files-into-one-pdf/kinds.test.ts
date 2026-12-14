@@ -43,7 +43,8 @@ it('wording', () => {
 });
 
 it('the first tile', () => {
-  const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  // Combine moved to combine.html in change 0006 (edit approved by Natu, 2026-12-14).
+  const html = readFileSync(join(ROOT, 'combine.html'), 'utf8');
   const tile = /<label data-kind="pdf">(.*?)<\/label>/s.exec(html)?.[1] ?? '';
   expect(tile).toContain('value="pdf"');
   expect(tile).toMatch(/<span>\s*Files\s*<small>into one PDF<\/small>\s*<\/span>/);

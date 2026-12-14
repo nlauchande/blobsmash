@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Filter rows — blobsmash</title>
+    <title>Find rows in a big file — blobsmash</title>
     <meta name="description" content="Open a CSV, Excel, Parquet or JSON file, even one too big for Excel, and pick out the rows you need with a few pickers. It all runs in your browser; nothing is uploaded." />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
@@ -30,6 +30,8 @@
     </header>
 
     <main class="fx">
+      <a class="back" href="./">← All tasks</a>
+
       <section class="intro">
         <h1>Find the rows you need.</h1>
         <p>
@@ -37,17 +39,6 @@
           few clicks. It all happens in this tab: <strong>nothing is uploaded</strong>.
         </p>
       </section>
-
-      <nav class="tools" aria-label="Tools">
-        <a href="./">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="10" height="13" rx="1.5" /><rect x="10" y="8" width="10" height="13" rx="1.5" /></svg>
-          <span>Combine files<small>PDFs, CSVs or Excel into one</small></span>
-        </a>
-        <a href="./filter.html" aria-current="page">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>
-          <span>Filter rows<small>Find rows in a big CSV, Excel, Parquet or JSON file</small></span>
-        </a>
-      </nav>
 
       <section class="drop" id="drop" aria-label="Open a file">
         <input id="picker" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,.json,.jsonl,.ndjson,text/csv,application/json" hidden />
