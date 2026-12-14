@@ -10,12 +10,14 @@ const home = read('index.html');
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 describe('home page', () => {
-  it('task list: two rows in order, each a link with its name and line', () => {
+  // Change 0007 adds Match two files as the second row (edit approved by Natu with 0007's spec, 2026-12-14).
+  it('task list: three rows in order, each a link with its name and line', () => {
     const nav = /<nav class="tasks" aria-label="Tasks">([\s\S]*?)<\/nav>/.exec(home)?.[1] ?? '';
     const rows = [...nav.matchAll(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/g)].map((m) => m[1]!);
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     const expected = [
       ['./filter.html', 'Find rows in a big file', 'CSV, Excel, Parquet or JSON, even too big for Excel'],
+      ['./match.html', 'Match two files', 'Look things up, compare two lists, or reconcile them'],
       ['./combine.html', 'Combine files into one', 'CSVs, Excel workbooks, or PDFs and images'],
     ];
     rows.forEach((row, i) => {

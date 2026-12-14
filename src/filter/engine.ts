@@ -88,6 +88,15 @@ export class Engine {
   private db?: AsyncDuckDB;
   private conn?: AsyncDuckDBConnection;
   private loaded = new Set<Extension>();
+  /** The file registered for a Parquet view, kept until the next file is opened. */
+  private registered?: string;
+
+  /**
+   * `table` names the table the file is loaded into. Filter rows uses the
+   * default; Match two files opens two engines, `a` and `b`, which share one
+   * DuckDB (boot() runs once), so a query can join them.
+   */
+  constructor(private readonly table = 'data') {}
 
   /** Reads the file's columns and row count. Replaces any file opened before. */
   async open(file: File, sheet?: number): Promise<Opened> {
@@ -95,9 +104,11 @@ export class Engine {
     if (!kind) throw new OpenError(`“${file.name}” isn’t a CSV, Excel, Parquet or JSON file.`);
     this.db ??= await boot();
     this.conn ??= await this.db.connect();
-    await this.drop('data');
-    await this.drop('raw');
-    await this.db.dropFiles();
+    const t = this.table;
+    await this.drop(t);
+    await this.drop(`${t}_raw`);
+    if (this.registered) await this.db.dropFile(this.registered);
+    this.registered = undefined;
 
     const { DuckDBDataProtocol } = await import('@duckdb/duckdb-wasm');
     const opened: Partial<Opened> = { kind };
@@ -106,35 +117,37 @@ export class Engine {
       if (!result.ok) {
         throw new OpenError(result.problem === 'empty' ? 'That file has no rows.' : 'That doesn’t look like an .xlsx workbook.');
       }
-      await this.db.registerFileBuffer('source.csv', new Uint8Array(result.csv));
-      await this.conn.query(`CREATE TABLE data AS SELECT * FROM read_csv('source.csv', header = true)`);
-      await this.db.dropFile('source.csv');
+      const name = `${t}-source.csv`;
+      await this.db.registerFileBuffer(name, new Uint8Array(result.csv));
+      await this.conn.query(`CREATE TABLE ${t} AS SELECT * FROM read_csv('${name}', header = true)`);
+      await this.db.dropFile(name);
       opened.sheets = result.sheets;
       opened.sheet = result.sheet;
     } else {
       // Read straight from disk, a slice at a time, so a big file never has to
       // fit in memory as one buffer.
-      const name = `source.${kind}`;
+      const name = `${t}-source.${kind}`;
       await this.db.registerFileHandle(name, file, DuckDBDataProtocol.BROWSER_FILEREADER, true);
       if (kind === 'parquet') {
         // Parquet is already columnar, so it is queried in place.
         await this.load('parquet');
-        await this.conn.query(`CREATE VIEW data AS SELECT * FROM read_parquet('${name}')`);
+        await this.conn.query(`CREATE VIEW ${t} AS SELECT * FROM read_parquet('${name}')`);
+        this.registered = name;
       } else if (kind === 'csv') {
         // CSV is loaded once into DuckDB's columnar format so each filter is fast.
-        await this.conn.query(`CREATE TABLE data AS SELECT * FROM read_csv('${name}', sample_size = 100000)`);
+        await this.conn.query(`CREATE TABLE ${t} AS SELECT * FROM read_csv('${name}', sample_size = 100000)`);
         await this.db.dropFile(name);
       } else {
         await this.load('json');
         await this.conn.query(
-          `CREATE TABLE raw AS SELECT * FROM read_json_auto('${name}', sample_size = 100000, maximum_object_size = 1073741824)`,
+          `CREATE TABLE ${t}_raw AS SELECT * FROM read_json_auto('${name}', sample_size = 100000, maximum_object_size = 1073741824)`,
         );
         await this.db.dropFile(name);
         opened.note = await this.shapeJson();
       }
     }
 
-    const columns = await this.describe('data');
+    const columns = await this.describe(t);
     const total = await this.count('');
     if (total === 0 || columns.length === 0) throw new OpenError('That file has no rows.');
     return { ...opened, columns: columns.map((c) => ({ ...c, family: familyOf(c.type) })), total } as Opened;
@@ -148,35 +161,38 @@ export class Engine {
    */
   private async shapeJson(): Promise<string | undefined> {
     const conn = this.conn!;
+    const t = this.table;
+    const raw = `${t}_raw`;
+    const records = `${t}_records`;
     let note: string | undefined;
-    const [one] = (await conn.query(`SELECT count(*) AS n FROM raw`)).toArray() as { n: number }[];
+    const [one] = (await conn.query(`SELECT count(*) AS n FROM ${raw}`)).toArray() as { n: number }[];
     if (Number(one?.n) === 1) {
-      const records = (await this.describe('raw')).find((c) => /^STRUCT\(.*\)\[\]$/s.test(c.type));
-      if (records) {
-        await conn.query(`CREATE TABLE records AS SELECT r.* FROM (SELECT unnest(${quoteIdent(records.name)}) AS r FROM raw)`);
-        await this.drop('raw');
-        await conn.query(`ALTER TABLE records RENAME TO raw`);
-        note = `Rows from “${records.name}”`;
+      const found = (await this.describe(raw)).find((c) => /^STRUCT\(.*\)\[\]$/s.test(c.type));
+      if (found) {
+        await conn.query(`CREATE TABLE ${records} AS SELECT r.* FROM (SELECT unnest(${quoteIdent(found.name)}) AS r FROM ${raw})`);
+        await this.drop(raw);
+        await conn.query(`ALTER TABLE ${records} RENAME TO ${raw}`);
+        note = `Rows from “${found.name}”`;
       }
     }
-    const select = flattenSelect(await this.describe('raw'));
+    const select = flattenSelect(await this.describe(raw));
     if (select) {
-      await conn.query(`CREATE TABLE data AS SELECT ${select.join(', ')} FROM raw`);
-      await this.drop('raw');
+      await conn.query(`CREATE TABLE ${t} AS SELECT ${select.join(', ')} FROM ${raw}`);
+      await this.drop(raw);
     } else {
-      await conn.query(`ALTER TABLE raw RENAME TO data`);
+      await conn.query(`ALTER TABLE ${raw} RENAME TO ${t}`);
     }
     return note;
   }
 
   async count(where: string): Promise<number> {
-    const result = await this.conn!.query(`SELECT count(*) AS n FROM data${where_(where)}`);
+    const result = await this.conn!.query(`SELECT count(*) AS n FROM ${this.table}${where_(where)}`);
     return Number((result.toArray()[0] as { n: number }).n);
   }
 
   /** The first matching rows, every value as display text. */
   async preview(where: string, limit = 100): Promise<Rows> {
-    const table = await this.conn!.query(`SELECT COLUMNS(*)::VARCHAR FROM data${where_(where)} LIMIT ${limit}`);
+    const table = await this.conn!.query(`SELECT COLUMNS(*)::VARCHAR FROM ${this.table}${where_(where)} LIMIT ${limit}`);
     const header = table.schema.fields.map((f) => f.name);
     const rows = (table.toArray() as Record<string, unknown>[]).map((row) =>
       header.map((h) => (row[h] == null ? '' : String(row[h]))),
@@ -188,7 +204,7 @@ export class Engine {
   async topValues(column: string, limit = 30): Promise<string[]> {
     const col = quoteIdent(column);
     const result = await this.conn!.query(
-      `SELECT ${col}::VARCHAR AS v FROM data WHERE ${col} IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC LIMIT ${limit}`,
+      `SELECT ${col}::VARCHAR AS v FROM ${this.table} WHERE ${col} IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC LIMIT ${limit}`,
     );
     return (result.toArray() as { v: string }[]).map((r) => r.v);
   }
@@ -200,6 +216,34 @@ export class Engine {
     // COPY writes into an in-memory buffer that has to exist first.
     await this.db!.registerEmptyFileBuffer(target);
     await this.conn!.query(copySql(where, format, target));
+    const bytes = await this.db!.copyFileToBuffer(target);
+    await this.db!.dropFile(target);
+    return bytes;
+  }
+
+  /** Runs SQL (several statements allowed) and returns the last one's rows as plain objects. */
+  async rows(sql: string): Promise<Record<string, unknown>[]> {
+    this.db ??= await boot();
+    this.conn ??= await this.db.connect();
+    const result = await this.conn.query(sql);
+    return (result.toArray() as { toJSON(): Record<string, unknown> }[]).map((r) => r.toJSON());
+  }
+
+  /** Any table's rows as display text: its header and the first `limit` rows (`where` optional). */
+  async previewOf(table: string, limit: number, where = ''): Promise<Rows> {
+    const result = await this.conn!.query(`SELECT COLUMNS(*)::VARCHAR FROM ${table}${where_(where)} LIMIT ${limit}`);
+    const header = result.schema.fields.map((f) => f.name);
+    const rows = (result.toArray() as Record<string, unknown>[]).map((row) =>
+      header.map((h) => (row[h] == null ? '' : String(row[h]))),
+    );
+    return { header, rows };
+  }
+
+  /** A whole table (optionally filtered) as a CSV file with a header. */
+  async csvOf(table: string, where = ''): Promise<Uint8Array> {
+    const target = `${table}-out.csv`;
+    await this.db!.registerEmptyFileBuffer(target);
+    await this.conn!.query(`COPY (SELECT * FROM ${table}${where_(where)}) TO '${target}' (FORMAT csv, HEADER)`);
     const bytes = await this.db!.copyFileToBuffer(target);
     await this.db!.dropFile(target);
     return bytes;
