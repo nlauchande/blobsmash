@@ -1,0 +1,193 @@
+/**
+ * The SQL behind Match two files. Every function here is pure: it builds SQL
+ * over two DuckDB tables, `a` (the main file) and `b` (the file compared with),
+ * and never runs it. Column names are quoted and values escaped with the same
+ * helpers as Filter rows, so names and values in the files stay data.
+ *
+ * Names that are only used inside a query start with `__m_` or `__b__`.
+ */
+import { quoteIdent, quoteText } from '../filter/query';
+
+export type Side = 'a' | 'b';
+
+/** One pair of key columns: a column of A matched with a column of B. */
+export interface KeyPair {
+  a: string;
+  b: string;
+}
+
+export type CheckKind = 'number' | 'date' | 'text';
+
+/** A column of A that must agree with a column of B, within `tolerance` (amount or days). */
+export interface Check {
+  a: string;
+  b: string;
+  kind: CheckKind;
+  tolerance: number;
+}
+
+export type Status = 'agree' | 'differ' | 'only_a' | 'only_b' | 'duplicate';
+
+/**
+ * The key of one column as text. With `clean`, case and surrounding spaces are
+ * ignored, and keys made only of digits lose their leading zeros ("00123" =
+ * "123" = 123; "0" stays "0"). Empty keys become NULL, so they never match.
+ */
+export function keyExpr(table: Side, column: string, clean: boolean): string {
+  const raw = `CAST(${table}.${quoteIdent(column)} AS VARCHAR)`;
+  if (!clean) return `nullif(${raw}, '')`;
+  const k = `nullif(lower(trim(${raw})), '')`;
+  return `CASE WHEN regexp_full_match(${k}, '[0-9]+') THEN coalesce(nullif(ltrim(${k}, '0'), ''), '0') ELSE ${k} END`;
+}
+
+const keyCols = (side: Side, keys: KeyPair[], clean: boolean) =>
+  keys.map((k, i) => `${keyExpr(side, k[side], clean)} AS __m_k${i}`).join(', ');
+
+const joinOn = (left: string, right: string, keys: KeyPair[]) =>
+  keys.map((_, i) => `${left}.__m_k${i} = ${right}.__m_k${i}`).join(' AND ');
+
+const notNull = (alias: string, keys: KeyPair[]) => keys.map((_, i) => `${alias}.__m_k${i} IS NOT NULL`).join(' AND ');
+
+const keyList = (keys: KeyPair[]) => keys.map((_, i) => `__m_k${i}`).join(', ');
+
+/** A regex replacement text: the B file's name with `\` doubled, as an SQL string. */
+const renameTo = (bName: string) => quoteText(`\\1 (${bName.replace(/\\/g, '\\\\')})`);
+
+/**
+ * B's columns, prefixed `__b__`, are renamed in two groups: those whose name A
+ * doesn't have keep their name; those it has get B's file name in brackets.
+ * The groups are worked out by DuckDB from the tables themselves (variables
+ * set before the query), and each holds a placeholder column so neither is
+ * ever empty. `only` limits B's columns to some of them.
+ */
+function renameSetup(only?: string[]): string {
+  const bCols = only
+    ? `SELECT unnest([${only.map(quoteText).join(', ') || "''"}]) AS n`
+    : `SELECT column_name AS n FROM (DESCRIBE b)`;
+  const group = (variable: string, placeholder: string, test: string) =>
+    `SET VARIABLE ${variable} = (SELECT '^__b__(' || string_agg(regexp_escape(n), '|') || ')$' FROM ` +
+    `(SELECT n FROM (${bCols}) WHERE n <> '' AND n ${test} (SELECT column_name FROM (DESCRIBE a)) UNION ALL SELECT '${placeholder}'));`;
+  return group('__m_plain', '__m_p', 'NOT IN') + '\n' + group('__m_clash', '__m_c', 'IN') + '\n';
+}
+
+/** A's columns, then B's renamed, from a query whose B columns are `__b__` prefixed. */
+function renamed(inner: string, bName: string, orderBy: string): string {
+  return (
+    `SELECT COLUMNS(c -> NOT starts_with(c, '__m_')) FROM (` +
+    `SELECT COLUMNS(c -> NOT starts_with(c, '__b__')), ` +
+    `COLUMNS(getvariable('__m_plain')) AS '\\1', ` +
+    `COLUMNS(getvariable('__m_clash')) AS ${renameTo(bName)} FROM (${inner})) ORDER BY ${orderBy}`
+  );
+}
+
+/** B's columns as `__b__name` (all, or `only` some), with the two placeholders the renaming needs. */
+function bPrefixed(only?: string[]): string {
+  const cols = only
+    ? only.map((n) => `${quoteIdent(n)} AS ${quoteIdent(`__b__${n}`)}, `).join('')
+    : `COLUMNS('^(.*)$') AS '__b__\\1', `;
+  return `${cols}NULL AS __b____m_p, NULL AS __b____m_c`;
+}
+
+/**
+ * Add details: every row of A, in its order, with B's `bring` columns where the
+ * key matches. When a key repeats in B, the first of B's rows is used, unless
+ * `repeat`, which repeats the A row once per match (like a SQL join).
+ */
+export function lookupSql(o: { keys: KeyPair[]; bring: string[]; clean: boolean; repeat: boolean; bName: string }): string {
+  const { keys, bring, clean, repeat, bName } = o;
+  const B = `SELECT ${bPrefixed(bring)}, ${keyCols('b', keys, clean)}, row_number() OVER () AS __m_rb FROM b`;
+  const Bm = repeat ? B : `SELECT * FROM (${B}) QUALIFY row_number() OVER (PARTITION BY ${keyList(keys)} ORDER BY __m_rb) = 1`;
+  const inner =
+    `SELECT A.*, Bm.* EXCLUDE (${keyList(keys)}) FROM ` +
+    `(SELECT a.*, ${keyCols('a', keys, clean)}, row_number() OVER () AS __m_ra FROM a) A ` +
+    `LEFT JOIN (${Bm}) Bm ON ${joinOn('A', 'Bm', keys)}`;
+  return renameSetup(bring) + renamed(inner, bName, '__m_ra, __m_rb');
+}
+
+/** Compare two lists: every row of both files, with `found_in` = both, only A or only B. */
+export function compareSql(o: { keys: KeyPair[]; clean: boolean; bName: string }): string {
+  const { keys, clean, bName } = o;
+  const inner =
+    `SELECT CASE WHEN A.__m_ra IS NULL THEN 'only B' WHEN B.__m_rb IS NULL THEN 'only A' ELSE 'both' END AS found_in, ` +
+    `A.* , B.* FROM (SELECT a.*, ${keyCols('a', keys, clean)}, row_number() OVER () AS __m_ra FROM a) A ` +
+    `FULL OUTER JOIN (SELECT ${bPrefixed()}, ${keyCols('b', keys, clean)}, row_number() OVER () AS __m_rb FROM b) B ` +
+    `ON ${joinOn('A', 'B', keys)}`;
+  return renameSetup() + renamed(inner, bName, '__m_ra NULLS LAST, __m_rb');
+}
+
+function checkOk(check: Check, clean: boolean): string {
+  const a = `A.${quoteIdent(check.a)}`;
+  const b = `B.${quoteIdent(`__b__${check.b}`)}`;
+  const tol = Number.isFinite(check.tolerance) ? Math.abs(check.tolerance) : 0;
+  if (check.kind === 'number') {
+    const [x, y] = [`TRY_CAST(${a} AS DOUBLE)`, `TRY_CAST(${b} AS DOUBLE)`];
+    return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(${x} - ${y}) <= ${tol} + 1e-9, false))`;
+  }
+  if (check.kind === 'date') {
+    const [x, y] = [`TRY_CAST(${a} AS DATE)`, `TRY_CAST(${b} AS DATE)`];
+    return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(date_diff('day', ${x}, ${y})) <= ${Math.round(tol)}, false))`;
+  }
+  const text = (v: string) => (clean ? `nullif(lower(trim(CAST(${v} AS VARCHAR))), '')` : `CAST(${v} AS VARCHAR)`);
+  return `(${text(a)} IS NOT DISTINCT FROM ${text(b)})`;
+}
+
+/**
+ * Reconcile: rows that pair up on the key are checked; each row gets a
+ * `status` (agree, differ, only_a, only_b, duplicate) and `failed`, the list
+ * of A's columns whose check failed. A key that repeats on either side is a
+ * duplicate and isn't checked.
+ */
+export function reconcileSql(o: { keys: KeyPair[]; checks: Check[]; clean: boolean; bName: string }): string {
+  const { keys, checks, clean, bName } = o;
+  const dup = `count(*) OVER (PARTITION BY ${keyList(keys)}) > 1 AND ${keys.map((_, i) => `__m_k${i} IS NOT NULL`).join(' AND ')}`;
+  const A = `SELECT a.*, ${keyCols('a', keys, clean)}, row_number() OVER () AS __m_ra FROM a`;
+  const B = `SELECT ${bPrefixed()}, ${keyCols('b', keys, clean)}, row_number() OVER () AS __m_rb FROM b`;
+  const failed = checks.length
+    ? `list_filter([${checks.map((c) => `CASE WHEN ${checkOk(c, clean)} THEN NULL ELSE ${quoteText(c.a)} END`).join(', ')}], x -> x IS NOT NULL)`
+    : `[]::VARCHAR[]`;
+  const paired = `A.__m_ra IS NOT NULL AND B.__m_rb IS NOT NULL`;
+  const inner =
+    `SELECT CASE WHEN coalesce(A.__m_dup, false) OR coalesce(B.__m_dup, false) THEN 'duplicate' ` +
+    `WHEN A.__m_ra IS NULL THEN 'only_b' WHEN B.__m_rb IS NULL THEN 'only_a' ` +
+    `WHEN len(${failed}) = 0 THEN 'agree' ELSE 'differ' END AS status, ` +
+    `CASE WHEN ${paired} THEN ${failed} ELSE []::VARCHAR[] END AS failed, A.*, B.* ` +
+    `FROM (SELECT *, ${dup} AS __m_dup FROM (${A})) A ` +
+    `FULL OUTER JOIN (SELECT *, ${dup} AS __m_dup FROM (${B})) B ON ${joinOn('A', 'B', keys)}`;
+  return renameSetup() + renamed(inner, bName, '__m_ra NULLS LAST, __m_rb');
+}
+
+/** Rows of A that find a match in B, and of B in A: `a_matched, a_rows, b_matched, b_rows`. */
+export function matchCountSql(keys: KeyPair[], clean: boolean): string {
+  const A = `(SELECT ${keyCols('a', keys, clean)} FROM a)`;
+  const B = `(SELECT ${keyCols('b', keys, clean)} FROM b)`;
+  return (
+    `SELECT (SELECT count(*) FROM ${A} x WHERE EXISTS (SELECT 1 FROM ${B} y WHERE ${joinOn('x', 'y', keys)}))::BIGINT AS a_matched, ` +
+    `(SELECT count(*) FROM a)::BIGINT AS a_rows, ` +
+    `(SELECT count(*) FROM ${B} y WHERE EXISTS (SELECT 1 FROM ${A} x WHERE ${joinOn('x', 'y', keys)}))::BIGINT AS b_matched, ` +
+    `(SELECT count(*) FROM b)::BIGINT AS b_rows`
+  );
+}
+
+/** Key values that appear more than once on one side (`keys`), and the rows they cover (`rows`). */
+export function duplicateKeysSql(side: Side, keys: KeyPair[], clean: boolean): string {
+  return (
+    `SELECT count(*)::BIGINT AS keys, coalesce(sum(n), 0)::BIGINT AS rows FROM (` +
+    `SELECT count(*) AS n FROM (SELECT ${keyCols(side, keys, clean)} FROM ${side}) t ` +
+    `WHERE ${notNull('t', keys)} GROUP BY ${keyList(keys)} HAVING count(*) > 1)`
+  );
+}
+
+/**
+ * The name a column of B gets in a result: its own, or with B's file name in
+ * brackets when A has a column of that name.
+ */
+export function bOutputName(name: string, aColumns: string[], bName: string): string {
+  return aColumns.includes(name) ? `${name} (${bName})` : name;
+}
+
+/** Runs the final SELECT of a built query into a temporary table, after its setup lines. */
+export function asTable(sql: string, table: string): string {
+  const at = sql.lastIndexOf(';\n');
+  const [setup, select] = at < 0 ? ['', sql] : [sql.slice(0, at + 2), sql.slice(at + 2)];
+  return `${setup}CREATE OR REPLACE TEMP TABLE ${quoteIdent(table)} AS ${select}`;
+}

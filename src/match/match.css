@@ -1,0 +1,387 @@
+/* Match two files: two file slots, goals, key and check rows, result groups. */
+
+.mx__slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.mx__slot {
+  border: 2px dashed var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.mx__slot:has(.mx__filled:not([hidden])) {
+  border-style: solid;
+  border-width: 1.5px;
+  border-radius: var(--radius);
+}
+
+.mx__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 1.4rem 1rem;
+  text-align: center;
+}
+
+.mx__empty .btn {
+  margin-top: 0.4rem;
+}
+
+.mx__slot-title {
+  font-weight: 700;
+}
+
+.mx__or {
+  font-size: 0.8rem;
+}
+
+.mx__filled {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem;
+}
+
+.mx__filled-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mx__filled-text .fx__name {
+  overflow-wrap: anywhere;
+}
+
+.mx__badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.mx__tip {
+  margin-top: 0.6rem;
+}
+
+.mx__goals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mx__goals legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+
+.mx__goals label {
+  position: relative;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mx__goals input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mx__goals small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.mx__goals label:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.mx__goals label:has(input:focus-visible) {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+.mx__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mx__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.mx__row select {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.mx__row input[type='number'] {
+  flex: 0 1 6rem;
+  min-width: 4rem;
+}
+
+.mx__row--check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 9.5rem auto;
+}
+
+.mx__tol {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.mx__tol input[type='number'] {
+  width: 5rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.mx__eq,
+.mx__unit {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.mx__x {
+  min-width: 1.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.mx__note {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.mx__note:empty {
+  display: none;
+}
+
+.mx__note--ok {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+
+.mx__note--warn {
+  background: var(--danger-tint);
+}
+
+.mx__clean {
+  margin-top: 0.7rem;
+}
+
+.mx__pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.mx__chip {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.2rem 0.7rem 0.2rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.mx__chip:has(input:checked) {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.mx__pick-links {
+  margin-top: 0.3rem;
+}
+
+.mx__repeat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+}
+
+.mx__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.mx__totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.mx__totals small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.mx__totals b {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx__totals b.is-gap {
+  color: var(--accent);
+}
+
+.mx__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+
+.mx__group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.mx__group {
+  cursor: pointer;
+}
+
+.mx__group b {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx__group span {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.mx__group small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.mx__group[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.mx__group--matched b,
+.mx__group--both b,
+.mx__group--agree b {
+  color: var(--success);
+}
+
+.mx__group--missing b,
+.mx__group--differ b {
+  color: var(--accent);
+}
+
+.mx__group--only_a b,
+.mx__group--only_b b,
+.mx__group--only\ A b,
+.mx__group--only\ B b {
+  color: var(--indigo);
+}
+
+#groups-note {
+  margin-top: 0.5rem;
+}
+
+.mx__view {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.mx__view:empty {
+  display: none;
+}
+
+.mx .fx__table th.is-b,
+.mx .fx__table td.is-b {
+  background: color-mix(in srgb, var(--indigo) 8%, var(--surface));
+}
+
+.mx .fx__table td.is-null {
+  color: var(--muted);
+}
+
+@media (max-width: 35rem) {
+  .mx__row--check {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .mx__row--check select,
+  .mx__row--check .mx__eq {
+    grid-column: 1 / -1;
+  }
+
+  .mx__slots,
+  .mx__goals {
+    grid-template-columns: 1fr;
+  }
+
+  .mx__totals {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mx__totals div:last-child {
+    grid-column: 1 / -1;
+  }
+}
