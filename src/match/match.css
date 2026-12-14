@@ -385,3 +385,20 @@ button.mx__group {
     grid-column: 1 / -1;
   }
 }
+
+.mx__note.is-busy {
+  color: var(--muted);
+  animation: mx-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mx-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx__note.is-busy {
+    animation: none;
+  }
+}
