@@ -16,9 +16,10 @@ Only files of the kind you picked are added; anything else is turned away
 with a note. A link such as `blobsmash.com/#csv` opens with CSVs picked.
 
 **Use it:** https://blobsmash.com. After your first visit it works offline,
-and you can install it as an app from your browser's menu. The page has a
-51-second narrated demo (`public/demo/`); it streams on play and is the one file
-not kept for offline use.
+and you can install it as an app from your browser's menu. The intro's thumbnail
+opens a 51-second narrated demo (`public/demo/`, `src/ui/demo.ts`) in an overlay;
+returning or installed visitors get a one-line link instead. The video streams
+on play and is the one file not kept for offline use.
 
 ## Architecture
 
