@@ -1,6 +1,6 @@
 # Spec: 0008-match-large-files
 
-Status: draft
+Status: approved
 Risk: routine
 <!-- draft -> approved (a human sets this here AND in intent.md; if sdlc.toml turns the lock on, they also run `python scripts/gate.py lock 0008-match-large-files`) -> done -->
 
