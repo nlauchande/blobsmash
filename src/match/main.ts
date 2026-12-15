@@ -14,9 +14,8 @@ import {
   asTable,
   bOutputName,
   compareSql,
-  duplicateKeysSql,
   lookupSql,
-  matchCountSql,
+  keySummarySql,
   reconcileSql,
   type Check,
   type CheckKind,
@@ -73,6 +72,7 @@ const loaded: Partial<Record<Side, Loaded>> = {};
 let keys: KeyPair[] = [];
 let checks: Check[] = [];
 let bring = new Set<string>();
+const rowsOf = (side: Side) => loaded[side]?.opened.total ?? 0;
 let lastCounts: { a_matched: number; a_rows: number; b_matched: number; b_rows: number } | undefined;
 /** The groups of the last result and the one shown. */
 let groups: { id: string; label: string; count: number; where: string }[] = [];
@@ -118,6 +118,7 @@ async function openSide(side: Side, file: File, sheet?: number) {
   try {
     const started = performance.now();
     const opened = await engines[side].open(file, sheet);
+    summaries.clear();
     loaded[side] = { file, opened };
     const secs = ((performance.now() - started) / 1000).toFixed(1);
     s.name.textContent = file.name;
@@ -149,6 +150,8 @@ function swap() {
 
 async function setUp() {
   const [colsA, colsB] = [columnsOf('a'), columnsOf('b')];
+  const note = status.textContent ?? '';
+  say('Looking for the column to match on…');
   keys = [(await bestKey(suggestKeys(colsA, colsB))) ?? { a: '', b: '' }];
   bring = new Set(colsB.map((c) => c.name).filter((n) => !keys.some((k) => k.b === n)));
   checks = defaultChecks();
@@ -156,6 +159,7 @@ async function setUp() {
   swapButton.hidden = false;
   work.hidden = false;
   filenameInput.value = defaultName();
+  say(note);
   renderAll();
 }
 
@@ -175,19 +179,40 @@ function defaultChecks(): Check[] {
  * such as "account" matches everything, but isn't a key).
  */
 async function bestKey(candidates: KeyPair[]): Promise<KeyPair | undefined> {
+  // Trying each pair on the data costs a full pass over both files. Past a
+  // couple of million rows that takes minutes, so the names decide alone.
+  if (rowsOf('a') + rowsOf('b') > RANK_LIMIT) return candidates[0];
   let best: { pair: KeyPair; score: number } | undefined;
   for (const pair of candidates.slice(0, 6)) {
     try {
-      const [c] = await engines.a.rows(matchCountSql([pair], true));
-      const [da] = await engines.a.rows(duplicateKeysSql('a', [pair], true));
-      const [db] = await engines.a.rows(duplicateKeysSql('b', [pair], true));
-      const score = num(c?.a_matched) + num(c?.b_matched) - num(da?.rows) - num(db?.rows);
+      const s = await summaryOf([pair], true);
+      const score = s.a_matched + s.b_matched - s.a_dup_rows - s.b_dup_rows;
       if (score > (best?.score ?? 0)) best = { pair, score };
     } catch {
       // A pair DuckDB can't compare is simply not suggested.
     }
   }
   return best?.pair ?? candidates[0];
+}
+
+/** Both files' rows beyond which key suggestions are not tried on the data. */
+const RANK_LIMIT = 2_000_000;
+
+type Summary = Record<'a_matched' | 'a_rows' | 'b_matched' | 'b_rows' | 'a_dup_keys' | 'a_dup_rows' | 'b_dup_keys' | 'b_dup_rows', number>;
+const summaries = new Map<string, Promise<Summary>>();
+
+/** The key summary of a pair list, worked out once per key choice (switching goals doesn't redo it). */
+function summaryOf(ks: KeyPair[], clean: boolean): Promise<Summary> {
+  const id = JSON.stringify([ks.map((k) => [k.a, k.b]), clean]);
+  let found = summaries.get(id);
+  if (!found) {
+    found = engines.a.rows(keySummarySql(ks, clean)).then(([r]) =>
+      Object.fromEntries(Object.entries(r ?? {}).map(([k, v]) => [k, num(v)])) as Summary,
+    );
+    found.catch(() => summaries.delete(id));
+    summaries.set(id, found);
+  }
+  return found;
 }
 
 const defaultName = () =>
@@ -305,17 +330,16 @@ async function refreshCounts() {
   }
   try {
     const clean = cleanBox.checked;
-    const db = engines.a;
-    const [counts] = await db.rows(matchCountSql(ks, clean));
-    const [dupA] = await db.rows(duplicateKeysSql('a', ks, clean));
-    const [dupB] = await db.rows(duplicateKeysSql('b', ks, clean));
+    const pending = summaryOf(ks, clean);
+    const slow = setTimeout(() => {
+      if (mine !== generation) return;
+      countEl.classList.add('is-busy');
+      countEl.textContent = `Counting matches across ${fmt.format(rowsOf('a') + rowsOf('b'))} rows…`;
+    }, 150);
+    const sum = await pending.finally(() => clearTimeout(slow));
     if (mine !== generation) return;
-    lastCounts = {
-      a_matched: num(counts!.a_matched),
-      a_rows: num(counts!.a_rows),
-      b_matched: num(counts!.b_matched),
-      b_rows: num(counts!.b_rows),
-    };
+    countEl.classList.remove('is-busy');
+    lastCounts = { a_matched: sum.a_matched, a_rows: sum.a_rows, b_matched: sum.b_matched, b_rows: sum.b_rows };
     const c = lastCounts;
     const pct = (x: number, of: number) => (of ? ` (${Math.round((100 * x) / of)}%)` : '');
     countEl.replaceChildren(
@@ -325,7 +349,7 @@ async function refreshCounts() {
       '.',
     );
     const warn: string[] = [];
-    const [ka, ra, kb, rb] = [num(dupA!.keys), num(dupA!.rows), num(dupB!.keys), num(dupB!.rows)];
+    const [ka, ra, kb, rb] = [sum.a_dup_keys, sum.a_dup_rows, sum.b_dup_keys, sum.b_dup_rows];
     if (goal() === 'lookup' && kb) {
       warn.push(`${plural(kb, 'key')} ${kb === 1 ? 'appears' : 'appear'} more than once in B (${plural(rb, 'row')}). Rows of A use the first match unless you choose otherwise below.`);
       repeatField.hidden = false;
@@ -337,7 +361,10 @@ async function refreshCounts() {
     dupWarn.hidden = !warn.length;
   } catch (error) {
     console.error(error);
-    if (mine === generation) countEl.textContent = 'Those columns can’t be matched. Try another pair.';
+    if (mine === generation) {
+      countEl.classList.remove('is-busy');
+      countEl.textContent = 'Those columns can’t be matched. Try another pair.';
+    }
   }
 }
 
@@ -385,7 +412,13 @@ async function run() {
     filenameInput.value = defaultName();
   } catch (error) {
     console.error(error);
-    say(`That match didn’t work: ${error instanceof Error ? error.message.split('\n')[0] : error}`, true);
+    const message = error instanceof Error ? error.message.split('\n')[0]! : String(error);
+    say(
+      /out of memory/i.test(message)
+        ? `These files are too big to match in this tab: the browser gives it about 3 GB of memory. Try smaller files, or fewer columns.`
+        : `That match didn’t work: ${message}`,
+      true,
+    );
   } finally {
     button.disabled = false;
   }

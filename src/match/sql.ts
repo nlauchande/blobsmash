@@ -36,7 +36,8 @@ export type Status = 'agree' | 'differ' | 'only_a' | 'only_b' | 'duplicate';
 export function keyExpr(table: Side, column: string, clean: boolean): string {
   const raw = `CAST(${table}.${quoteIdent(column)} AS VARCHAR)`;
   if (!clean) return `nullif(${raw}, '')`;
-  const k = `nullif(lower(trim(${raw})), '')`;
+  // Spaces anywhere are dropped: "600101 0000 037" is the same ID as "6001010000037".
+  const k = `nullif(lower(replace(${raw}, ' ', '')), '')`;
   return `CASE WHEN regexp_full_match(${k}, '[0-9]+') THEN coalesce(nullif(ltrim(${k}, '0'), ''), '0') ELSE ${k} END`;
 }
 
@@ -165,6 +166,26 @@ export function matchCountSql(keys: KeyPair[], clean: boolean): string {
     `(SELECT count(*) FROM a)::BIGINT AS a_rows, ` +
     `(SELECT count(*) FROM ${B} y WHERE EXISTS (SELECT 1 FROM ${A} x WHERE ${joinOn('x', 'y', keys)}))::BIGINT AS b_matched, ` +
     `(SELECT count(*) FROM b)::BIGINT AS b_rows`
+  );
+}
+
+/**
+ * Everything the setup step shows about a key, in one query that cleans each
+ * file's keys once: rows of A and of B with a match on the other side, all
+ * rows, and keys that repeat on each side with the rows they cover. On two
+ * 10M-row files this replaces three queries that cleaned every key six times.
+ */
+export function keySummarySql(keys: KeyPair[], clean: boolean): string {
+  const counted = (side: Side) =>
+    `SELECT ${keyList(keys)}, count(*) AS n FROM (SELECT ${keyCols(side, keys, clean)} FROM ${side}) t ` +
+    `WHERE ${notNull('t', keys)} GROUP BY ${keyList(keys)}`;
+  return (
+    `WITH ka AS MATERIALIZED (${counted('a')}), kb AS MATERIALIZED (${counted('b')}), ` +
+    `j AS MATERIALIZED (SELECT ka.n AS na, kb.n AS nb FROM ka JOIN kb ON ${joinOn('ka', 'kb', keys)}) ` +
+    `SELECT (SELECT coalesce(sum(na), 0) FROM j)::BIGINT AS a_matched, (SELECT count(*) FROM a)::BIGINT AS a_rows, ` +
+    `(SELECT coalesce(sum(nb), 0) FROM j)::BIGINT AS b_matched, (SELECT count(*) FROM b)::BIGINT AS b_rows, ` +
+    `(SELECT count(*) FROM ka WHERE n > 1)::BIGINT AS a_dup_keys, (SELECT coalesce(sum(n), 0) FROM ka WHERE n > 1)::BIGINT AS a_dup_rows, ` +
+    `(SELECT count(*) FROM kb WHERE n > 1)::BIGINT AS b_dup_keys, (SELECT coalesce(sum(n), 0) FROM kb WHERE n > 1)::BIGINT AS b_dup_rows`
   );
 }
 
