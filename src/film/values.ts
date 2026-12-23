@@ -292,8 +292,10 @@ export function showNumber(value: number, unit = ''): { text: string; say: strin
   else if (size >= 10_000) body = plain(Number(value.toPrecision(3)), 0);
   else if (size >= 100 || Number.isInteger(value)) body = plain(value, 0);
   else if (size >= 10) body = plain(value, 1);
-  else body = plain(value, size >= 1 ? 2 : 3);
-  const exactBody = plain(value, 2);
+  else if (size >= 1) body = plain(value, 2);
+  // Below 1, places after the point say little: 0.00034 has to stay 0.00034.
+  else body = plain(Number(value.toPrecision(3)), 20);
+  const exactBody = size >= 1 ? plain(value, 2) : plain(Number(value.toPrecision(6)), 20);
   const put = (text: string) => {
     if (!unit) return text;
     if (unit === '%') return `${text}%`;
