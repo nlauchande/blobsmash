@@ -15,7 +15,7 @@
  * machine shared with other work; --resume carries on after a stop.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
 import { cpus, loadavg, release, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -163,6 +163,18 @@ interface Job {
   task: Task;
   rows: number;
 }
+const same = (a: Job, b: Job) => a.engine === b.engine && a.task === b.task && a.rows === b.rows;
+
+/** The job with the fewest kept runs so far, so that every engine has one before any has two. */
+function next(jobs: Job[]): Job {
+  const file = join(import.meta.dirname, 'results', 'runs.jsonl');
+  const kept = (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean) : [])
+    .map((line) => JSON.parse(line) as Job & { discarded: boolean })
+    .filter((run) => !run.discarded);
+  const count = (job: Job) => kept.filter((run) => same(run, job)).length;
+  return jobs.reduce((best, job) => (count(job) < count(best) ? job : best));
+}
+
 interface Options {
   data: string;
   python: string;
@@ -207,9 +219,12 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   if (values.hold) {
     const start = Date.now();
     while (left().length && Date.now() - start < HOLD_SECONDS * 1000) {
-      const [job, ...rest] = left();
-      const done = await one(job!, values as Options);
-      writeFileSync(file, JSON.stringify(done ? rest : [...rest, job]));
+      const job = next(left());
+      const done = await one(job, values as Options);
+      const rest = left();
+      rest.splice(rest.findIndex((j) => same(j, job)), 1);
+      if (!done) rest.push(job);
+      writeFileSync(file, JSON.stringify(rest));
     }
   } else {
     if (!values.resume) {
@@ -218,7 +233,6 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
       for (let repeat = 0; repeat < (values.verify ? 1 : Number(values.repeats)); repeat++) {
         for (const rows of values.rows.split(',').map(Number)) {
           for (const task of values.tasks.split(',') as Task[]) {
-            // A different engine goes first each time, so none always follows the same one.
             for (const i of engines.keys()) jobs.push({ engine: engines[(i + repeat) % engines.length]!, task, rows });
           }
         }

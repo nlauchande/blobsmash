@@ -358,7 +358,7 @@ memory-mapped file that its questions then read.
   at \`${reference.commit.slice(0, 10)}\`. pandas and Polars run its code line for line; DuckDB and Blobsmash run its SQL.
   The data is K = 1e2, no missing values, unsorted.
 - **Runs:** ${kept.length} kept (${list(repeats.map(String))} for each engine, task and size), ${discarded} discarded. Each is a new process that
-  asks every question twice, in order. The engines take turns, a different one first each time.
+  asks every question twice, in order. The engine, task and size with the fewest kept runs goes next.
 - **Noise:** a run started only when other programs used under ${percent(rules.idle)} of the CPU for 3 seconds, and was
   discarded if they used over ${percent(rules.foreign)} during it or the host took over ${percent(rules.steal)}. In the kept runs the most
   was ${percent(Math.max(...kept.map((r) => r.foreign_cpu_share)))} and ${percent(Math.max(...kept.map((r) => r.steal_share)))}. The one-minute load average at the start of a run was
