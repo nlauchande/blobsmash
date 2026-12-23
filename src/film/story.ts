@@ -128,6 +128,8 @@ class Director {
   private both = (a: string, b: string) => [...new Set([...this.book.rowsOf(a), ...this.book.rowsOf(b)])];
   change(a: string, b: string): string {
     const f = this.book.facts;
+    // A percentage of nothing, or of a loss, has no meaning, so say the amount instead.
+    if (f[a]!.value! <= 0 || f[b]!.value! < 0) return this.diff(a, b);
     return this.book.add(`chg_${a}_${b}`, { op: 'change', a, b }, this.both(a, b), `From ${f[a]!.exact ?? f[a]!.text} to ${f[b]!.exact ?? f[b]!.text}, as a percentage of the first.`);
   }
   diff(a: string, b: string): string {
@@ -477,7 +479,7 @@ function spikeStory(d: Director, f: Of<'spike'>): Beat[] {
   const v = d.at(at);
   const times = book.add('times', { op: 'times', a: v, b: typical }, d.all, `${d.text(v)} divided by ${d.text(typical)}.`);
   const chg = d.change(typical, v);
-  const big = f.up && d.value(times) >= 1.8;
+  const big = f.up && d.value(typical) > 0 && d.value(times) >= 1.8;
   const [lo, hi] = [d.best(0, d.n - 1, true, at), d.best(0, d.n - 1, false, at)];
   const compare = big ? `That is {${times}} a typical ${d.grain}.` : `That is {${chg}} ${f.up ? 'above' : 'below'} a typical ${d.grain}.`;
   const from = Math.max(0, at - 3);

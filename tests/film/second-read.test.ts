@@ -83,3 +83,11 @@ it('months without a year that run from July to June stay in that order', () => 
   const jumbled = ['Mar', 'Jan', 'Feb', 'Dec', 'Jun', 'Apr', 'May', 'Aug'];
   expect(modelOf(csv([['Month', 'Sales'], ...jumbled.map((m, i) => [m, 100 + i])])).time!.labels[0]).toBe('January');
 });
+
+it('from nothing, or from a loss, the change is an amount and not a percentage', () => {
+  const zero = said(csv([['Month', 'Sales'], ...months(18, (i) => [[10 * i]])]));
+  expect(zero).not.toMatch(/∞|NaN/);
+  expect(zero).toMatch(/at 170 in June 2024: 170 more/);
+  const loss = said(csv([['Month', 'Profit'], ...months(18, (i) => [[-100 + 15 * i]])]));
+  expect(loss).toMatch(/at 155 in June 2024: 255 more/);
+});
