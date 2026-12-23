@@ -186,7 +186,7 @@ async function showModel(note = '') {
   }
   modelText.append(el('strong', { textContent: 'There is no language model here yet.' }), ' Asking in your own words needs one, once. ');
   if (offered!.length > 0) {
-    modelText.append('It is kept in this browser, works offline and never sees your rows: only your question and the column names.');
+    modelText.append('It is kept in this browser, works offline and never sees your rows: only your question and the column names. The words you type are looked up in the file, to see which column they belong to.');
     $('models').append(
       ...offered!.map((m) => {
         const li = el('li');
@@ -249,15 +249,22 @@ $('remove').onclick = async () => {
 };
 
 function loadModel(): Promise<LocalModel> {
-  loading ??= (async () => {
+  if (loading) return loading;
+  const mine: Promise<LocalModel> = (async () => {
     const [{ LocalModel }, blob] = await Promise.all([import('./llm'), openModel(saved!)]);
-    model = await LocalModel.load(blob);
-    return model;
+    const loaded = await LocalModel.load(blob);
+    if (loading !== mine) {
+      // Removed while it was loading.
+      await loaded.close();
+      throw new Error('the model was removed');
+    }
+    model = loaded;
+    return loaded;
   })().catch((error) => {
-    loading = undefined;
+    if (loading === mine) loading = undefined;
     throw error;
   });
-  return loading;
+  return (loading = mine);
 }
 
 /** Loads the model and has it read the instructions and columns, so the first question is quick. */
@@ -269,6 +276,7 @@ async function getReady() {
     await showModel();
     if (!stopThinking) await queue(() => ready.warm(buildMessages('', columns)));
   } catch (error) {
+    if (!(await stored().catch(() => undefined))) return;
     console.error(error);
     await showModel(`This browser couldn’t run the model (${messageOf(error)}). The pickers below do the same job.`);
   }
