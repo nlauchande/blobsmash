@@ -110,7 +110,7 @@ check('filter/next-day', 'Filter: quit the browser, lose the network, start agai
   } finally {
     rmSync(profile, { recursive: true, force: true });
   }
-});
+}, { limits: { 'webkit-18': 'this Linux build keeps nothing in the Cache API when its profile is on disk' } });
 
 check('filter/first-use-slow-network', 'Filter: a file opened while the site is still being kept for offline: the engine is kept too', async ({ page, site }) => {
   // On a slow line the service worker is still fetching its list when the first file is opened.

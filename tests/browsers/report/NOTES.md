@@ -19,6 +19,9 @@ These are gaps in the test builds, not in blobsmash.
   MDN says Safari has had it since 15.2, and the current WebKit build has it. For the older WebKit column the
   test server puts an empty stand-in at the top of DuckDB's worker, so the rest could be
   tested. If anyone does report that message from a real Safari, this is where to start.
+- **WebKit 18.0 and 18.4 for Linux lose the Cache API when the profile is on disk.** A bare page that writes one entry reads back
+  nothing, in the same session and after a restart, while IndexedDB and localStorage last. So "quit the browser, start again offline"
+  can't be tested there. It works in WebKit 26.6, and going offline without quitting works in both. Worth doing by hand (6 below).
 - **HEIC.** None of these builds can decode it, so only the "this browser can't open HEIC photos" path
   was tested. Turning a HEIC photo into a page is untested.
 - **Phone size is only a window 390 pixels wide.** No touch, no on-screen keyboard, no toolbars that come and go.
