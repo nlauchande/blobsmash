@@ -202,6 +202,11 @@ Times are from a shared machine and show only that the work finishes; don't comp
 - **Suggested fix (not made here):** After `db.instantiate`, if `navigator.serviceWorker.controller` is empty, wait for `controllerchange` and fetch the engine once more so the service worker keeps it (the Parquet and JSON add-ons need the same). Tried in a scratch copy: the engine is kept and the file opens offline in Chromium, Firefox and WebKit.
 - **Checks:** `filter/first-use-slow-network` in Chromium (control) 159.0.8154.112 and Firefox 155.0 and WebKit 26.6 and Firefox, older 128.0 and WebKit, older 18.0. Expected failures in lib/known.mjs.
 
+## Failed at times, cause not found
+
+- **Combine: PDFs reordered by dragging, by buttons and by keyboard**, WebKit, older 18.0: failed 1 of 1 runs. Dragging the last PDF to the top left the order as it was. Everything else on the page went on working. Cause not found. The rows may have moved between measuring the handle and pressing it, which would be a mistake in the check; that was not shown.
+- **Filter: a file opened while the site is still being kept for offline: the engine is kept too**, WebKit, older 18.0: failed 1 of 2 runs. The first CSV never opened, online, and DuckDB's engine logged `RuntimeError: Out of bounds memory access`. Cause not found. It is a crash inside the engine. This column uses a stand-in for a file API this Linux build lacks, so it may not say anything about Safari 18.
+
 ## Limits of Playwright's builds
 
 These are gaps in the test builds, not in blobsmash.

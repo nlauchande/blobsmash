@@ -27,7 +27,8 @@ Risk: routine
    PDFs, CSVs with differing headers, workbooks, a broken file, dropping.
 5. Pages: console errors, CSP, requests to other sites, service worker, offline, a restarted browser offline,
    the update bar, the demo and its video, phone width in light and dark, reload and Back.
-6. A cell is "works", "known break", "not testable" (the build can't do it) or "broken"; if repeats disagree it is "mixed".
+6. A cell is "works", "known break", "not testable" (the build can't do it) or "broken"; if repeats disagree it is "mixed", and the report
+   lists it under "Failed at times, cause not found" with all its runs counted.
 
 ## Edge cases
 - A browser build that lacks something real Safari has: named in `lib/columns.mjs` and in the report,
@@ -39,7 +40,7 @@ Fast Vitest tests in `tests/acceptance/0013-browser-checks/`. They read the comm
 
 | # | Given / when / then | Test |
 |---|---|---|
-| 1 | Given the report's JSON, every check ran in every browser (three times or more for those behind a break), every tool is covered, and nothing is broken, mixed or not run | `report.test.ts` "covers every tool…" |
+| 1 | Given the report's JSON, every check ran in every browser (three times or more for those behind a break), every tool is covered, nothing is missing or broken, and a check that failed only at times is named as such | `report.test.ts` "covers every tool…" |
 | 2 | Every check named in the code is in the JSON | `report.test.ts` "has a row for every check…" |
 | 3 | `REPORT.md` is what the JSON, the known breaks and the notes render to | `report.test.ts` "is rendered from…" |
 | 4 | Every known break has an error, a cause at a line that exists, a fix, and either passes in Chromium or says that Chromium has it too | `report.test.ts` "explains every known break" |

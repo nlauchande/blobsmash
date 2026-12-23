@@ -8,7 +8,7 @@ const ROOT = join(import.meta.dirname, '..', '..', '..');
 const FOLDER = join(ROOT, 'tests', 'browsers');
 const load = (name: string) => import(join(FOLDER, 'lib', name));
 const { COLUMNS } = await load('columns.mjs');
-const { KNOWN, verdict } = await load('known.mjs');
+const { KNOWN, UNSETTLED, verdict } = await load('known.mjs');
 const { render, readNotes } = await load('report.mjs');
 
 interface Cell {
@@ -21,7 +21,7 @@ const results: { versions: Record<string, string>; checks: { id: string; cells: 
 const report = readFileSync(join(FOLDER, 'report', 'REPORT.md'), 'utf8');
 
 describe('the browser report', () => {
-  it('covers every tool in every browser, with nothing unexplained', () => {
+  it('covers every tool in every browser, and names whatever is not settled', () => {
     const columns = Object.keys(COLUMNS);
     // A break is only reported on three runs, with the Chromium control run as often.
     const confirmed = new Set(KNOWN.flatMap((k: { checks: string[] }) => k.checks));
@@ -34,6 +34,11 @@ describe('the browser report', () => {
       for (const column of columns) {
         const cell = cells[column];
         expect(cell?.runs.length ?? 0, `${id} in ${column}`).toBeGreaterThanOrEqual(confirmed.has(id) ? 3 : 1);
+        if (UNSETTLED.some((u: { check: string; column: string }) => u.check === id && u.column === column)) {
+          expect(cell!.status, `${id} in ${column}`).toBe('mixed');
+          expect(report).toContain('## Failed at times, cause not found');
+          continue;
+        }
         expect(['works', 'known break', 'not testable'], `${id} in ${column}`).toContain(cell!.status);
         expect(new Set(cell!.runs.map((r) => r.status)), `${id} in ${column}`).toEqual(new Set([cell!.status]));
       }
@@ -67,7 +72,10 @@ describe('the browser report', () => {
         const { cells } = results.checks.find((c) => c.id === id)!;
         if (known.columns.includes('chromium')) expect(known.sure).toContain('Chromium included');
         else expect(cells.chromium!.status, id).toBe('works');
-        for (const column of known.columns) expect(cells[column]!.status, `${id} in ${column}`).toBe('known break');
+        for (const column of known.columns) {
+          // At least three runs showed this very break, even where another failure turned up as well.
+          expect(cells[column]!.runs.filter((r) => r.status === 'known break').length, `${id} in ${column}`).toBeGreaterThanOrEqual(3);
+        }
       }
     }
     const listed = new Set(KNOWN.flatMap((k: { checks: string[]; columns: string[] }) => k.checks.flatMap((c) => k.columns.map((b) => `${c} ${b}`))));

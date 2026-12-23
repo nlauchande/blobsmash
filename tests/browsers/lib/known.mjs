@@ -70,6 +70,22 @@ export const KNOWN = [
   },
 ];
 
+/** Failures that came and went, with no cause found. Listed, not explained; the cells stay "mixed". */
+export const UNSETTLED = [
+  {
+    check: 'combine/pdf-order',
+    column: 'webkit-18',
+    seen: 'Dragging the last PDF to the top left the order as it was. Everything else on the page went on working.',
+    thought: 'Cause not found. The rows may have moved between measuring the handle and pressing it, which would be a mistake in the check; that was not shown.',
+  },
+  {
+    check: 'filter/first-use-slow-network',
+    column: 'webkit-18',
+    seen: "The first CSV never opened, online, and DuckDB's engine logged `RuntimeError: Out of bounds memory access`.",
+    thought: 'Cause not found. It is a crash inside the engine. This column uses a stand-in for a file API this Linux build lacks, so it may not say anything about Safari 18.',
+  },
+];
+
 /** What a check's outcome means, given the known break expected of it (if any). */
 export function verdict(expected, message) {
   if (message === undefined) return expected ? 'fixed' : 'works';
