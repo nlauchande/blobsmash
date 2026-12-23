@@ -415,6 +415,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
       const after = f.kind === 'step' ? d.average(pk, last) : level(d, tail);
       const chg = d.change(before, after);
       const odd = d.best(pk, last, !up);
+      const most = `the ${up ? 'highest' : 'lowest'}${d.series[odd] === d.series[d.best(0, last, !up)] ? '' : ' since then'}`;
       const levels = [{ from: 0, to: pk - 1, y: d.value(before), fact: before }];
       const left = f.kind === 'step' ? d.average(pk, last, undefined, odd) : after;
       return [
@@ -433,7 +434,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
         {
           id: 'check',
           hero: { text: 'Does it hold?', note: `without {${d.period(odd)}}` },
-          lines: [`Could it rest on a single ${d.grain}?`, f.kind === 'step' ? `Take out {${d.period(odd)}}, the ${up ? 'highest' : 'lowest'}, and the new average is still {${left}}.` : `Take out {${d.period(odd)}}, the ${up ? 'highest' : 'lowest'}. The bend is still there.`, d.heldLine(f.held)],
+          lines: [`Could it rest on a single ${d.grain}?`, f.kind === 'step' ? `Take out {${d.period(odd)}}, ${most}, and the new average is still {${left}}.` : `Take out {${d.period(odd)}}, ${most}. The bend is still there.`, d.heldLine(f.held)],
           chart: { type: 'time', marks: [], removed: [odd], levels: f.kind === 'step' ? [...levels, { from: pk, to: last, y: d.value(left), fact: left }] : levels },
         },
         d.next({ period: pk }, `Then ask what was different from the ${d.grain} before.`),
@@ -458,12 +459,13 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
   const [a, m, b] = [stretch(d, 0, 'start'), stretch(d, peak, 'around'), stretch(d, last, 'end')];
   const [va, vm, vb] = [level(d, a), level(d, m), level(d, b)];
   const chg = d.change(vm, vb);
+  const point = d.series[peak] === d.series[d.best(0, last, !up)] ? `the ${up ? 'high' : 'low'} point` : 'where it turns';
   const [went, goes] = up ? ['climbed', 'falls'] : ['fallen', 'climbs'];
   return [
     { id: 'pattern', hero: { fact: vm, note: whenOf(d, m) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `By {${d.period(m[1])}}, it has ${went} to {${vm}}.`], chart: { type: 'time', marks: [{ i: a[0], label: d.period(a[0]), value: va }, { i: peak, label: d.period(peak), value: vm }], drawOn: true, until: peak } },
     { id: 'turn', flood: true, hero: { fact: chg, note: `${up ? 'down' : 'up'} by {${d.period(b[1])}}` }, lines: [`Then it turns.`, `From {${d.period(m[1])}} to {${d.period(b[1])}}, it ${goes} by {${chg}}.`, `It ends at {${vb}}.`], chart: { type: 'time', marks: [{ i: peak, label: d.period(peak), value: vm }, { i: last, label: d.period(last), value: vb }], hot: [peak, last] } },
     d.who(m, b, !up),
-    { id: 'check', hero: { text: 'Does it hold?', note: `without {${d.period(peak)}}` }, lines: [`Could it rest on a single ${d.grain}?`, `Take out {${d.period(peak)}}, the ${up ? 'high' : 'low'} point. It still ${up ? 'climbs, then falls' : 'falls, then climbs'}.`, d.heldLine(f.held)], chart: { type: 'time', marks: [], removed: [peak] } },
+    { id: 'check', hero: { text: 'Does it hold?', note: `without {${d.period(peak)}}` }, lines: [`Could it rest on a single ${d.grain}?`, `Take out {${d.period(peak)}}, ${point}. It still ${up ? 'climbs, then falls' : 'falls, then climbs'}.`, d.heldLine(f.held)], chart: { type: 'time', marks: [], removed: [peak] } },
     d.next({ period: peak }, `Then read the ${d.grain} after it, and ask what was different.`),
   ];
 }

@@ -140,3 +140,13 @@ it('an odd month is odd against the whole file, not only against its neighbours'
   const { looked } = filmOf(csv([['Month', 'Sales'], ...months(24, (i) => [[i === 4 ? 40 : i < 9 ? 10 + (i % 2) : 100 + (i % 3)]])]));
   expect(looked.find((l) => l.kind === 'spike')?.verdict).not.toMatch(/lead|held/);
 });
+
+it('the highest month is called that only when it is', () => {
+  const step = filmOf(line([98, 28, 86, 141, 125, 121, 101, 121, 115, 81, 117, 53, 48, 45, 49, 59, 47, 54, 50, 49]));
+  expect(step.film.story).toBe('step');
+  expect(scriptOf(step.film).join(' ')).toMatch(/Take out February 2021, the lowest since then, and/);
+  const turn = filmOf(line([34, 41, 40, 37, 48, 51, 67, 69, 66, 73, 76, 81, 104, 83, 80, 98, 79, 75, 72, 64, 50, 46, 43, 17]));
+  expect(scriptOf(turn.film).join(' ')).toMatch(/Take out April 2021, where it turns\. It still climbs, then falls/);
+  const plain = filmOf(csv([['Month', 'Sales'], ...months(20, (i) => [[i < 11 ? 100 + (i % 2) : i === 15 ? 30 : 50 + (i % 2)]])]));
+  expect(scriptOf(plain.film).join(' ')).toMatch(/Take out April 2024, the lowest, and/);
+});
