@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { filmOf, modelOf, scriptOf } from './judge';
 import { makePainter } from '../../src/film/paint';
+import { tell } from '../../src/film/story';
 import type { Film } from '../../src/film/types';
 import { showShare } from '../../src/film/values';
 import { csv, iso, rng } from './make';
@@ -185,4 +186,13 @@ it('a month pasted in twice is pointed out, as the film would call it a month ap
   // Whole numbers repeat by themselves, a little in every month.
   const votes = Array.from({ length: 300 }, (_, i) => [iso(2023, i % 14, 1 + (i % 5)), i % 3]);
   expect(modelOf(csv([['Date', 'Votes'], ...votes])).notes.join(' ')).not.toMatch(/exact cop/);
+});
+
+it('“Tell this one” tells that one, when the same kind was found in two columns', () => {
+  const rows = months(24, (i) => ['North', 'South', 'East'].flatMap((g) => ['Tea', 'Rusks', 'Jam'].map((p) => [g, p, g === 'North' && p === 'Tea' ? 100 + 25 * i : 100 + ((i * 7 + p.length) % 5)])));
+  const { model, looked, lead } = filmOf(csv([['Month', 'Region', 'Product', 'Sales'], ...rows]));
+  const other = looked.find((l) => l.verdict === 'held' && l.kind === lead!.kind)!;
+  expect(other.label).toMatch(/\(Product\)|\(Region\)/);
+  const again = tell(model, 'made-up.csv', other.id);
+  expect(again.looked.find((l) => l.verdict === 'lead')!.label).toBe(other.label);
 });

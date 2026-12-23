@@ -151,6 +151,8 @@ export interface Film {
 
 /** One thing the story picker looked for, shown under the film. */
 export interface Looked {
+  /** Tells this finding apart from another of its kind in another column; asks for it by name. */
+  id: string;
   kind: string;
   label: string;
   verdict: 'lead' | 'held' | 'weak' | 'not-possible';

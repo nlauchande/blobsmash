@@ -300,7 +300,7 @@ function showLooked() {
         const button = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--small', textContent: 'Tell this one' });
         button.onclick = () => {
           const { measure } = result!;
-          void make({ type: 'retell', lead: l.kind, ...(measure >= 0 && { measure }) }, file!.name);
+          void make({ type: 'retell', lead: l.id, ...(measure >= 0 && { measure }) }, file!.name);
           stage.scrollIntoView({ block: 'nearest' });
         };
         li.append(button);

@@ -777,6 +777,8 @@ const ALWAYS: Kind[] = ['turn', 'step', 'spike', 'trend', 'season', 'driver', 'c
 /** A finding has to be this strong to carry a film; a weaker one is only listed. */
 const ENOUGH = 0.25;
 
+const idOf = (f: Finding): string => ('split' in f ? `${f.kind} ${f.split}` : f.kind);
+
 export function lookedFor(model: Model, { findings, impossible }: Search, lead?: Finding): Looked[] {
   const out: Looked[] = [];
   const nameOf = (f: Finding) => {
@@ -784,13 +786,13 @@ export function lookedFor(model: Model, { findings, impossible }: Search, lead?:
     const s = model.splits[f.split]!;
     return `${LABELS[f.kind]} (${s.name})`;
   };
-  for (const f of findings) out.push({ kind: f.kind, label: nameOf(f), verdict: f === lead ? 'lead' : f.passed && f.score >= ENOUGH ? 'held' : 'weak', why: f.passed && f.score < ENOUGH ? 'It holds up, but it is too small to carry a film.' : f.why });
-  for (const { kind, why } of impossible) out.push({ kind, label: LABELS[kind], verdict: 'not-possible', why });
+  for (const f of findings) out.push({ id: idOf(f), kind: f.kind, label: nameOf(f), verdict: f === lead ? 'lead' : f.passed && f.score >= ENOUGH ? 'held' : 'weak', why: f.passed && f.score < ENOUGH ? 'It holds up, but it is too small to carry a film.' : f.why });
+  for (const { kind, why } of impossible) out.push({ id: kind, kind, label: LABELS[kind], verdict: 'not-possible', why });
   for (const kind of ALWAYS) {
     if (out.some((l) => l.kind === kind)) continue;
     if (kind === 'dominant' && model.agg === 'mean') continue;
     if (kind === 'driver' && model.agg === 'mean') continue;
-    out.push({ kind, label: LABELS[kind], verdict: 'weak', why: 'No sign of it.' });
+    out.push({ id: kind, kind, label: LABELS[kind], verdict: 'weak', why: 'No sign of it.' });
   }
   const rank = { lead: 0, held: 1, weak: 2, 'not-possible': 3 };
   return out.sort((a, b) => rank[a.verdict] - rank[b.verdict]);
@@ -839,7 +841,7 @@ export interface Told {
 export function tell(model: Model, fileName: string, want?: string): Told {
   const found = search(model);
   const strong = found.findings.filter((f) => f.passed && f.score >= ENOUGH);
-  const lead = (want ? strong.find((f) => f.kind === want) : undefined) ?? strong[0];
+  const lead = (want ? (strong.find((f) => idOf(f) === want) ?? strong.find((f) => f.kind === want)) : undefined) ?? strong[0];
   const looked = lookedFor(model, found, lead);
   const seasonal = found.findings.some((f) => f.kind === 'season' && f.passed);
   const d = new Director(model, titleOf(fileName), seasonal);
