@@ -109,8 +109,8 @@ the smaller model, "top" questions (0 of 11). The held-out answers have now been
 tuning needs a fresh held-out set, ideally written by someone else.
 
 **Speed**, one browser alone on 4 vCPU Intel Xeon 2.30 GHz with no graphics card, one thread: the
-smaller model read 18.5 tokens/s and wrote 6.8, so about 46 s for the first question and 8 s (median)
-over the run. The larger read 8.7 and wrote 3.3, about 102 s for its first question; only that one
+smaller model read 18.5 tokens/s and wrote 6.8, so about 47 s for the first question and 7 to 8 s for each
+later one. The larger read 8.7 and wrote 3.3, about 102 s for its first question; only that one
 question fitted in the run. WebGPU was not measured.
 
 **Tuning on the development questions.** The model saw them in four rounds (v1, v3, v4, v5; v2 was
