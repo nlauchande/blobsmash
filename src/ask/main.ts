@@ -250,7 +250,8 @@ $('remove').onclick = async () => {
 
 function loadModel(): Promise<LocalModel> {
   if (loading) return loading;
-  const mine: Promise<LocalModel> = (async () => {
+  let mine: Promise<LocalModel> | undefined;
+  mine = (async () => {
     const [{ LocalModel }, blob] = await Promise.all([import('./llm'), openModel(saved!)]);
     const loaded = await LocalModel.load(blob);
     if (loading !== mine) {
@@ -264,7 +265,8 @@ function loadModel(): Promise<LocalModel> {
     if (loading === mine) loading = undefined;
     throw error;
   });
-  return (loading = mine);
+  loading = mine;
+  return mine;
 }
 
 /** Loads the model and has it read the instructions and columns, so the first question is quick. */
