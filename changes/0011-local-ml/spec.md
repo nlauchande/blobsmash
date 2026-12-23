@@ -15,12 +15,88 @@ data; it is only held in their tab.
 | D1 | Engine | **Our own boosted trees plus straight-line models, in TypeScript, no new dependency** | Same quality as scikit-learn on ten public datasets, at a thousandth of Pyodide's download. See "Engine" |
 | D2 | Which model makes the predictions | **The one that was tested** | What was measured is what is used. Refitting on all rows might be a little better, but then no score describes it |
 | D3 | Test rows | **A fifth, same mix of answers, seeded** | Repeatable, and what people expect |
-| D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps training to about a minute at worst. See "Timings" |
+| D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps most trainings in seconds; the worst measured took 90 s. See "Timings" |
 | D5 | Page name and address | **"Predict a column.", `learn.html`** | Says what it does without "machine learning" |
 | D6 | Home page | **Not linked yet** | 0006 and 0007's approved tests fix the list at three rows. See open question 1 |
 
 ## Engine
-@@ENGINE@@
+Measured on ten public datasets (nine from OpenML, one from scikit-learn) with **one shared split**: the one
+the page itself makes. Every engine's guesses for the held-back rows were scored by scikit-learn's
+own metrics, which also confirm the page's own accuracy, F1, R² and MAE to nine digits.
+
+| | Ours (chosen) | scikit-learn in Pyodide (runner-up) | ml.js random forest |
+|---|---|---|---|
+| Extra download, compressed | **25 KB** (page, styles and worker) | **28.1 MB**, before any of our own code | not built |
+| Files to host and cache offline | none beyond the build | 10, with a new service worker rule | none |
+| New dependency | none | Pyodide, NumPy, SciPy, scikit-learn, joblib, threadpoolctl | `ml-random-forest` |
+| Quality | level with scikit-learn | the reference itself | level or worse, on small data only |
+| Speed | 0.6 to 12 s | 0.3 to 1.8 s per model, after starting up | 12 to 40 s on 1,000 to 1,600 rows |
+| Cost to us | about 1,000 lines of model code to own | large upgrades, a second runtime in memory next to DuckDB | too slow |
+
+TensorFlow.js was not measured: it has no boosted trees to speak of and suits other problems. Two
+small XGBoost ports on npm exist; they were not installed or measured, being little-known binaries.
+
+**Quality.** HGB is `HistGradientBoosting` with its defaults; ours chooses between two and five
+candidates, so this is not one model against one model. "–" means not run.
+
+| Dataset | Rows | Metric | Baseline | **blobsmash** | sklearn HGB | sklearn forest | sklearn linear | Pyodide HGB | ml.js forest |
+|---|---|---|---|---|---|---|---|---|---|
+| titanic | 1309 | Accuracy | 0.618 | 0.824 | 0.828 | 0.824 | 0.824 | 0.836 | 0.832 |
+|  |  | Macro F1 | 0.382 | 0.806 | 0.813 | 0.812 | 0.808 | 0.823 | 0.805 |
+| credit-g | 1000 | Accuracy | 0.700 | 0.765 | 0.750 | 0.740 | 0.735 | 0.715 | 0.700 |
+|  |  | Macro F1 | 0.412 | 0.704 | 0.690 | 0.644 | 0.666 | 0.641 | 0.412 |
+| wine-quality-red | 1599 | Accuracy | 0.425 | 0.659 | 0.697 | 0.684 | 0.588 | 0.691 | 0.634 |
+|  |  | Macro F1 | 0.099 | 0.320 | 0.344 | 0.335 | 0.268 | 0.342 | 0.288 |
+| telco-churn | 7043 | Accuracy | 0.735 | 0.808 | 0.801 | 0.784 | 0.809 | 0.795 | – |
+|  |  | Macro F1 | 0.423 | 0.732 | 0.725 | 0.698 | 0.743 | 0.714 | – |
+| bank-marketing | 45211 | Accuracy | 0.883 | 0.909 | 0.908 | 0.905 | 0.900 | 0.908 | – |
+|  |  | Macro F1 | 0.469 | 0.757 | 0.756 | 0.721 | 0.695 | 0.753 | – |
+| adult | 48842 | Accuracy | 0.761 | 0.878 | 0.876 | 0.862 | 0.858 | 0.876 | – |
+|  |  | Macro F1 | 0.432 | 0.823 | 0.819 | 0.800 | 0.791 | 0.819 | – |
+| house-prices | 1460 | R² | -0.052 | 0.917 | 0.910 | 0.892 | 0.857 | 0.912 | – |
+|  |  | MAE | 56,057 | 14,469 | 14,944 | 17,366 | 19,159 | 14,948 | – |
+| bike-sharing | 17379 | R² | -0.068 | 0.958 | 0.953 | 0.951 | 0.403 | 0.953 | – |
+|  |  | MAE | 137 | 24 | 26 | 25 | 104 | 26 | – |
+| california-housing | 20640 | R² | -0.055 | 0.845 | 0.828 | 0.798 | 0.614 | 0.828 | – |
+|  |  | MAE | 0.883 | 0.292 | 0.316 | 0.334 | 0.526 | 0.316 | – |
+| diamonds | 53940 | R² | -0.146 | 0.981 | 0.981 | 0.980 | 0.923 | 0.980 | – |
+|  |  | MAE | 2,794 | 277 | 282 | 272 | 736 | 286 | – |
+
+One split proves little on small data, so the five smaller datasets were repeated over ten splits. On
+two of them scikit-learn is slightly ahead on average; every difference is within about one standard deviation:
+
+| Dataset | Metric | Splits | blobsmash mean | sklearn HGB mean | Mean difference (± sd) | blobsmash ahead or level |
+|---|---|---|---|---|---|---|
+| titanic | Accuracy | 10 | 0.800 | 0.794 | +0.006 ± 0.021 | 7 of 10 |
+| credit-g | Accuracy | 10 | 0.745 | 0.752 | -0.007 ± 0.019 | 3 of 10 |
+| wine-quality-red | Accuracy | 10 | 0.671 | 0.682 | -0.011 ± 0.022 | 4 of 10 |
+| telco-churn | Accuracy | 10 | 0.803 | 0.798 | +0.005 ± 0.007 | 8 of 10 |
+| house-prices | R² | 10 | 0.884 | 0.873 | +0.011 ± 0.010 | 7 of 10 |
+
+**Time**, one thread each. ml.js was timed in an earlier run that shared the machine; the rest had it to themselves:
+
+| Seconds | Rows | blobsmash (compares 2 to 5 models, then trains) | sklearn HGB | sklearn forest | sklearn linear | Pyodide HGB | ml.js forest |
+|---|---|---|---|---|---|---|---|
+| titanic | 1309 | 0.6 | 0.2 | 0.4 | 0.0 | 0.3 | 12.2 |
+| credit-g | 1000 | 0.8 | 0.2 | 0.2 | 0.0 | 0.3 | 14.1 |
+| wine-quality-red | 1599 | 2.5 | 0.7 | 0.3 | 0.0 | 1.4 | 40.0 |
+| telco-churn | 7043 | 3.3 | 0.3 | 0.5 | 0.1 | 0.7 | stopped at 240 |
+| bank-marketing | 45211 | 2.9 | 0.6 | 3.5 | 0.3 | 1.6 | – |
+| adult | 48842 | 5.8 | 0.5 | 32.5 | 0.4 | 1.8 | – |
+| house-prices | 1460 | 12.0 | 0.3 | 7.5 | 0.1 | 1.2 | stopped at 90 |
+| bike-sharing | 17379 | 3.9 | 0.3 | 5.0 | 0.6 | 0.7 | – |
+| california-housing | 20640 | 3.3 | 0.3 | 9.6 | 0.0 | 0.7 | – |
+| diamonds | 53940 | 3.3 | 0.6 | 19.0 | 0.2 | 1.3 | – |
+
+Machine: 4 cores of an Intel Xeon at 2.30 GHz, 15 GB. Node 22.24.0, scikit-learn 1.10.0 (native) and
+1.8.0 (Pyodide 314.0.8). Ours, Pyodide and ml.js ran in Node, not in a browser; browser timings of
+the finished page are under "Timings". Pyodide took 18.5 s to download and start on this connection.
+The scripts are in `evidence/`.
+
+**Why ours.** Pyodide trains faster and brings all of scikit-learn, but it would add 28 MB to a site
+whose largest optional download is DuckDB's 8 MB, for results no better than these. The cost of our
+choice is owning the model code, which is why it is checked against scikit-learn and not only against
+itself.
 
 ## Behaviour
 
@@ -85,7 +161,18 @@ data; it is only held in their tab.
 - Out of memory gives a plain message. Files over 200,000 rows are filled in slices.
 
 ## Timings
-@@TIMINGS@@
+On the built site in Chromium 159, alone on the machine above. "Stall" is the longest the page's own
+thread was held up while training.
+
+| File | Rows used | Read | Train and test | Longest stall |
+|---|---|---|---|---|
+| diamonds, 43,152 rows × 10, numbers | all | 3.2 s, including starting DuckDB | 3.9 s | 4 ms |
+| orders (made up), 300,000 × 13, two answers | 200,000 | 3.6 s | 8.4 s | 22 ms |
+| covertype, 581,012 × 55, seven answers | 62,337 | 5.3 s | **90.5 s** | 18 ms |
+| orders (made up), 2,000,000 × 13, two answers | not run yet | | | |
+
+Several answers on a wide table is the worst case, as every round grows one tree per answer. The
+limits above were set after a first version took 146 s on the same rows.
 
 ## Acceptance tests
 Each one maps to a test in `tests/acceptance/0011-local-ml/`.
