@@ -10,6 +10,7 @@ Keep this true. If the work drifts from the plan, update it in the same commit.
 5. The painter, looked at with `frames.mjs` and `stand-in.py`, as there is no browser here.
 6. Player, voice, saving, worker and page.
 7. Break the code on purpose, once per main check, and see a test fail.
+8. A second reader tries to fool it. Each fix has a test in `tests/film/second-read.test.ts`.
 
 ## Files touched
 - New: `film.html`, `src/film/*`, `tests/film/*`, `tests/acceptance/0016-data-film/*`,

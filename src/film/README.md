@@ -29,6 +29,8 @@ Open `http://localhost:4173/film.html`.
 - Playing, sound, recording and touch have not been tried in any browser.
 - The video has no voice, as browsers can't record their own.
 - One story per film. A season on top of a trend gets one of the two.
+- Files of about 30 rows with several columns of names often get a story from chance alone (up to 3 in 10).
+- Levels such as daily active users are added up over a month unless the column's name gives them away.
 - English only. Links between two numbers are not looked for.
 - The held-out results are in `changes/0016-data-film/results.md`, misses included.
 

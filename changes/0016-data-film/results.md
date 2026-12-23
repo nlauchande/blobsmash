@@ -26,5 +26,30 @@ out of 200, and 4 of 60 empty files were given a story.
   `slow-climb-noisy` 2.
 
 ## Pure noise
-300 shapeless files of other sizes and grains (`tests/film/noise.test.ts`): at most 3 may be given a
-story. A run on 400, before the first freeze, gave 3, all of them files with 12 yearly rows.
+300 shapeless files of other sizes and grains (`tests/film/noise.test.ts`), none with more than one
+column of names: at most 3 may be given a story. A run on 400, before the first freeze, gave 3, all of them files with 12 yearly rows.
+
+**That is too kind.** A second reader made 1,225 other files of random numbers, some with several
+columns of names. Given a story, all of them false:
+
+| Rows | 1 column of names | 3 columns | 6 columns |
+|---|---|---|---|
+| 80 or more | 6 of 339 | 9 of 383 | 17 of 301 |
+| 30 | 7 of 70 | 10 of 65 | 21 of 67 |
+
+Each extra column is another chance to find a story by luck, and nothing allows for that yet. Don't
+trust a group story from a file of 30 rows.
+
+## What the second reader broke
+Files made to fool it, each now a test in `tests/film/second-read.test.ts`. Fixed: a turn "down" to a
+figure that was higher, an odd month that was only odd beside its neighbours, 0 and "Exactly 0.03" for
+small rates, 325 for `0,325`, currencies it didn't know added up, one stray `%` making a column of
+amounts percentages, "∞% more" from a start of nothing, an unnamed total line under a column per month,
+a brand called Total thrown out, July to June years put in January order, and a file with weeks of
+zeros failing with an error. After the fixes the three sets above give the same marks as before.
+
+Not fixed:
+- A number that is a level, such as active users each day, stock or cumulative sales, is added up over
+  the days of a month unless its name is one it knows (rate, balance, price and so on).
+- A group that stops being reported for more than one period at the end looks like a drop to zero.
+- Percentages are averaged row by row. A small row counts as much as a big one.

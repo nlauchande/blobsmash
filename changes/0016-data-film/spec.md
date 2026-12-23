@@ -36,7 +36,13 @@ Routine: no data leaves the browser, and the CSP, dependencies and gate tooling 
 |---|---|
 | Last or first period only partly in the file, or with fewer rows than all others | Left out, with a note |
 | Total rows: labelled, unlabelled last line, or a group such as "All regions" that adds up | Left out, with a note |
-| Two currencies | The most used one is kept; the others are left out, with a note |
+| "Total" as a name, on full rows and well below the sum of the others | Kept, with a note |
+| A start of zero, or a loss | The change is said as an amount, not a percentage |
+| A gap between two percentages | Said in points |
+| Months without a year, from July to June | Kept in that order |
+| A month of rows that looks pasted in twice | Kept, with a note |
+| A fitted shape that the first or last figure contradicts | Not told |
+| Two currencies, known to it or not | The most used one is kept; the others are left out, with a note |
 | Blank or unreadable numbers | Left out, never zero. A low period with blanks can't be called a drop |
 | Dates in mixed forms, day or month first | Read one by one; the column settles 03/04, with a note |
 | A date centuries away | Left out as a likely typing mistake |
