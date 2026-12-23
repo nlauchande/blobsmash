@@ -22,6 +22,8 @@ Risk: routine
 | D12 | The joined table | Starts from one file and keeps one row per row of it. A file with several rows per key is left out, and the page says so. An accepted many-to-many join repeats rows | Repeated rows quietly double totals |
 | D13 | The report | One HTML file with no scripts | Opens anywhere, readable by anyone |
 | D14 | Wording | Every sentence is a template filled with counts. No model | Asked for by the owner |
+| D15 | Codes such as R101 | A letter stuck to digits (R101, MT5) is an amount only when the column's name is about money | Rooms and models look like rand and meticais |
+| D16 | A workbook's sheet name | Counts as the file's name, unless it says nothing ("Sheet1") | "Returns" in `orders 2025.xlsx` isn't orders |
 
 ## Behaviour
 1. **Files in.** Drop, folder picker or file picker. Folders are walked all the way down. Files the
@@ -62,6 +64,7 @@ Risk: routine
 | 5 | Trimming and blanks: on, counted, explained, with examples | `clean.test.ts` "trims and empties…" |
 | 6 | All steps off gives the original cells | `clean.test.ts` "every step can be switched off…" |
 | 7 | Mixed dates decided by evidence; asked when there is none or it conflicts | `clean.test.ts`, three date tests |
+| 7b | Times with am and pm, midnight dropped | `clean.test.ts` "reads times…" |
 | 8 | Numbers with currency, decimal comma, brackets; asked when unclear; two currencies left | `clean.test.ts`, two number tests |
 | 9 | Spellings merged, slips only offered, look-alikes never merged | `clean.test.ts` |
 | 10 | Repeated and total rows only suggested | `clean.test.ts` |
@@ -71,7 +74,7 @@ Risk: routine
 | 14 | Report holds every step and escapes file contents | `joins.test.ts` |
 | 15 | Page exists with its three ways in, no third-party assets | `joins.test.ts` "page" |
 | 16 | Built site in Chromium: a messy folder end to end, downloads checked independently, originals unchanged, no request leaves the origin, works offline | `evidence/browser.cjs`, output in the PR |
-| 17 | Accuracy on development and held-out folders | `eval/run.mjs`, `results.md` |
+| 17 | Accuracy on development, held-out and three public folders | `eval/run.mjs`, `eval/real.mjs`, `results.md` |
 
 ## Open questions
 1. **Home page.** Should the home list get a fourth row? It needs the owner to change approved tests

@@ -10,8 +10,9 @@ Keep this true. If the work drifts from the plan, update it in the same commit.
 3. Acceptance tests, on the same DuckDB in Node.
 4. Page: `detective.html`, `main.ts`, `read-worker.ts`, `files.ts`, `words.ts`, `report.ts`, CSS.
 5. Built site in Chromium: end to end, offline, request log, screenshots.
-6. Measure on development folders and fix rules. Freeze. Run held-out once. Write `results.md` with
-   `eval/report.mjs`.
+6. Measure on development folders and two public ones (Jaffle Shop, nycflights13) and fix rules.
+   Freeze. Run held-out and Northwind once each (`eval/run.mjs`, `eval/real.mjs`). Raw results go in
+   `raw/`, and `eval/report.mjs` writes `results.md` from them. The public files are not committed.
 
 ## Files touched
 - New: `detective.html`, `src/detective/*`, `tests/acceptance/0014-detective/*`,
