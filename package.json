@@ -14,6 +14,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "model": "node tools/fetch-model.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --exclude 'tests/acceptance/**'"
   },

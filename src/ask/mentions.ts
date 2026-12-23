@@ -25,7 +25,7 @@ export interface Mentions {
 }
 
 const BLANKS =
-  /\b(no|not|never|none|without|missing|empty|blank|null|lacks?|lacking|yet|still|open|has|have|had|with|filled|un[a-z]{4,})\b|n['’]?t\b/i;
+  /\b(no|not|never|none|without|missing|empty|blank|null|lacks?|lacking|yet|still|open|has|have|had|with|filled|un[a-z]{4,})\b|n['’]t\b|\b(dont|doesnt|didnt|hasnt|havent|isnt|arent|wasnt|werent)\b/i;
 const SINGLE = /\b(most|least|top|best|worst|first|last|max(imum)?|min(imum)?|fewest|latest|one|single|[a-z]{3,}est|1)\b/i;
 
 const NUMBER_WORDS: Record<string, number> = {

@@ -19,6 +19,8 @@ export interface ModelInfo {
   file: string;
   bytes: number;
   licence: string;
+  /** Its text, from the publisher, kept beside the files. */
+  licenceUrl: string;
   /** SHA-256 of each part of PART_BYTES bytes, in order. */
   sha256: string[];
 }
@@ -33,6 +35,7 @@ export const MODELS: ModelInfo[] = [
     file: 'Qwen3.5-0.8B-Q4_K_M.gguf',
     bytes: 532_517_120,
     licence: 'Apache-2.0',
+    licenceUrl: 'https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/LICENSE',
     sha256: [
       'ed5331863ccdf9c8db5e578e0e5380005128470d544c19ea8ea8817f66d0533b',
       '111335fe3a45ca934e535fcc1b96379c85fa9d84138342454727648d1f1f0b80',
@@ -51,6 +54,7 @@ export const MODELS: ModelInfo[] = [
     file: 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf',
     bytes: 1_117_320_768,
     licence: 'Apache-2.0',
+    licenceUrl: 'https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/LICENSE',
     sha256: [
       'd12bd61e29765259c64bafea74790eed4e889b43b21b486d15a35e9f5a44b388',
       '7425c56a2505aa3acddf5c8cf9b407c921aca0b17fce7522e5b0be94ce0800db',

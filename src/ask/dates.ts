@@ -191,12 +191,12 @@ export function nearly(a: string, b: string): boolean {
 /** Fixes slips in the words that make up a date ("last qarter", "yestrday"). */
 function fixSpelling(lower: string): string {
   const always = ['yesterday', 'tomorrow', 'january', 'february', 'august', 'september', 'october', 'november', 'december'];
-  const units = ['month', 'months', 'quarter', 'quarters', 'weeks', 'years'];
+  const units = ['week', 'weeks', 'month', 'months', 'quarter', 'quarters', 'year', 'years'];
   return lower
     .replace(/\blst(?= )/g, 'last')
     .replace(/[a-z]{6,}/g, (word) => always.find((w) => w !== word && nearly(word, w)) ?? word)
     .replace(new RegExp(`(\\b(?:last|past|previous|this|next|\\d+) )([a-z]{4,})\\b`, 'g'), (all, lead: string, word: string) => {
-      const unit = units.includes(word) ? undefined : units.find((w) => nearly(word, w));
+      const unit = word === 'days' || units.includes(word) ? undefined : units.find((w) => nearly(word, w));
       return unit ? lead + unit : all;
     });
 }

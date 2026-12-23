@@ -1,0 +1,130 @@
+// Acceptance tests for change 0012: what the model is told, what it may write back, and what happens to a bad reply. Rows 4 to 8 of spec.md.
+import { describe, expect, it, vi } from 'vitest';
+import { interpret } from '../../../src/ask/interpret';
+import { fitWords, linkValues } from '../../../src/ask/link';
+import { findMentions } from '../../../src/ask/mentions';
+import { buildGrammar, buildMessages, readPlan, unused, type AskColumn } from '../../../src/ask/wire';
+
+const TODAY = '2026-05-14';
+const columns: AskColumn[] = [
+  { name: 'order "id"', type: 'VARCHAR', family: 'text', unique: true },
+  { name: 'city', type: 'VARCHAR', family: 'text' },
+  { name: 'status', type: 'VARCHAR', family: 'text' },
+  { name: 'amount', type: 'DOUBLE', family: 'number' },
+  { name: 'day', type: 'DATE', family: 'date' },
+];
+const data: Record<string, string[]> = { 'order "id"': ['A1', 'A2'], city: ['Lisbon', 'Porto', 'São Paulo'], status: ['Paid', 'Cancelled'] };
+const valuesOf = async (column: string) => ({ values: data[column] ?? [], all: true });
+const offer = async (q: string) => {
+  const m = findMentions(q, TODAY);
+  return { ...m, fits: await fitWords(m.spans, columns, valuesOf) };
+};
+const line = (x: object) => JSON.stringify({ show: 'rows', where: [], sort: null, limit: null, ...x });
+
+describe('what the model sees', () => {
+  it('the question and the column names, never a value from the file unless allowed', () => {
+    const text = JSON.stringify(buildMessages('orders in lisbon', columns));
+    expect(text).toContain('- city (text)');
+    for (const value of Object.values(data).flat()) expect(text).not.toContain(value);
+    const allowed = JSON.stringify(buildMessages('q', columns.map((c) => (c.name === 'city' ? { ...c, samples: ['Lisbon'] } : c))));
+    expect(allowed).toContain('Lisbon');
+    expect(allowed).not.toContain('Cancelled');
+  });
+});
+
+describe('what the model may write', () => {
+  it('only this file’s columns and the question’s own dates, numbers and words', async () => {
+    const grammar = buildGrammar(columns, await offer('orders over 10k in Lisbon last quarter'));
+    expect(grammar).toMatch(/nval ::= \("10000"\)/);
+    expect(grammar).toMatch(/dval ::= .*last quarter/);
+    expect(grammar).toContain('sum(amount)');
+    expect(grammar).not.toContain('sum(city)');
+    // Lisbon is offered for city, and not as a whole value of status.
+    const rule = grammar.split('\n').find((l) => l.startsWith('cond ::='))!;
+    expect(rule.slice(rule.indexOf('status'), rule.indexOf('amount'))).not.toContain('Lisbon');
+    // Grouping by a column where every row differs says nothing.
+    expect(grammar.split('\n').find((l) => l.startsWith('group ::='))).not.toContain('id');
+  });
+
+  it('nothing at all for conditions when the question gives nothing to compare with', async () => {
+    const only: AskColumn[] = [{ name: 'amount', type: 'DOUBLE', family: 'number' }];
+    const m = findMentions('total amount', TODAY);
+    expect(buildGrammar(only, { ...m, fits: new Map() })).toContain('where ::= ",\\"where\\":[]"');
+  });
+});
+
+describe('reading the reply', () => {
+  it('turns a good reply into a plan, with dates worked out by code', async () => {
+    const m = await offer('orders over 10k in Lisbon last quarter');
+    const got = readPlan(line({ where: [['amount', '>', 10000], ['city', '=', 'Lisbon'], ['day', 'in', 'last quarter']], match: 'all' }), columns, m);
+    expect(got).toMatchObject({
+      kind: 'plan',
+      plan: {
+        where: [
+          { column: 'amount', op: 'gt', value: '10000' },
+          { column: 'city', op: 'eq', value: 'Lisbon' },
+          { column: 'day', op: 'between', value: '2026-01-01', value2: '2026-03-31' },
+        ],
+      },
+    });
+  });
+
+  it.each([
+    ['not JSON', 'Sure! There are 12 orders.'],
+    ['an answer instead of a plan', '{"answer":12}'],
+    ['an unknown column', line({ where: [['country', '=', 'Lisbon']] })],
+    ['an operation the column can’t do', line({ where: [['city', '>', 10000]] })],
+    ['a number nobody typed', line({ where: [['amount', '>', 99]] })],
+    ['a value nobody typed', line({ where: [['city', '=', 'Porto']] })],
+    ['SQL', line({ show: 'rows; DROP TABLE data' })],
+    ['a calculation on text', '{"show":"sum(city)","by":[],"where":[],"sort":null,"limit":null}'],
+    ['a sort on nothing', line({ sort: 'price desc' })],
+    ['a limit nobody typed', line({ limit: 7 })],
+  ])('rejects %s', async (_, reply) => {
+    expect(readPlan(reply, columns, await offer('orders over 10k in Lisbon'))).toMatchObject({ kind: 'unreadable' });
+  });
+
+  it('notices a date or number the plan leaves out', async () => {
+    const m = await offer('orders over 10k last quarter');
+    const got = readPlan(line({ where: [['amount', '>', 10000]] }), columns, m);
+    if (got.kind !== 'plan') throw new Error('unreadable');
+    expect(unused(got.plan, got.dates, m)).toEqual(['last quarter']);
+  });
+});
+
+describe('from question to plan', () => {
+  it('asks again once after a bad reply, then gives up plainly', async () => {
+    const complete = vi.fn(async () => 'no idea');
+    expect(await interpret('orders in Lisbon', columns, TODAY, { complete, valuesOf })).toMatchObject({ kind: 'unreadable' });
+    expect(complete).toHaveBeenCalledTimes(2);
+  });
+
+  it('uses the second reply when it is better, and passes on "cannot"', async () => {
+    const replies = [line({}), line({ where: [['amount', '>', 500]] })];
+    expect(await interpret('orders above 500', columns, TODAY, { complete: async () => replies.shift()!, valuesOf })).toMatchObject({
+      kind: 'plan',
+      plan: { where: [{ column: 'amount', op: 'gt', value: '500' }] },
+      unused: [],
+    });
+    expect(await interpret('why?', columns, TODAY, { complete: async () => '{"show":"cannot"}', valuesOf })).toEqual({ kind: 'cannot' });
+  });
+});
+
+describe('matching values to the file', () => {
+  const where = (column: string, op: 'eq' | 'neq' | 'in', value: string) => ({ where: [{ column, op, value }], match: 'all' as const, by: [] });
+  it('fixes slips, accents and form, moves a value to the column that has it, and says so', async () => {
+    const link = async (...a: Parameters<typeof where>) => linkValues(where(...a), columns, valuesOf);
+    expect((await link('city', 'eq', 'lisbn')).plan.where[0]!.value).toBe('Lisbon');
+    expect((await link('city', 'eq', 'sao paulo')).plan.where[0]!.value).toBe('São Paulo');
+    expect((await link('status', 'neq', 'canceled')).plan.where[0]!.value).toBe('Cancelled');
+    const moved = await link('status', 'eq', 'Porto');
+    expect(moved.plan.where[0]).toMatchObject({ column: 'city', value: 'Porto' });
+    expect(moved.notes).toHaveLength(1);
+  });
+
+  it('keeps a value that isn’t in the file and says it isn’t there', async () => {
+    const { plan, notes } = await linkValues(where('city', 'eq', 'Paris'), columns, valuesOf);
+    expect(plan.where[0]!.value).toBe('Paris');
+    expect(notes[0]).toContain('No row has “Paris” in city');
+  });
+});
