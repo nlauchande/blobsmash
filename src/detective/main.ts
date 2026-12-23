@@ -137,10 +137,23 @@ async function readOne(found: Found): Promise<void> {
   }
 }
 
+/** Every file added so far, by the name it goes by here. */
+const taken = new Map<string, File>();
+const sameFile = (a: File, b: File) => a.size === b.size && a.lastModified === b.lastModified;
+
 async function add(found: Found[]): Promise<void> {
   // Only after whatever is being read now, so the same folder dropped twice is read once.
   await queue;
-  const wanted = found.filter((f) => !isSystemFile(f.path) && !files.some((x) => x.path === f.path || x.path.startsWith(`${f.path} › `)) && !others.some((x) => x.path === f.path));
+  const wanted: Found[] = [];
+  for (const { path, file } of found) {
+    if (isSystemFile(path)) continue;
+    // The same file twice is read once; another file of the same name, from another folder, gets a number.
+    let name = path;
+    for (let k = 2; taken.has(name) && !sameFile(taken.get(name)!, file); k++) name = path.replace(/(\.[^./]*)?$/, ` (${k})$1`);
+    if (taken.has(name)) continue;
+    taken.set(name, file);
+    wanted.push({ path: name, file });
+  }
   if (!wanted.length) {
     say(found.length ? 'Those files are already here.' : 'That folder has no files in it.');
     return;
@@ -207,11 +220,11 @@ function render(): void {
 }
 
 function renderSummary(): void {
-  const cells = files.flatMap((f) => f.steps).filter((s) => s.on && s.column !== undefined).reduce((n, s) => n + s.touched, 0);
+  const cells = files.flatMap((f) => f.steps).filter((s) => s.on && !s.lossy && s.column !== undefined).reduce((n, s) => n + s.touched, 0);
   const questions = files.reduce((n, f) => n + openQuestions(f).length, 0);
   const lines: (string | undefined)[] = [
     `${count(files.length, 'table')}${others.length ? `, and ${count(others.length, 'other file')} I left alone` : ''}.`,
-    cells ? `I made ${count(cells, 'small change')} that lose nothing. Each step has a switch, so you can undo it.` : files.length ? 'Nothing needed tidying by default.' : undefined,
+    cells ? `I made ${count(cells, 'small change that loses', 'small changes that lose')} nothing. Each step has a switch, so you can undo it.` : files.length ? 'Nothing needed tidying by default.' : undefined,
     questions ? `${count(questions, 'question')} only you can answer; look for the marked files.` : undefined,
     joins.length ? `${count(joins.length, 'way', 'ways')} to join them, below. Nothing is joined until you accept.` : files.length > 1 && !reading ? 'I found no columns that join them.' : undefined,
   ];
