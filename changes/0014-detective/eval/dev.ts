@@ -394,5 +394,30 @@ const strangers: Template = (r, id, seed) => {
   };
 };
 
-export const DEV = { webshop, clinic, school, gym, books, warehouse, saas, strangers };
+/** Dates that all fall early in the month, so nothing in the file says which number is the day. */
+const rent: Template = (r, id, seed) => {
+  const m: Mess = { ...MESS(r), dates: r.pick([['d/m/y', 'iso'], ['m/d/y', 'iso'], ['d-m-y', 'd/m/y'], ['d/m/y', 'm/d/y', 'iso']] as const), dateMix: 2 };
+  const units = distinct(40, () => `${r.pick(['A', 'B', 'C'])}${r.int(1, 9)}0${r.int(1, 9)}`);
+  return {
+    id, template: 'rent', seed,
+    files: [
+      table(r, m, { path: 'tenants.csv', subject: 'customers', rows: units.length, columns: [
+        { name: 'Unit', kind: 'id', make: (i) => units[i]!, keep: true },
+        { name: 'Tenant', kind: 'name', make: () => person(r) },
+        { name: 'Cell', kind: 'phone', make: () => phone(r) },
+        { name: 'Lease start', kind: 'date', make: () => `20${r.int(18, 25)}-${String(r.int(1, 12)).padStart(2, '0')}-01` },
+      ] }),
+      table(r, m, { path: 'rent_received.csv', subject: 'payments', rows: 240, columns: [
+        { name: 'Unit', kind: 'id', make: () => r.pick(units), keep: true },
+        { name: 'Date paid', kind: 'date', make: () => `2025-${String(r.int(1, 12)).padStart(2, '0')}-0${r.int(1, 7)}` },
+        { name: 'Rent', kind: 'money', make: () => amount(r, 4000, 16000) },
+        { name: 'Paid by', kind: 'category', make: () => r.skew(['EFT', 'Cash', 'Debit order']) },
+      ] }),
+    ],
+    joins: [{ a: ['tenants.csv', 'Unit'], b: ['rent_received.csv', 'Unit'], type: 'one-to-many', grade: 'true' }],
+    traps: ['Every date is in the first week of a month, so day and month cannot be told apart'],
+  };
+};
+
+export const DEV = { webshop, clinic, school, gym, books, warehouse, saas, strangers, rent };
 export const DEV_SEEDS = [1, 2, 3, 4, 5];
