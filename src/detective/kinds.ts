@@ -75,7 +75,7 @@ export function judgeColumn(name: string, s: ColumnSample): Judged {
       const measured = has(words, MEASURE_WORDS) || has(words, 'of');
       if (!measured || has(words, 'id|code|ref|key')) return { kind: 'id', why: `${called}${unique > 0.99 ? ' and no value repeats' : ' and the values are whole numbers'}` };
     }
-    if (currency >= 0.05) return { kind: 'money', why: `${pct(currency)} of the values carry a currency sign` };
+    if (currency >= 0.05) return { kind: 'money', why: `${ofValues(currency)} ${currency >= 0.995 ? 'carries' : 'carry'} a currency sign` };
     const measure = has(words, MEASURE_WORDS);
     if (has(words, MONEY_WORDS) && !(measure && whole > 0.95) && !(whole > 0.99 && has(words, 'order|item|visit|count'))) return { kind: 'money', why: `${called} and the values are numbers` };
     if (!measure && cents >= 0.95 && whole < 0.05 && distinct > 5) return { kind: 'money', why: 'every number has exactly two decimals' };
@@ -108,7 +108,7 @@ export function judgeColumn(name: string, s: ColumnSample): Judged {
   const few = !sentences && distinct <= 60 && (unique <= 0.35 || (filled < 30 && unique <= 0.7) || (has(words, CATEGORY_WORDS) && length < 30));
   if (few && spaces < 3.5) return { kind: 'category', why: `only ${distinct} different ${distinct === 1 ? 'value' : 'values'} in ${filled.toLocaleString('en')} rows` };
   const twoNames = share((v) => /^\p{Lu}[\p{L}'’.-]+( (van|de|der|da|dos|von|la|le|\p{Lu}[\p{L}'’.-]*)){1,4}$/u.test(v));
-  if (twoNames >= 0.9 && unique > 0.4 && spaces < 2.5 && !thing && !words.length) return { kind: 'name', why: 'the values look like people’s names' };
+  if (twoNames >= 0.9 && unique > 0.4 && spaces < 2.5 && !thing && !has(words, CATEGORY_WORDS)) return { kind: 'name', why: 'the values look like people’s names' };
   return { kind: 'text', why: spaces >= 2 ? 'the values are written out in words' : 'the values are words that rarely repeat' };
 }
 

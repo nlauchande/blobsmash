@@ -369,7 +369,7 @@ export function startFile(joins: JoinCase[], files: FileCase[]): number | undefi
 /** The names a cleaned file's columns have in downloads. */
 export const namedSelect = (f: FileCase) => `SELECT ${f.columns.map((c, j) => `c${j} AS ${quoteIdent(c.name)}`).join(', ')} FROM ${cleanTable(f.n)}`;
 
-export const shortName = (path: string) => path.replace(/^.*\//, '').replace(/\.(csv|tsv|txt|xlsx|xlsm|parquet|pq|json|jsonl|ndjson)/i, '');
+export const shortName = (path: string) => path.replace(/^.*\//, '').replace(/\.(csv|tsv|txt|xlsx|xlsm|parquet|pq|json|jsonl|ndjson)(?= › |$)/i, '');
 
 /**
  * Builds the `joined` table: every row of the starting file once, with the columns of every file

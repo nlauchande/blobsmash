@@ -85,6 +85,15 @@ You don't have to take that on trust:
 
 One file's problem never blocks the rest of the merge.
 
+## Blobsmash detective
+
+`detective.html` takes a messy folder of CSV, Excel, Parquet and JSON files, says what each file
+probably is and what its columns hold, cleans them, suggests how they join, and gives back cleaned
+CSVs, a joined table and a report of every step. Each cleaning step can be switched off, nothing is
+joined until you accept it, and it asks when a date such as 03/04/2025 could be read either way. The
+rules are in [`src/detective/`](src/detective/); how often they are right is measured in
+[`changes/0014-detective/results.md`](changes/0014-detective/results.md).
+
 ## Development
 
 Requires Node 22.13 or newer.

@@ -21,7 +21,7 @@ export interface SubjectGuess {
 
 /** Words that mean the same thing, under one name. Also used to tell which file a key points at. */
 const ENTITIES: Record<string, string> = {
-  customer: 'customer|client|cust|member|subscriber|buyer|shopper|guest|lead|account|acct|cliente|user|contact',
+  customer: 'customer|client|cust|member|subscriber|buyer|shopper|guest|lead|account|acct|cliente|user|contact|tenant',
   order: 'order|purchase|sale|pedido',
   product: 'product|prod|item|article|sku|part|catalog|catalogue|merchandise|produto',
   payment: 'payment|receipt|charge|payout|remittance|pagamento',
@@ -55,7 +55,12 @@ export function thingsIn(name: string): string[] {
 }
 export const isEntity = (thing: string) => thing in ENTITIES;
 
-const baseName = (path: string) => path.replace(/^.*\//, '').replace(/\.[^.]+( › .*)?$/, '$1').replace(/^ › /, '');
+/** A file's name without folders and extension; for a workbook, its sheet's name unless that says nothing ("Sheet1"). */
+function baseName(path: string): string {
+  const [file, sheet] = path.split(' › ');
+  if (sheet && !/^(sheet|blad|tabelle|folha|planilha|hoja|feuil)\s*\d*$/i.test(sheet.trim())) return sheet;
+  return file!.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
+}
 
 /** The thing a file's name says it lists: "orders_export (2).csv" → "order". */
 export function thingOfFile(path: string): string | undefined {
@@ -206,13 +211,13 @@ export function judgeSubject(path: string, columns: SubjectColumn[]): SubjectGue
     let score = 0;
     const why: string[] = [];
     if (rule.entity && !(lines && (rule.entity === 'order' || rule.entity === 'product'))) {
-      if (file === rule.entity) (score += 3), why.push(`the file is called “${baseName(path)}”`);
-      else if (fileThings.includes(rule.entity)) (score += 1.2), why.push(`the file is called “${baseName(path)}”`);
+      if (file === rule.entity) (score += 3), why.push(`${path.includes(' › ') ? 'it' : 'the file'} is called “${baseName(path)}”`);
+      else if (fileThings.includes(rule.entity)) (score += 1.2), why.push(`${path.includes(' › ') ? 'it' : 'the file'} is called “${baseName(path)}”`);
       if (ownThing === rule.entity) (score += 2.5), why.push(`every row has its own “${own!.name}”`);
       // A file with someone else's numbers in it is about something else.
     }
     if (rule.subject === 'order lines') {
-      if (lines) (score += 3.5), why.push(`the file is called “${baseName(path)}”`);
+      if (lines) (score += 3.5), why.push(`${path.includes(' › ') ? 'it' : 'the file'} is called “${baseName(path)}”`);
       const refs = columns.filter((c) => c.kind === 'id' && !c.unique).map((c) => thingsIn(c.name));
       const [o, p] = [refs.some((t) => t.includes('order')), refs.some((t) => t.includes('product'))];
       if (o && p) (score += 2.5), why.push('it links orders to products');
@@ -227,7 +232,7 @@ export function judgeSubject(path: string, columns: SubjectColumn[]): SubjectGue
   }).sort((a, b) => b.score - a.score);
 
   const [first, second] = scored as [(typeof scored)[0], (typeof scored)[0]];
-  if (first.score < 2.4 || first.score - second.score < 0.2) return { sure: false, why: ['neither its name nor its columns point clearly one way'] };
+  if (first.score < 2.2 || first.score - second.score < 0.2) return { sure: false, why: ['neither its name nor its columns point clearly one way'] };
   return { subject: first.subject, sure: first.score >= 4 && first.score - second.score >= 1, why: first.why };
 }
 
