@@ -32,6 +32,10 @@ Risk: routine
   groups are cut, and the Summary sheet now says so (today they are cut silently).
 - Files with no rows matching: all rows in "only A" / "only B" (or "not found").
 - Changing a file or a setting clears the pairs table. A download still running stops and says so.
+- A CSV the browser can't hold (Chromium keeps at most about 2 GB in a private window, where it can't use
+  the disk): the page checks before saving and says so, instead of a download cancelled in silence.
+- Reconcile's list of failed checks keeps A's order in results over 500,000 rows; today DuckDB may group it
+  by which checks failed. Smaller results keep today's order exactly.
 - Files with a column called `rowid` or `file_row_number`, the names DuckDB numbers rows by: the
   rows are counted instead.
 - Column names on both sides, or named `status`, `found_in` or `failed`: named exactly as today,
