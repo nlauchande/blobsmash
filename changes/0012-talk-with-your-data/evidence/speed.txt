@@ -1,0 +1,32 @@
+# One browser at a time, exclusive use of the machine, 08:25 to 08:28 UTC 2026-12-23. 4 vCPU Intel Xeon 2.30 GHz, no GPU, one thread.
+1.87 6.74 5.65 1/328 2298
+08:25:16
+{"options":{"model":"Qwen3.5-0.8B-Q4_K_M.gguf","split":"dev","threads":1,"samples":false,"grammar":true,"only":"shop-orders"},"load":{"model":"Qwen3.5-0.8B-Q4_K_M.gguf","bytes":532517120,"loadMs":2111,"threads":1,"isolated":false,"browser":"Chrome/159.0.8154.112"}}
+valid plan or refusal: 7/7 (100.0%)
+right overall:         7/7 (100.0%)
+  answerable, exact:   6/7 (85.7%)
+  answerable, rows:    7/7 (100.0%)   the model's own plan: 6/7 (85.7%)
+  wrongly refused:     0/7 (0.0%)
+  refused correctly:   –, of which by rule, not by the model: 0
+    date       1/1 (100.0%)
+    group      2/2 (100.0%)
+    list       1/1 (100.0%)
+    negation   1/1 (100.0%)
+    relative   1/1 (100.0%)
+    top        1/1 (100.0%)
+    typo       1/1 (100.0%)
+retries: 0
+per question: median 7.9 s; prompt 18.5 tok/s, reply 6.8 tok/s; 28 tokens out on average
+08:26:55
+{"options":{"model":"qwen2.5-coder-1.5b-instruct-q4_k_m.gguf","split":"dev","threads":1,"samples":false,"grammar":true,"only":"shop-orders"},"load":{"model":"qwen2.5-coder-1.5b-instruct-q4_k_m.gguf","bytes":1117320768,"loadMs":2880,"threads":1,"isolated":false,"browser":"Chrome/159.0.8154.112"}}
+valid plan or refusal: 1/1 (100.0%)
+right overall:         1/1 (100.0%)
+  answerable, exact:   1/1 (100.0%)
+  answerable, rows:    1/1 (100.0%)   the model's own plan: 1/1 (100.0%)
+  wrongly refused:     0/1 (0.0%)
+  refused correctly:   –, of which by rule, not by the model: 0
+    relative   1/1 (100.0%)
+retries: 0
+per question: median 101.7 s; prompt 8.7 tok/s, reply 3.3 tok/s; 49 tokens out on average
+08:28:43
+1.04 3.90 4.73 1/328 2986
