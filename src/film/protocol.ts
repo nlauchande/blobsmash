@@ -17,6 +17,8 @@ export interface RowsBehind {
   /** The first few, each with its row number in the file. */
   rows: { row: number; cells: string[] }[];
   total: number;
+  /** What was counted: rows, or the values of a file with a column per period. */
+  noun: 'row' | 'value';
 }
 
 export type FilmResponse =

@@ -270,7 +270,8 @@ async function prove(fact: Fact, button: HTMLButtonElement) {
   if (answer.type !== 'rows' || mine !== turn || button.getAttribute('aria-pressed') !== 'true') return;
   $('proof').hidden = false;
   $('proof-how').textContent = `${fact.how}${fact.exact ? ` Exactly ${fact.exact}.` : ''}`;
-  $('proof-rows').textContent = `${fact.rowCount.toLocaleString('en')} ${fact.rowCount === 1 ? 'row' : 'rows'} of the file: ${fact.rowNumbers}.${answer.total > answer.rows.length ? ` The first ${answer.rows.length}:` : ''}`;
+  const many = `${fact.rowCount.toLocaleString('en')} ${answer.noun}${fact.rowCount === 1 ? '' : 's'}`;
+  $('proof-rows').textContent = `${answer.noun === 'value' ? `${many} on rows ${fact.rowNumbers} of the file.` : `${many} of the file: ${fact.rowNumbers}.`}${answer.total > answer.rows.length ? ` The first ${answer.rows.length}:` : ''}`;
   const cells = (tag: 'th' | 'td', texts: string[]) => {
     const tr = document.createElement('tr');
     tr.append(...texts.map((textContent) => Object.assign(document.createElement(tag), { textContent })));

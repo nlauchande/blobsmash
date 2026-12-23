@@ -57,6 +57,7 @@ export class Desk {
       header: model.header.map((h) => cleanLabel(h, 40)),
       rows: Array.from(rows.slice(0, SHOWN), (r) => ({ row: model.line[r]! + 1, cells: cellsOf(model, r).map((c) => cleanLabel(c, 60)) })),
       total: rows.length,
+      noun: model.noun,
     };
   }
 

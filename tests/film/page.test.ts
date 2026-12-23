@@ -175,3 +175,19 @@ it('explains a file it cannot use, and does not show a film', async () => {
   els.picker!.onchange();
   expect(els.status!.textContent).toMatch(/isn’t a CSV or Excel file/);
 });
+
+it('says how many values, and on which rows, for a file with a column per month', async () => {
+  const header = ['Shop', ...Array.from({ length: 12 }, (_, i) => `2024-${String(i + 1).padStart(2, '0')}`)];
+  const text = [header, ...['A', 'B', 'C'].map((g) => [g, ...header.slice(1).map((_, i) => 100 + 10 * i)])].join('\n');
+  els.picker!.files = [new File([text], 'wide.csv')];
+  els.picker!.onchange();
+  await settle();
+  els.seek!.value = '3';
+  els.seek!.oninput();
+  await settle();
+  const button = els.facts!.querySelectorAll('button').find((b) => b.textContent === '36')!;
+  button.click();
+  await settle();
+  // Three rows were read as 36 values; it used to say "36 rows of the file: 2 to 4".
+  expect(els['proof-rows']!.textContent).toMatch(/^36 values on rows 2 to 4 of the file\./);
+});
