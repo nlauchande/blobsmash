@@ -1,0 +1,152 @@
+/* Ask your file: the question, the model, and what was understood. Builds on ../filter/filter.css. */
+
+.ask__form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ask .field__box input[type='text'] { min-height: 0; padding: 0; border: 0; background: none; }
+.ask__form .fx__lead { margin-bottom: 0.4rem; }
+.ask h2.fx__lead { margin: 0 0 0.4rem; font-size: 1rem; }
+
+.ask__line {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.fx .ask__line input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  font-size: 1.05rem;
+}
+
+.ask__tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask__tries button {
+  min-height: 2rem;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ask__tries button:hover { border-color: var(--ink); }
+
+.ask__thinking,
+.ask__reply {
+  margin-top: 0.75rem;
+}
+
+.ask__thinking { color: var(--muted); }
+
+.ask__thinking::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--indigo);
+  animation: ask-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes ask-pulse {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask__thinking::before { animation: none; }
+}
+
+.ask__model {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ask__model p strong { color: var(--ink); }
+.ask__model progress { width: 100%; accent-color: var(--indigo); }
+
+.ask__model-buttons,
+.ask__models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ask__models {
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask__models:empty { display: none; }
+
+.ask__sentence {
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ask__notes {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.ask__notes:empty { display: none; }
+.ask__notes .is-warning { color: var(--danger); }
+
+.ask__what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.9rem;
+}
+
+.ask__what > label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  max-width: 100%;
+  color: var(--muted);
+}
+
+.ask__what select { max-width: 100%; }
+.fx .ask__what input[type='text'] { width: 6rem; }
+
+.ask__where { margin-top: 0.9rem; }
+
+.ask__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+#answer.is-stale { opacity: 0.5; }
+
+@media (max-width: 34rem) {
+  .ask__line { flex-direction: column; }
+  .ask__what > label { width: 100%; }
+  .ask__what select { flex: 1; min-width: 0; }
+}

@@ -1,0 +1,32 @@
+filter.html wait 0 
+  i:installing w:undefined a:activated
+  i:undefined w:installed a:activated
+  change 22
+  50 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  552 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  2555 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+  6556 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+filter.html wait 3000 
+  i:undefined w:installed a:activated
+  i:undefined w:installed a:activated
+  change 16
+  52 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  554 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  2555 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+  6556 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+ask.html wait 0 
+  i:installing w:undefined a:activated
+  i:undefined w:installed a:activated
+  change 23
+  51 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  553 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  2554 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+  6554 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+ask.html wait 3000 
+  i:undefined w:installed a:activated
+  i:undefined w:installed a:activated
+  change 8
+  50 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  552 i:undefined w:undefined a:activating blobsmash-aeffa884288943ea,blobsmash-aeffa884288943eaff
+  2553 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff
+  6557 i:undefined w:undefined a:activated blobsmash-aeffa884288943eaff

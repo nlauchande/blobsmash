@@ -21,6 +21,9 @@ const skip = (path: string) =>
   path === 'sw.js' ||
   /\.(mp4|webm)$/i.test(path) ||
   /duckdb.*\.wasm$/i.test(path) ||
+  // Ask your file: its runtime (10 MB) and any model weights, only for those who choose them.
+  /wllama.*\.wasm$/i.test(path) ||
+  path.startsWith('models/') ||
   path.split('/').some((part) => part.startsWith('.'));
 
 /**

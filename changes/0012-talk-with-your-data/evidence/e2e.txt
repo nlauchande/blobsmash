@@ -1,0 +1,26 @@
+# e2e.mjs, built site at 8588778, Chromium, Qwen3.5 0.8B Q4_K_M, one CPU thread, shared machine: the seconds are not a benchmark
+PASS  before a model is here: Ask is off, and the size is on the download button  Download Qwen3.5 0.8B (508 MB)
+PASS  the pickers work with no model  5000
+info  downloaded from this site, checked, saved and loaded  10.4 s (local server)
+PASS  online: "How many orders per city?"  {"understood":"The number of rows for each city.","shown":[["Lisbon","1299"],["Porto","1264"],["Braga","1228"],["Faro","1209"]],"expected":[["Lisbon",1299],["Porto",1264],["Braga",1228],["Faro",1209]],"seconds":51.5}
+PASS  online: "sales over 10k in Lisbon last quarter"  {"understood":"All the rows where city is Lisbon, order_date is between 2026-07-01 and 2026-09-30 and amount > 10000, sorted by order_date, highest first.","shown":88,"expected":88,"seconds":11.8}
+PASS  online: "total amount for paid orders in Porto"  {"understood":"The total of amount where city is Porto and status is Paid.","shown":4330680.7,"expected":4330680.7,"seconds":8.5}
+PASS  online: "top 3 customers by total amount"  {"understood":"The total of amount for each customer, highest first, only the first 3.","shown":[["Ana Silva","10395608.809999997"],["Ben Cole","10041223.799999993"],["Fatima Noor","9994245.099999992"]],"expected":[["Ana Silva",10395608.81],["Ben Cole",10041223.8],["Fatima Noor",9994245.1]],"seconds":7.5}
+PASS  online: "pending orders in lisbn or Faro"  {"understood":"All the rows where city is one of Lisbon or Faro and status is Pending.","shown":829,"expected":829,"seconds":8.8}
+PASS  online: "what is the weather in Lisbon?" is turned down  5.8 s
+PASS  server gone, page reloaded: "total amount for paid orders in Porto"  {"understood":"The total of amount where city is Porto and status is Paid.","shown":4330680.7,"expected":4330680.7,"seconds":50.3}
+FAIL  a new version of the site clears its old copy and keeps the model  ["blobsmash-aeffa884288943ea","ask-your-data-model","blobsmash-aeffa884288943eaff"]
+PASS  the model is still there after the update  Qwen3.5 0.8B · 508 MB kept in this browser · ready, on your processor. A graphics card would be faster.
+PASS  Remove deletes it
+PASS  phone: a site without a model says so  There is no language model here yet. Asking in your own words needs one, once. This site doesn’t have one to download. If you have a model file (.gguf), you can use it. Until then, use the pickers below: they do the same job.
+PASS  phone: a model file from disk is taken  Qwen3.5 0.8B · 508 MB kept in this browser · ready, on your processor. A graphics card would be faster.
+PASS  phone: "sales over 10k in Lisbon last quarter"  {"understood":"All the rows where city is Lisbon, order_date is between 2026-07-01 and 2026-09-30 and amount > 10000, sorted by order_date, highest first.","shown":88,"expected":88,"seconds":53.3}
+PASS  phone: nothing sticks out sideways  0 px
+PASS  dark: a site without a model says so  There is no language model here yet. Asking in your own words needs one, once. This site doesn’t have one to download. If you have a model file (.gguf), you can use it. Until then, use the pickers below: they do the same job.
+PASS  dark: a model file from disk is taken  Qwen3.5 0.8B · 508 MB kept in this browser · ready, on your processor. A graphics card would be faster.
+PASS  dark: "top 3 customers by total amount"  {"understood":"The total of amount for each customer, highest first, only the first 3.","shown":[["Ana Silva","10395608.809999997"],["Ben Cole","10041223.799999993"],["Fatima Noor","9994245.099999992"]],"expected":[["Ana Silva",10395608.81],["Ben Cole",10041223.8],["Fatima Noor",9994245.1]],"seconds":49.8}
+PASS  dark: nothing sticks out sideways  0 px
+PASS  250 different requests, none to another server  []
+PASS  every request is a plain GET with no body
+info  console errors (a 404 is the page asking whether this site has a model)  ["Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+info  console warnings  ["No available adapters.","No available adapters.","No available adapters.","Failed to cancel request 1 TypeError: Cannot read properties of null (reading 'wllamaAction')\n    at e.<anonymous> (http://localhost:5212/assets/esm-FIyHSXZh.js:1019:36908)\n    at next (<anonymous>)\n    at http://localhost:5212/assets/esm-FIyHSXZh.js:1:864\n    at new Promise (<anonymous>)\n    at p (http://localhost:5212/assets/esm-FIyHSXZh.js:1:684)\n    at e.cancelRequest (http://localhost:5212/assets/esm-FIyHSXZh.js:1019:36863)\n    at e.<anonymous> (http://localhost:5212/assets/esm-FIyHSXZh.js:1019:39176)\n    at Generator.throw (<anonymous>)\n    at o (http://localhost:5212/assets/esm-FIyHSXZh.js:1:766)","No available adapters.","No available adapters."]
