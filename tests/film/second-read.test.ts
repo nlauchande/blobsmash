@@ -63,3 +63,12 @@ it('a file with a column per month and a bottom line with no name is not counted
   expect(Array.from(model.value).reduce((a, b) => a + b, 0)).toBe(line(3).reduce((a, b) => a + b, 0));
   expect(model.notes.join(' ')).toMatch(/12 values already hold totals/);
 });
+
+it('a brand called Total is a brand, and real total rows still go', () => {
+  const brands = (i: number): (string | number)[][] => [['Shell', 100 + (i % 3)], ['BP', 90], ['Total', 95 + 15 * i], ['Engen', 80]];
+  const kept = modelOf(csv([['Month', 'Brand', 'Litres'], ...months(14, brands)]));
+  expect(kept.splits[0]!.names).toContain('Total');
+  expect(kept.notes.join(' ')).toMatch(/“Total” under Brand isn't the others added up, so it was kept/);
+  const totals = (i: number): (string | number)[][] => [['North', 'Tea', 10 + i], ['North', 'Rusks', 5], ['North', 'Total', 15 + i], ['South', 'Tea', 7], ['South', 'Rusks', 3], ['South', 'Total', 10], ['Total', '', 25 + i]];
+  expect(modelOf(csv([['Month', 'Region', 'Product', 'Sales'], ...months(14, totals)])).value).toHaveLength(56);
+});

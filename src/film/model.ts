@@ -244,6 +244,10 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
 
   // ── Totals already in the file ────────────────────────────────────────────
   const totals = labelledTotals(rows, grid, columns);
+  for (const { column, own } of namedTotal(rows, grid, columns, totals)) {
+    for (const r of own) totals.delete(r);
+    notes.push(`“Total” under ${column.name} isn't the others added up, so it was kept as a name like any other.`);
+  }
   rows = rows.filter((r) => !totals.has(r));
 
   // ── The measure ───────────────────────────────────────────────────────────
@@ -659,6 +663,36 @@ function labelledTotals(rows: number[], grid: Grid, columns: Column[]): Set<numb
   }
   for (const [r, prefix] of waiting) if (seen.has(prefix)) out.add(r);
   return out;
+}
+
+/**
+ * Columns where "Total" is a name, such as a petrol brand: on full rows like all
+ * the others, and well below the sum of the rows that share its date and its
+ * other names, which a real total can't be.
+ */
+function namedTotal(rows: number[], grid: Grid, columns: Column[], totals: Set<number>): { column: Column; own: number[] }[] {
+  const names = columns.filter((c) => (c.kind === 'text' || c.kind === 'date') && c.fill > 0.9);
+  const at = (r: number, i: number) => (grid[r]![i] ?? '').trim();
+  const numbers = columns.filter((c) => c.kind === 'number').map(({ i }) => ({ i, comma: usesDecimalComma(sample(rows, 4000).map((r) => at(r, i))) }));
+  const parts = rows.filter((r) => !totals.has(r));
+  return columns.flatMap((column) => {
+    const own = column.kind === 'text' ? [...totals].filter((r) => /^totals?$/i.test(at(r, column.i))) : [];
+    const keys = names.filter((c) => c !== column);
+    if (own.length < 3 || numbers.length === 0 || own.some((r) => keys.some((c) => isMissing(at(r, c.i)) || isTotalWord(at(r, c.i))))) return [];
+    let [blocks, below] = [0, 0];
+    for (const r of sample(own, 24)) {
+      const block = parts.filter((p) => keys.every((c) => at(p, c.i) === at(r, c.i)));
+      if (block.length < 2) continue;
+      blocks++;
+      const less = ({ i, comma }: { i: number; comma: boolean }) => {
+        const amounts = block.map((p) => parseNumber(at(p, i), comma)?.value ?? 0);
+        const [mine, sum] = [parseNumber(at(r, i), comma)?.value ?? NaN, amounts.reduce((a, b) => a + b, 0)];
+        return amounts.every((v) => v >= 0) && mine < 0.9 * sum;
+      };
+      if (numbers.every(less)) below++;
+    }
+    return blocks >= 3 && below >= blocks * 0.6 ? [{ column, own }] : [];
+  });
 }
 
 /** An unlabelled last line, with blanks where names should be, that equals everything above it. */
