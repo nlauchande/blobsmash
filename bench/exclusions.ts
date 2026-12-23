@@ -14,11 +14,15 @@ export interface Exclusions {
   windows: { from: string; to: string }[];
 }
 
-/** For each run, whether it overlaps a window. Runs without an `ended` ended before the next one started. */
+/**
+ * For each run, whether it overlaps a window. The first runs didn't record when they ended. The latest that can
+ * have been: 3 seconds before the next run started (run.ts waits that long), or the time limit for a run.
+ */
 export function overlaps(runs: { started: string; ended?: string }[], { windows, margin_seconds }: Exclusions): boolean[] {
   return runs.map((run, i) => {
     const start = Date.parse(run.started);
-    const end = Date.parse(run.ended ?? runs[i + 1]?.started ?? run.started);
+    const next = runs[i + 1] ? Date.parse(runs[i + 1]!.started) - 3000 : Infinity;
+    const end = run.ended ? Date.parse(run.ended) : Math.min(next, start + 480_000);
     return windows.some(({ from, to }) => start <= Date.parse(to) + margin_seconds * 1000 && end >= Date.parse(from) - margin_seconds * 1000);
   });
 }
