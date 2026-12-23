@@ -6,12 +6,14 @@
  * DOM-free, so the tests can run it on DuckDB's Node build.
  */
 import {
+  AHEAD,
   blocksSql,
   GROUPS,
   groupSumSql,
   PAIRS,
   pairCountSql,
   pairsSql,
+  readAheadSql,
   readSliceSql,
   ROWS,
   shapeSql,
@@ -94,7 +96,7 @@ export class MatchResult {
   close(): Promise<unknown> {
     if (!this.closed) {
       this.closed = true;
-      const drop = [PAIRS, SLICE, ROWS].map((t) => `DROP TABLE IF EXISTS ${t};`).join(' ');
+      const drop = [PAIRS, SLICE, ROWS, AHEAD].map((t) => `DROP TABLE IF EXISTS ${t};`).join(' ');
       this.last = this.last.then(() => this.db.rows(drop)).catch(() => {});
     }
     return this.last;
@@ -143,12 +145,14 @@ export class MatchResult {
   /** Reads a whole view in slices, in order, until `read` returns false. An empty view gives one empty slice, for its header. */
   async eachSlice(view: View, read: (select: string, at: number, of: number) => Promise<unknown>): Promise<void> {
     const blocks = this.whole ? [] : await this.alone(() => this.db.rows(blocksSql(this.block, this.where(view))));
-    let slices: Window[] = windows(blocks.map((b) => ({ block: num(b.block), n: num(b.n) })), this.block, this.sliceRows);
-    if (!slices.length) slices = [{ lo: 0, hi: 0, rows: 0 }];
+    let slices: Window[] = windows(blocks.map((b) => ({ block: num(b.block), n: num(b.n), b: num(b.b) })), this.block, this.sliceRows);
+    if (!slices.length) slices = [{ lo: 0, hi: 0, rows: 0, b: 0 }];
+    let ahead = 0;
     for (const [i, s] of slices.entries()) {
       // One slice at a time, so a click on a group is answered between two of them.
       const more = await this.alone(async () => {
-        await this.fill(s.lo, s.hi, view);
+        if (i >= ahead) ahead = await this.readAhead(slices, i, view);
+        await this.fill(s.lo, s.hi, view, 0, '', ahead > i);
         return read(this.select(view), i, slices.length);
       });
       if (more === false) return;
@@ -208,11 +212,24 @@ export class MatchResult {
     return differSql({ table: ROWS, inOrder: !this.whole, keys, checks, aColumns: this.sources.a.columns, aName: differFrom, bName });
   }
 
-  private async fill(lo: number, hi: number, view: View, limit = 0, also = ''): Promise<void> {
+  /**
+   * Reads B's rows for the slices from `from` on, as many as have two slices'
+   * worth between them. Gives the slice to read ahead from next, or 0 when
+   * there is only one to read, which `fill` does itself.
+   */
+  private async readAhead(slices: Window[], from: number, view: View): Promise<number> {
+    let to = from;
+    for (let b = 0; to < slices.length && b + slices[to]!.b <= 2 * this.sliceRows; to++) b += slices[to]!.b;
+    if (this.whole || to - from < 2) return 0;
+    await this.db.rows(readAheadSql(this.match, this.sources, slices[from]!.lo, slices[to - 1]!.hi, this.where(view)));
+    return to;
+  }
+
+  private async fill(lo: number, hi: number, view: View, limit = 0, also = '', ahead = false): Promise<void> {
     if (this.whole) return;
     const where = [this.where(view), also].filter(Boolean).join(' AND ');
     const [range] = await this.db.rows(takeSliceSql(lo, hi, where, limit));
-    await this.db.rows(readSliceSql(this.match, this.sources, range as Range));
+    await this.db.rows(readSliceSql(this.match, this.sources, range as Range, ahead));
   }
 
   /** Runs steps that share the slice tables one after the other. */

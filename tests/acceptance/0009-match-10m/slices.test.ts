@@ -90,9 +90,9 @@ describe('downloads in slices', () => {
   });
 
   it('blocks join into slices that never pass the limit and miss nothing', () => {
-    const blocks = [{ block: 0, n: 50 }, { block: 1, n: 30 }, { block: 4, n: 40 }, { block: 5, n: 50 }, { block: 9, n: 1 }];
-    expect(windows(blocks, 50, 100)).toEqual([{ lo: 0, hi: 100, rows: 80 }, { lo: 200, hi: 500, rows: 91 }]);
-    expect(windows(blocks, 50, 90)).toEqual([{ lo: 0, hi: 100, rows: 80 }, { lo: 200, hi: 300, rows: 90 }, { lo: 450, hi: 500, rows: 1 }]);
+    const blocks = [{ block: 0, n: 50, b: 1 }, { block: 1, n: 30, b: 2 }, { block: 4, n: 40, b: 0 }, { block: 5, n: 50, b: 4 }, { block: 9, n: 1, b: 1 }];
+    expect(windows(blocks, 50, 100)).toEqual([{ lo: 0, hi: 100, rows: 80, b: 3 }, { lo: 200, hi: 500, rows: 91, b: 5 }]);
+    expect(windows(blocks, 50, 90)).toEqual([{ lo: 0, hi: 100, rows: 80, b: 3 }, { lo: 200, hi: 300, rows: 90, b: 4 }, { lo: 450, hi: 500, rows: 1, b: 1 }]);
   });
 
   it('the size said before a big download is close', async () => {

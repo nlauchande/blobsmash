@@ -47,6 +47,8 @@ export const ROWS = 'm_rows';
 /** An empty table with the result's columns. */
 const SHAPE = 'm_shape';
 const REPEATED = 'm_repeated';
+/** B's rows for several slices in a row, read together. */
+export const AHEAD = 'm_ahead';
 
 /** The groups of each goal, as they appear in the result; `grp` in the pairs table is the position here. */
 export const GROUPS = {
@@ -144,14 +146,31 @@ export function takeSliceSql(lo: number, hi: number, where = '', limit = 0): str
 
 export type Range = { a_lo: unknown; a_hi: unknown; b_lo: unknown; b_hi: unknown };
 
-/** Reads the slice's whole rows back from both files, into a table that looks like the reference query's result. */
-export function readSliceSql(m: Match, src: Sources, range: Range): string {
+/**
+ * Reads B's rows for the pairs from row `lo` up to `hi`. In A's order B's rows
+ * are scattered over its whole file, so each read is a pass over all of it:
+ * reading for several slices at once saves most of a big download's time.
+ */
+export function readAheadSql(m: Match, src: Sources, lo: number, hi: number, where = ''): string {
+  const pairs = `SELECT rb FROM ${PAIRS} WHERE rowid >= ${lo} AND rowid < ${hi}${where ? ` AND ${where}` : ''} AND rb IS NOT NULL`;
+  return `CREATE OR REPLACE TEMP TABLE ${AHEAD} AS SELECT * FROM (${numbered('b', bOrder(m, src), src)}) WHERE r IN (${pairs});`;
+}
+
+/** A file's rows as `r`, `c0`, `c1`… */
+const numbered = (s: Side, columns: string[], src: Sources) =>
+  `SELECT ${src[s].row} AS r${columns.map((c, i) => `, ${s}.${quoteIdent(c)} AS c${i}`).join('')} FROM ${file(s, src)}`;
+
+/**
+ * Reads the slice's whole rows back from both files, into a table that looks
+ * like the reference query's result. With `ahead`, B's rows were read already.
+ */
+export function readSliceSql(m: Match, src: Sources, range: Range, ahead = false): string {
   const side = (s: Side, columns: string[]) => {
     const [lo, hi] = [range[`${s}_lo`], range[`${s}_hi`]];
     // The range lets Parquet skip row groups; the IN keeps the join to the rows wanted.
     const wanted = lo == null ? 'false' : `r BETWEEN ${Number(lo)} AND ${Number(hi)} AND r IN (SELECT r${s} FROM ${SLICE})`;
-    const cols = columns.map((c, i) => `, ${s}.${quoteIdent(c)} AS c${i}`).join('');
-    return `LEFT JOIN (SELECT * FROM (SELECT ${src[s].row} AS r${cols} FROM ${file(s, src)}) WHERE ${wanted}) ${s.toUpperCase()} ON ${s.toUpperCase()}.r = p.r${s}`;
+    const rows = ahead && s === 'b' ? AHEAD : `(${numbered(s, columns, src)})`;
+    return `LEFT JOIN (SELECT * FROM ${rows} WHERE ${wanted}) ${s.toUpperCase()} ON ${s.toUpperCase()}.r = p.r${s}`;
   };
   const bCols = bOrder(m, src);
   const groups = `CASE p.grp ${GROUPS[m.goal].map((g, i) => `WHEN ${i} THEN '${g}'`).join(' ')} END`;
@@ -183,23 +202,26 @@ export function groupSumSql(side: Side, column: string, src: Sources): string {
 
 /** Pairs per block of the pairs table, to cut a group into slices without scanning it once per slice. */
 export const blocksSql = (block: number, where = '') =>
-  `SELECT (rowid // ${block})::BIGINT AS block, count(*) AS n FROM ${PAIRS}${where ? ` WHERE ${where}` : ''} GROUP BY 1 ORDER BY 1`;
+  `SELECT (rowid // ${block})::BIGINT AS block, count(*) AS n, count(rb) AS b FROM ${PAIRS}${where ? ` WHERE ${where}` : ''} GROUP BY 1 ORDER BY 1`;
 
 export interface Window {
   lo: number;
   hi: number;
   rows: number;
+  /** How many of them have a row of B. */
+  b: number;
 }
 
 /** Joins neighbouring blocks into slices of at most `most` rows (a block never holds more than that). */
-export function windows(blocks: { block: number; n: number }[], block: number, most: number): Window[] {
+export function windows(blocks: { block: number; n: number; b: number }[], block: number, most: number): Window[] {
   const out: Window[] = [];
-  for (const { block: at, n } of blocks) {
+  for (const { block: at, n, b } of blocks) {
     const last = out.at(-1);
     if (last && last.rows + n <= most) {
       last.hi = (at + 1) * block;
       last.rows += n;
-    } else out.push({ lo: at * block, hi: (at + 1) * block, rows: n });
+      last.b += b;
+    } else out.push({ lo: at * block, hi: (at + 1) * block, rows: n, b });
   }
   return out;
 }
