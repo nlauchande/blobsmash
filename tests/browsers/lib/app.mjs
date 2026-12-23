@@ -36,7 +36,8 @@ export async function drop(page, selector, ...files) {
 
 /** Waits until the service worker has kept its copy of the site and is in charge of this page. */
 export async function offlineReady(page) {
-  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 30_000 });
+  // Not waitForFunction: older Playwright builds it with eval, which the page's CSP rightly blocks.
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state), { timeout: 30_000 }).toBe('activated');
 }
 
 // ── Filter ──────────────────────────────────────────────────────────────────────────────────────

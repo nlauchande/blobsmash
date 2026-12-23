@@ -35,8 +35,8 @@ export const KNOWN = [
     exact: ['No error is raised: #show-sql is checked while #sql-box is hidden.'],
     cause: 'Firefox puts form controls back as they were after a reload. src/filter/main.ts:251 shows or hides the query only when the box changes, and filter.html:80 starts it hidden, so the restored tick has no effect.',
     causeAt: ['src/filter/main.ts:251', 'filter.html:80'],
-    sure: 'Certain. Restoring controls on reload is documented Firefox behaviour, not a Playwright quirk; Chromium and WebKit do not do it.',
-    fix: 'Set the box once at start-up as well: `sqlBox.hidden = !showSql.checked;`. Tried in a scratch copy: the check then passes in Firefox.',
+    sure: 'Certain. Firefox 155 and 128 also keep a tick on a bare page with one checkbox; Chromium and WebKit do not.',
+    fix: 'Set the box once at start-up as well: `sqlBox.hidden = !showSql.checked;`. Tried in a scratch copy: the box then agrees with the tick in Firefox.',
   },
   {
     id: 'offline-without-engine-hangs',

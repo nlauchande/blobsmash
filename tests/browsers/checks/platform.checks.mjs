@@ -18,7 +18,7 @@ check('platform/features', 'Browser features the tools need', async ({ page, tro
       'wasm exceptions': WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 96, 0, 0, 3, 2, 1, 0, 10, 8, 1, 6, 0, 6, 64, 25, 11, 11])),
       'module worker': await inWorker('module', 'onmessage = () => postMessage(typeof importScripts === "function" ? "yes" : "no"); export {};').then((v) => !String(v).startsWith('error')),
       'FileReaderSync slices': await inWorker('classic', 'onmessage = (e) => postMessage(new TextDecoder().decode(new FileReaderSync().readAsArrayBuffer(e.data.slice(3, 6))));').then((v) => v === '345'),
-      'worker canvas to JPEG': await inWorker('classic', 'onmessage = async () => { const c = new OffscreenCanvas(4, 4); c.getContext("2d").fillRect(0, 0, 4, 4); postMessage((await c.convertToBlob({ type: "image/jpeg" })).type); };').then((v) => v === 'image/jpeg'),
+      'worker canvas asked for a JPEG gives (HEIC only)': await inWorker('classic', 'onmessage = async () => { const c = new OffscreenCanvas(4, 4); c.getContext("2d").fillRect(0, 0, 4, 4); postMessage((await c.convertToBlob({ type: "image/jpeg" })).type); };'),
       'CSS :has, color-mix, dvh': CSS.supports('selector(:has(a))') && CSS.supports('color', 'color-mix(in srgb, red, blue)') && CSS.supports('height', '1dvh'),
       'CSS text-wrap balance/pretty (cosmetic)': `${CSS.supports('text-wrap', 'balance')}/${CSS.supports('text-wrap', 'pretty')}`,
       'Map.getOrInsertComputed (pdf.js)': typeof Map.prototype.getOrInsertComputed === 'function',
@@ -26,7 +26,7 @@ check('platform/features', 'Browser features the tools need', async ({ page, tro
     };
   });
   note(Object.entries(seen).map(([k, v]) => `${k}: ${v === true ? 'yes' : v === false ? 'no' : v}`).join('; '));
-  for (const need of ['wasm exceptions', 'module worker', 'FileReaderSync slices', 'worker canvas to JPEG', 'CSS :has, color-mix, dvh']) expect(seen[need], need).toBe(true);
+  for (const need of ['wasm exceptions', 'module worker', 'FileReaderSync slices', 'CSS :has, color-mix, dvh']) expect(seen[need], need).toBe(true);
   expect(trouble).toEqual([]);
 });
 

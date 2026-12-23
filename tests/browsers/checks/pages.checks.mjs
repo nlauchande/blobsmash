@@ -116,7 +116,8 @@ check('filter/reload-controls', 'Filter: after a reload the controls agree with 
   await filter.open(page, 'orders.csv');
   await page.locator('#show-sql').check();
   await expect(page.locator('#sql-box')).toBeVisible();
-  await page.reload();
+  // The page's own reload, as the button does. Older Playwright's reload() skips what the browser remembers.
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => setTimeout(() => location.reload()))]);
   await filter.open(page, 'orders.csv');
   const checked = await page.locator('#show-sql').isChecked();
   expect(await page.locator('#sql-box').isVisible(), `"Show query" is ${checked ? 'ticked' : 'unticked'} but the box isn't`).toBe(checked);

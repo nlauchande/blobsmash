@@ -36,7 +36,15 @@ Listed so nobody finds them again and takes them for bugs.
   nothing else loaded. The check holds back one file.
 - `setOffline` in WebKit also cuts off what the service worker would answer, which hid the "Opening…" hang. The checks
   stop the server instead.
+- Older Playwright's own `reload()` makes Firefox forget the form, which hid bug 2 in Firefox 128. The check uses the page's reload.
+- Older Playwright's `waitForFunction` needs `eval`, which the site's CSP blocks, as it should. The checks poll another way.
 - Shares of dark pixels expected in thumbnails, and "5.0" where the workbook rightly holds the number 5.
+
+## How the fixes were tried
+
+`src/` is unchanged in this branch. A scratch copy of the site with all four suggested fixes was built, and the checks for the
+known breaks were run against it with `CHECKS_DIST`. Each turned red with 'Known break "…" no longer happens': bugs 2, 3 and 4 in
+Firefox 155.0, bug 1 in WebKit 18.0. Bugs 1, 3 and 4 were also tried in other browsers, as each entry says.
 
 ## Ten million rows, once
 
