@@ -160,6 +160,7 @@ function chooseTarget() {
   forget();
   const target = targetSelect.value;
   for (const id of ['task-box', 'inputs-card', 'go']) $(id).hidden = !target;
+  notes($('before'), []);
   if (!target) return;
   const advice = suggestTask(statsOf(target))!;
   task = advice.task;
@@ -373,7 +374,7 @@ function showResult() {
         el(
           'span',
           { className: 'lx__meter' },
-          el('i', { style: `width: ${(i.harm / top) * 55}%` }),
+          el('i', { style: `--part: ${i.harm / top}` }),
           el('small', { textContent: report.task === 'classification' ? `right ${percent(i.scrambled)} when scrambled` : `off by ${readable(i.scrambled)} when scrambled` }),
         ),
       ),

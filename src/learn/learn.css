@@ -93,6 +93,7 @@
 
 .lx__classes td:not(:first-child),
 .lx__classes th:not(:first-child) { text-align: right; }
+.lx .lx__classes th { white-space: normal; vertical-align: bottom; }
 
 .lx__scatter { display: block; width: 100%; max-width: 24rem; height: auto; margin-top: 0.5rem; overflow: visible; }
 .lx__scatter text { fill: var(--muted); font-size: 11px; }
@@ -106,7 +107,8 @@
 .lx__matters li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .lx__matters .lx__rest { grid-template-columns: 1fr; }
 .lx__meter { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
-.lx__meter i { flex: 0 0 auto; height: 0.7rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--indigo); }
+/* The longest bar leaves room for its label, whatever the screen. */
+.lx__meter i { flex: 0 0 auto; width: calc((100% - 11.5rem) * var(--part)); height: 0.7rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--indigo); }
 .lx__meter small { color: var(--muted); white-space: nowrap; }
 
 .lx__how { margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); }

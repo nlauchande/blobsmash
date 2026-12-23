@@ -78,6 +78,8 @@ describe('a second file', () => {
     expect(checkFit([{ name: 'age', reading: 'number', filled: 100, read: 3 }])).toEqual([{ stop: true, text: expect.stringMatching(/“age” held numbers/) }]);
     const soft = checkFit([{ name: 'age', reading: 'number', filled: 100, read: 98 }, { name: 'town', reading: 'category', filled: 100, read: 100, unseen: 40 }]);
     expect(soft.some((n) => n.stop)).toBe(false);
+    const many = checkFit(['a', 'b', 'c', 'd'].map((name) => ({ name, reading: 'category' as const, filled: 10, read: 10, unseen: 9 })));
+    expect(many).toEqual([{ text: expect.stringMatching(/^4 columns hold values the model never saw/) }]);
     expect(soft.map((n) => n.text).join(' ')).toMatch(/2 values in “age” aren’t numbers.*40% of the rows have a value in “town”/);
   });
 });

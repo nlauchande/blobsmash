@@ -224,12 +224,16 @@ export function checkFit(fits: Fit[]): Notice[] {
     return [{ stop: true, text: `“${f.name}” held ${READS[f.reading]} in the file the model learned from, but doesn’t here. Is it the right column?` }];
   }
   const out: Notice[] = [];
+  const strange = fits.filter((f) => f.unseen && f.read > 0 && f.unseen / f.read >= 0.05);
+  if (strange.length > 3) {
+    out.push({ text: `${strange.length} columns hold values the model never saw while learning: ${list(strange.map((f) => f.name))}. Check that both files write them the same way; those guesses may be poor.` });
+  }
   for (const f of fits) {
     const odd = f.filled - f.read;
     if (odd > 0) out.push({ text: `${plural(odd, 'value')} in “${f.name}” ${odd === 1 ? 'isn’t' : 'aren’t'} ${READS[f.reading]} and ${odd === 1 ? 'was' : 'were'} treated as blank.` });
     if (f.filled === 0) out.push({ text: `“${f.name}” is blank in every row here.` });
-    if (f.unseen && f.read > 0 && f.unseen / f.read >= 0.05) {
-      out.push({ text: `${percent(f.unseen / f.read)} of the rows have a value in “${f.name}” the model never saw while learning, so those guesses lean on the other columns.` });
+    if (strange.length <= 3 && strange.includes(f)) {
+      out.push({ text: `${percent(f.unseen! / f.read)} of the rows have a value in “${f.name}” the model never saw while learning, so those guesses lean on the other columns.` });
     }
   }
   return out;
