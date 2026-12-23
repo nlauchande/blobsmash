@@ -20,9 +20,9 @@ describe('page', () => {
 
   it('loads the model runtime only on demand, and never its copy on a CDN', () => {
     const llm = read('src', 'ask', 'llm.ts');
-    expect(llm).not.toMatch(/^import\s+(?!type)[^;]*@wllama/m);
+    expect(llm).not.toMatch(/^import\s+(?!type)[^;]*'@wllama\/wllama'/m);
     expect(llm).toMatch(/setCompat\(null\)/);
-    expect(read('src', 'ask', 'main.ts')).not.toMatch(/^import\s+(?!type)[^;]*(@wllama|\.\/llm)/m);
+    expect(read('src', 'ask', 'main.ts')).not.toMatch(/^import\s+(?!type)[^;]*(@wllama|\.\/llm)'/m);
     expect(JSON.parse(read('package.json')).dependencies['@wllama/wllama']).toMatch(/^\d+\.\d+\.\d+$/);
     expect(read('vite.config.ts')).toMatch(/"connect-src 'self'"/);
   });

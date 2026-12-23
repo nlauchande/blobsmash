@@ -161,6 +161,15 @@ try {
     }
   }
   if (steps.includes('offline')) {
+    // Both engines were used on this first visit. They are kept once the service worker is in charge.
+    await page.waitForFunction(
+      async () => {
+        const kept = (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)))).flat();
+        return kept.some((u) => /duckdb.*\.wasm$/.test(u)) && kept.some((u) => /wllama.*\.wasm$/.test(u));
+      },
+      null,
+      { timeout: 60_000 },
+    );
     await stop();
     await page.reload();
     await openFile(page);

@@ -1,6 +1,7 @@
 import '../style.css';
 import '../filter/filter.css';
 import './ask.css';
+import queryEngineUrl from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from '../filter/engine';
 import { FAMILY_LABEL, NO_VALUE, OPS, problemWith, type Column, type Criterion, type Match } from '../filter/query';
 import { formatBytes, plural, toFilename } from '../format';
@@ -110,6 +111,7 @@ async function openFile(next: File, sheet?: number) {
   renderTries();
   setPlan({ where: [], match: 'all', by: [], calc: { fn: 'count' } });
   void showModel().then(() => getReady());
+  void keepForOffline(queryEngineUrl).catch(() => {});
 }
 
 $<HTMLSelectElement>('sheet').onchange = (e) => {
@@ -142,6 +144,21 @@ function renderTries() {
       return li;
     }),
   );
+}
+
+/**
+ * On a first visit the engines load before the service worker is in charge, so
+ * it never saw them. Asking again once it is keeps them for offline use; the
+ * browser usually has them at hand, so little or nothing is downloaded twice.
+ */
+async function keepForOffline(...urls: string[]) {
+  const { serviceWorker } = navigator;
+  if (!serviceWorker) return;
+  if (!serviceWorker.controller) await new Promise((resolve) => serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+  for (const url of urls) {
+    const { href } = new URL(url, document.baseURI);
+    if (!(await caches.match(href))) await (await fetch(href)).arrayBuffer();
+  }
 }
 
 // ── The model ────────────────────────────────────────────────────────────────
@@ -252,7 +269,7 @@ function loadModel(): Promise<LocalModel> {
   if (loading) return loading;
   let mine: Promise<LocalModel> | undefined;
   mine = (async () => {
-    const [{ LocalModel }, blob] = await Promise.all([import('./llm'), openModel(saved!)]);
+    const [{ LocalModel, runtimeUrl }, blob] = await Promise.all([import('./llm'), openModel(saved!)]);
     const loaded = await LocalModel.load(blob);
     if (loading !== mine) {
       // Removed while it was loading.
@@ -260,6 +277,7 @@ function loadModel(): Promise<LocalModel> {
       throw new Error('the model was removed');
     }
     model = loaded;
+    void keepForOffline(runtimeUrl).catch(() => {});
     return loaded;
   })().catch((error) => {
     if (loading === mine) loading = undefined;

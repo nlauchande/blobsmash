@@ -4,7 +4,10 @@
  * use a model. It has no tools and no network: text in, one line of JSON out.
  */
 import type { Wllama } from '@wllama/wllama';
+import runtimeUrl from '@wllama/wllama/esm/wasm/wllama.wasm?url';
 import type { ChatMessage } from './wire';
+
+export { runtimeUrl };
 
 export interface Speed {
   /** Tokens read and written, and how long each took. */
@@ -25,14 +28,11 @@ export class LocalModel {
   last?: Speed;
 
   static async load(file: Blob): Promise<LocalModel> {
-    const [{ Wllama, LoggerWithoutDebug }, { default: wasm }] = await Promise.all([
-      import('@wllama/wllama'),
-      import('@wllama/wllama/esm/wasm/wllama.wasm?url'),
-    ]);
+    const { Wllama, LoggerWithoutDebug } = await import('@wllama/wllama');
     const adapter = await (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter().catch(() => null);
     const start = performance.now();
     const attempt = async (gpu: boolean) => {
-      const engine = new Wllama({ default: new URL(wasm, document.baseURI).href }, { logger: LoggerWithoutDebug, suppressNativeLog: true });
+      const engine = new Wllama({ default: new URL(runtimeUrl, document.baseURI).href }, { logger: LoggerWithoutDebug, suppressNativeLog: true });
       // Its fallback build would come from a CDN, which this page never contacts.
       engine.setCompat(null);
       await engine.loadModel([file], { n_ctx: 4096, n_parallel: 1, ...(gpu ? {} : { n_gpu_layers: 0 }) });
