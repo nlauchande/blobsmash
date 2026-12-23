@@ -118,7 +118,7 @@ async function pdf(label, pages) {
 /** Writes every file once. The medium ones take a few seconds. */
 export async function writeData() {
   mkdirSync(DATA, { recursive: true });
-  // Made once: WebKit can't read a chosen file that was replaced since, even by the same bytes, so a
+  // Made once: a browser may refuse a chosen file that was replaced since, even by the same bytes, so a
   // second run must leave a first one's files alone. The stamp changes when this file does.
   const stamp = dataPath(`made-${createHash('sha256').update(readFileSync(import.meta.filename)).digest('hex').slice(0, 12)}`);
   if (existsSync(stamp)) return;

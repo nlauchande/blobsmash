@@ -11,6 +11,679 @@
  },
  "checks": [
   {
+   "id": "filter/open-csv",
+   "title": "Filter: open .csv, five kinds of condition, preview and CSV",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.6
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 11.3
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.5
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 18
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 10
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/open-parquet",
+   "title": "Filter: open .parquet, five kinds of condition, preview and CSV",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.3
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9.7
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.7
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 22
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 10.6
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/open-json",
+   "title": "Filter: open .json, five kinds of condition, preview and CSV",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.8
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.5
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.4
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.8
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/open-jsonl",
+   "title": "Filter: open .jsonl, five kinds of condition, preview and CSV",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.7
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.1
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.5
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 18.3
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9.3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/open-xlsx",
+   "title": "Filter: open .xlsx, five kinds of condition, preview and CSV",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.9
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.5
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.7
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 16.9
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 8.3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/export",
+   "title": "Filter: Excel and JSON downloads hold the right rows and take the typed name",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.6
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.1
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.8
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 11.4
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.6
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/nested-json",
+   "title": "Filter: records inside a JSON object, with dotted columns",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.9
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.6
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.4
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9.2
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/excel-sheets",
+   "title": "Filter: a real Excel file, and choosing another sheet",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.8
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.8
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.8
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 8
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.9
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/bad-files",
+   "title": "Filter: an empty or broken file gives a message, and the page carries on",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.4
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.1
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 12.2
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/medium-csv",
+   "title": "Filter: 1,000,000 rows of .csv, filtered and downloaded",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 14.4,
+       "note": "read in 3.9 s"
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 28.7,
+       "note": "read in 8.3 s"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.4,
+       "note": "read in 3.3 s"
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 33.4,
+       "note": "read in 13.1 s"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.5,
+       "note": "read in 4.5 s"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/medium-parquet",
+   "title": "Filter: 1,000,000 rows of .parquet, filtered and downloaded",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17,
+       "note": "read in 2.6 s"
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 22.4,
+       "note": "read in 4.0 s"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.6,
+       "note": "read in 4.0 s"
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 44.6,
+       "note": "read in 9.3 s"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.6,
+       "note": "read in 3.8 s"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/drop",
+   "title": "Filter: drop a file on the page",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.5
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.1
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 10.4
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "filter/keyboard",
+   "title": "Filter: set a condition and download with the keyboard only",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.9
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.7
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.5
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 11.2
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.3
+      }
+     ]
+    }
+   }
+  },
+  {
    "id": "filter/offline-csv",
    "title": "Filter: after opening one .csv online, opens .csv files with no network",
    "cells": {
@@ -289,6 +962,12 @@
        "seconds": 15.8,
        "known": "engine-not-kept-on-early-first-use",
        "error": "the engine is in the offline copy\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 0\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      },
+      {
+       "status": "known break",
+       "seconds": 15.5,
+       "known": "engine-not-kept-on-early-first-use",
+       "error": "the engine is in the offline copy\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 0\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
       }
      ]
     },
@@ -304,13 +983,18 @@
      ]
     },
     "webkit-18": {
-     "status": "known break",
+     "status": "mixed",
      "runs": [
       {
        "status": "known break",
        "seconds": 14.8,
        "known": "engine-not-kept-on-early-first-use",
        "error": "the engine is in the offline copy\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 0\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      },
+      {
+       "status": "broken",
+       "seconds": 60.4,
+       "error": "Error: Timed out 60000ms waiting for expect(locator).toHaveText(expected)\n\nLocator: locator('#file-name')\nExpected string: \"orders.csv\"\nReceived string: \"\"\nCall log:\n  - expect.toHaveText with timeout 60000ms\n  - waiting for locator('#file-name')\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__na"
       }
      ]
     },
@@ -350,6 +1034,12 @@
        "seconds": 11.1,
        "known": "offline-without-engine-hangs",
        "error": "Timed out 10000ms waiting for expect(locator).toContainText(expected)\n\nLocator: locator('#status')\nExpected string: \"needs to be online once\"\nReceived string: \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it works offline).\"\nCall log:\n  - expect.toContainText with timeout 10000ms\n  - waiting for locator('#status')\n  -   locator resolved to <p id=\"status\" role=\"status\" class=\"status\">Opening orders.csv… The first time, blobsmash loa…</p>\n  -   unexpected value \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it wor"
+      },
+      {
+       "status": "known break",
+       "seconds": 11,
+       "known": "offline-without-engine-hangs",
+       "error": "Timed out 10000ms waiting for expect(locator).toContainText(expected)\n\nLocator: locator('#status')\nExpected string: \"needs to be online once\"\nReceived string: \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it works offline).\"\nCall log:\n  - expect.toContainText with timeout 10000ms\n  - waiting for locator('#status')\n  -   locator resolved to <p id=\"status\" role=\"status\" class=\"status\">Opening orders.csv… The first time, blobsmash loa…</p>\n  -   unexpected value \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it wor"
       }
      ]
     },
@@ -370,6 +1060,12 @@
       {
        "status": "known break",
        "seconds": 11.5,
+       "known": "offline-without-engine-hangs",
+       "error": "Timed out 10000ms waiting for expect(locator).toContainText(expected)\n\nLocator: locator('#status')\nExpected string: \"needs to be online once\"\nReceived string: \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it works offline).\"\nCall log:\n  - expect.toContainText with timeout 10000ms\n  - waiting for locator('#status')\n  -   locator resolved to <p id=\"status\" role=\"status\" class=\"status\">Opening orders.csv… The first time, blobsmash loa…</p>\n  -   unexpected value \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it wor"
+      },
+      {
+       "status": "known break",
+       "seconds": 10.8,
        "known": "offline-without-engine-hangs",
        "error": "Timed out 10000ms waiting for expect(locator).toContainText(expected)\n\nLocator: locator('#status')\nExpected string: \"needs to be online once\"\nReceived string: \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it works offline).\"\nCall log:\n  - expect.toContainText with timeout 10000ms\n  - waiting for locator('#status')\n  -   locator resolved to <p id=\"status\" role=\"status\" class=\"status\">Opening orders.csv… The first time, blobsmash loa…</p>\n  -   unexpected value \"Opening orders.csv… The first time, blobsmash loads its query engine (about 8 MB, then it wor"
       }
@@ -511,6 +1207,12 @@
        "seconds": 9.1,
        "known": "show-query-box-after-reload",
        "error": "\"Show query\" is ticked but the box isn't\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+      },
+      {
+       "status": "known break",
+       "seconds": 6.7,
+       "known": "show-query-box-after-reload",
+       "error": "\"Show query\" is ticked but the box isn't\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
       }
      ]
     },
@@ -531,6 +1233,10 @@
       {
        "status": "works",
        "seconds": 14.3
+      },
+      {
+       "status": "works",
+       "seconds": 11.6
       }
      ]
     },
@@ -597,80 +1303,28 @@
    }
   },
   {
-   "id": "filter/open-csv",
-   "title": "Filter: open .csv, five kinds of condition, preview and CSV",
+   "id": "match/lookup-csv",
+   "title": "Match: add details from CSV to a CSV, with untidy keys",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.1
+      }
+     ]
+    },
     "firefox-128": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 11.3
+       "seconds": 10.9
       }
      ]
     },
     "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 6.5
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 13.2
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 7.8
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/open-parquet",
-   "title": "Filter: open .parquet, five kinds of condition, preview and CSV",
-   "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 9.7
-      }
-     ]
-    },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 5.7
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "broken",
-     "runs": [
-      {
-       "status": "broken",
-       "seconds": 60.6,
-       "error": "Error: Timed out 60000ms waiting for expect(locator).toHaveText(expected)\n\nLocator: locator('#file-name')\nExpected string: \"orders.parquet\"\nReceived string: \"\"\nCall log:\n  - expect.toHaveText with timeout 60000ms\n  - waiting for locator('#file-name')\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n  -   unexpected value \"\"\n  -   locator resolved to <p id=\"file-name\" class=\"fx"
-      }
-     ]
-    },
-    "webkit": {
      "status": "works",
      "runs": [
       {
@@ -678,19 +1332,148 @@
        "seconds": 9.2
       }
      ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 12.5
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.7
+      }
+     ]
     }
    }
   },
   {
-   "id": "filter/open-json",
-   "title": "Filter: open .json, five kinds of condition, preview and CSV",
+   "id": "match/lookup-parquet",
+   "title": "Match: add details from Parquet to a CSV, with untidy keys",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.4
+      }
+     ]
+    },
     "firefox-128": {
      "status": "works",
      "runs": [
       {
        "status": "works",
+       "seconds": 10.3
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.8
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 17.1
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 8.3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "match/lookup-excel",
+   "title": "Match: add details from Excel to a CSV, with untidy keys",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9.3
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.6
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 14.5
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
        "seconds": 7.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "match/exact-keys",
+   "title": "Match: with key cleaning off, only identical keys match",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.9
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 9.5
       }
      ]
     },
@@ -708,69 +1491,44 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 14.6
+       "seconds": 12.2
       }
      ]
     },
     "webkit": {
-     "status": "broken",
+     "status": "works",
      "runs": [
       {
-       "status": "broken",
-       "seconds": 60.8,
-       "error": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#file-name')\nExpected: \"orders.json\"\nReceived: \"\"\nTimeout:  60000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#file-name') with timeout 60000ms\n  - waiting for locator('#file-name')\n    122 × locator resolved to <p id=\"file-name\" class=\"fx__name\"></p>\n        - unexpected value \"\"\n\nPage trouble: console: Failed to load resource\nconsole: FAIL WITH: NotFoundError: The object can not be found here.\nconsole: Error: Invalid Error: NotFoundError: The object can not be found here.\n\nLINE 1: CREATE TABLE data_raw AS SELECT * FROM read_json_auto('data-source.json', sample_size = 100000...\n                                               ^"
+       "status": "works",
+       "seconds": 5.4
       }
      ]
     }
    }
   },
   {
-   "id": "filter/open-jsonl",
-   "title": "Filter: open .jsonl, five kinds of condition, preview and CSV",
+   "id": "match/compare",
+   "title": "Match: compare two lists, look at one group, download it",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.1
+      }
+     ]
+    },
     "firefox-128": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 7.1
+       "seconds": 10.7
       }
      ]
     },
     "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 6.5
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 19.2
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 14
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/open-xlsx",
-   "title": "Filter: open .xlsx, five kinds of condition, preview and CSV",
-   "cells": {
-    "firefox-128": {
      "status": "works",
      "runs": [
       {
@@ -779,21 +1537,12 @@
       }
      ]
     },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 6.7
-      }
-     ]
-    },
     "webkit-18": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 15
+       "seconds": 15.9
       }
      ]
     },
@@ -802,22 +1551,31 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 7.4
+       "seconds": 8.1
       }
      ]
     }
    }
   },
   {
-   "id": "filter/export",
-   "title": "Filter: Excel and JSON downloads hold the right rows and take the typed name",
+   "id": "match/reconcile",
+   "title": "Match: reconcile amounts and dates, and the Excel report",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5.1
+      }
+     ]
+    },
     "firefox-128": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 6.1
+       "seconds": 9.4
       }
      ]
     },
@@ -826,7 +1584,7 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 3.8
+       "seconds": 7.1
       }
      ]
     },
@@ -835,7 +1593,7 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 11.5
+       "seconds": 16.3
       }
      ]
     },
@@ -844,26 +1602,17 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 6.9
+       "seconds": 6.8
       }
      ]
     }
    }
   },
   {
-   "id": "filter/nested-json",
-   "title": "Filter: records inside a JSON object, with dotted columns",
+   "id": "match/swap",
+   "title": "Match: swap A and B",
    "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 5.6
-      }
-     ]
-    },
-    "firefox": {
+    "chromium": {
      "status": "works",
      "runs": [
       {
@@ -872,12 +1621,81 @@
       }
      ]
     },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 11.1
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7.7
+      }
+     ]
+    },
     "webkit-18": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 8.6
+       "seconds": 15.4
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 6.8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "match/drop",
+   "title": "Match: drop two files at once; the bigger one goes first",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.1
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 7
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.9
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 10
       }
      ]
     },
@@ -893,10 +1711,28 @@
    }
   },
   {
-   "id": "filter/excel-sheets",
-   "title": "Filter: a real Excel file, and choosing another sheet",
+   "id": "match/keyboard",
+   "title": "Match: choose a goal and run with the keyboard only",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4
+      }
+     ]
+    },
     "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 8
+      }
+     ]
+    },
+    "firefox": {
      "status": "works",
      "runs": [
       {
@@ -905,21 +1741,12 @@
       }
      ]
     },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 4.8
-      }
-     ]
-    },
     "webkit-18": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 6.8
+       "seconds": 12
       }
      ]
     },
@@ -928,22 +1755,33 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 5.1
+       "seconds": 5.4
       }
      ]
     }
    }
   },
   {
-   "id": "filter/bad-files",
-   "title": "Filter: an empty or broken file gives a message, and the page carries on",
+   "id": "match/medium",
+   "title": "Match: 1,000,000 rows of Parquet against 700 rows of CSV, downloaded",
    "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 16.6,
+       "note": "Matched in 1.4 s."
+      }
+     ]
+    },
     "firefox-128": {
      "status": "works",
      "runs": [
       {
        "status": "works",
-       "seconds": 6.1
+       "seconds": 34.7,
+       "note": "Matched in 5.2 s."
       }
      ]
     },
@@ -952,7 +1790,8 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 6.2
+       "seconds": 19.3,
+       "note": "Matched in 1.6 s."
       }
      ]
     },
@@ -961,7 +1800,8 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 9
+       "seconds": 39.6,
+       "note": "Matched in 8.5 s."
       }
      ]
     },
@@ -970,183 +1810,8 @@
      "runs": [
       {
        "status": "works",
-       "seconds": 4.9
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/medium-csv",
-   "title": "Filter: 1,000,000 rows of .csv, filtered and downloaded",
-   "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 28.7,
-       "note": "read in 8.3 s"
-      }
-     ]
-    },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 17.4,
-       "note": "read in 3.3 s"
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 19.8,
-       "note": "read in 9.2 s"
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 11.2,
-       "note": "read in 3.5 s"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/medium-parquet",
-   "title": "Filter: 1,000,000 rows of .parquet, filtered and downloaded",
-   "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 22.4,
-       "note": "read in 4.0 s"
-      }
-     ]
-    },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 17.6,
-       "note": "read in 4.0 s"
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 16.8,
-       "note": "read in 5.8 s"
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 13.2,
-       "note": "read in 2.2 s"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/drop",
-   "title": "Filter: drop a file on the page",
-   "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 5.1
-      }
-     ]
-    },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 4.2
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 5.3
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 4.4
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "filter/keyboard",
-   "title": "Filter: set a condition and download with the keyboard only",
-   "cells": {
-    "firefox-128": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 4.7
-      }
-     ]
-    },
-    "firefox": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 5.5
-      }
-     ]
-    },
-    "webkit-18": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 6.2
-      }
-     ]
-    },
-    "webkit": {
-     "status": "works",
-     "runs": [
-      {
-       "status": "works",
-       "seconds": 4.2
+       "seconds": 17.5,
+       "note": "Matched in 2.4 s."
       }
      ]
     }
@@ -1357,6 +2022,554 @@
    }
   },
   {
+   "id": "combine/pdf-order",
+   "title": "Combine: PDFs reordered by dragging, by buttons and by keyboard",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.7
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 5
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.9
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "broken",
+     "runs": [
+      {
+       "status": "broken",
+       "seconds": 15.7,
+       "error": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"c.pdf\",\n    \"a.pdf\",\n    \"b.pdf\",\n+   \"c.pdf\",\n  ]\n\nCall Log:\n- Timeout 15000ms exceeded while waiting on the predicate"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.8
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/pdf-previews",
+   "title": "Combine: PDF thumbnails and the strip of pages are really drawn",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.4
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "known break",
+     "runs": [
+      {
+       "status": "known break",
+       "seconds": 21.9,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
+      {
+       "status": "known break",
+       "seconds": 23,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "known break",
+     "runs": [
+      {
+       "status": "known break",
+       "seconds": 21.4,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
+      {
+       "status": "known break",
+       "seconds": 21.5,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/images",
+   "title": "Combine: JPEG (one turned by EXIF) and PNG with a PDF",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.8
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.6
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.4
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/heic",
+   "title": "Combine: a HEIC photo is turned into a page, or refused with advice",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.1,
+       "note": "no HEIC decoder in this build, so the page refuses it with advice"
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.1,
+       "note": "no HEIC decoder in this build, so the page refuses it with advice"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2,
+       "note": "no HEIC decoder in this build, so the page refuses it with advice"
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.7,
+       "note": "no HEIC decoder in this build, so the page refuses it with advice"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.1,
+       "note": "no HEIC decoder in this build, so the page refuses it with advice"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/encrypted",
+   "title": "Combine: locked PDFs, a wrong password, then the right one",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.6
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.8
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.8
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/encrypted-previews",
+   "title": "Combine: an unlocked PDF gets its thumbnail",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.8
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "known break",
+     "runs": [
+      {
+       "status": "known break",
+       "seconds": 23,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
+      {
+       "status": "known break",
+       "seconds": 21.4,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.8
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "known break",
+     "runs": [
+      {
+       "status": "known break",
+       "seconds": 21.8,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
+      {
+       "status": "known break",
+       "seconds": 20.9,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('aes-256.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/csv",
+   "title": "Combine: CSVs with different headers and separators",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.6
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.5
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.8
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/excel",
+   "title": "Combine: Excel workbooks keep every sheet",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.3
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.3
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.2
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/drop",
+   "title": "Combine: dropped files; the kind follows them; a stray one is refused",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.7
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.8
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.7
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.5
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "combine/bad-files",
+   "title": "Combine: a broken file is flagged and the rest still combine",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.1
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.2
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 4.5
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.6
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.4
+      }
+     ]
+    }
+   }
+  },
+  {
    "id": "combine/offline",
    "title": "Combine: after one visit, combines PDFs with no network",
    "cells": {
@@ -1428,6 +2641,12 @@
        "seconds": 21.2,
        "known": "pdf-previews-need-newest-browsers",
        "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
+      {
+       "status": "known break",
+       "seconds": 22,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
       }
      ]
     },
@@ -1443,6 +2662,12 @@
     "webkit-18": {
      "status": "known break",
      "runs": [
+      {
+       "status": "known break",
+       "seconds": 21,
+       "known": "pdf-previews-need-newest-browsers",
+       "error": "Timed out 20000ms waiting for expect(locator).toBeVisible()\n\nLocator: locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  - expect.toBeVisible with timeout 20000ms\n  - waiting for locator('#files > li').filter({ has: getByTitle('a.pdf', { exact: true }) }).locator('.file__thumb canvas')\n"
+      },
       {
        "status": "known break",
        "seconds": 21,
@@ -2018,6 +3243,118 @@
       {
        "status": "works",
        "seconds": 3.2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "platform/features",
+   "title": "Browser features the tools need",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.5,
+       "note": "wasm exceptions: yes; module worker: yes; FileReaderSync slices: yes; worker canvas asked for a JPEG gives (HEIC only): image/jpeg; CSS :has, color-mix, dvh: yes; CSS text-wrap balance/pretty (cosmetic): true/true; Map.getOrInsertComputed (pdf.js): yes; Uint8Array.toHex (pdf.js): yes"
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 2.5,
+       "note": "wasm exceptions: yes; module worker: yes; FileReaderSync slices: yes; worker canvas asked for a JPEG gives (HEIC only): image/jpeg; CSS :has, color-mix, dvh: yes; CSS text-wrap balance/pretty (cosmetic): true/false; Map.getOrInsertComputed (pdf.js): no; Uint8Array.toHex (pdf.js): no"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 3.1,
+       "note": "wasm exceptions: yes; module worker: yes; FileReaderSync slices: yes; worker canvas asked for a JPEG gives (HEIC only): image/jpeg; CSS :has, color-mix, dvh: yes; CSS text-wrap balance/pretty (cosmetic): true/false; Map.getOrInsertComputed (pdf.js): yes; Uint8Array.toHex (pdf.js): yes"
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.8,
+       "note": "wasm exceptions: yes; module worker: yes; FileReaderSync slices: yes; worker canvas asked for a JPEG gives (HEIC only): image/png; CSS :has, color-mix, dvh: yes; CSS text-wrap balance/pretty (cosmetic): true/false; Map.getOrInsertComputed (pdf.js): no; Uint8Array.toHex (pdf.js): no"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.8,
+       "note": "wasm exceptions: yes; module worker: yes; FileReaderSync slices: yes; worker canvas asked for a JPEG gives (HEIC only): image/jpeg; CSS :has, color-mix, dvh: yes; CSS text-wrap balance/pretty (cosmetic): true/true; Map.getOrInsertComputed (pdf.js): yes; Uint8Array.toHex (pdf.js): yes"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "platform/memory",
+   "title": "How far a wasm memory can grow in one tab (at least 2 GB)",
+   "cells": {
+    "chromium": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.3,
+       "note": "3.95 GB"
+      }
+     ]
+    },
+    "firefox-128": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1,
+       "note": "3.95 GB"
+      }
+     ]
+    },
+    "firefox": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 1.4,
+       "note": "3.95 GB"
+      }
+     ]
+    },
+    "webkit-18": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.6,
+       "note": "3.95 GB"
+      }
+     ]
+    },
+    "webkit": {
+     "status": "works",
+     "runs": [
+      {
+       "status": "works",
+       "seconds": 0.6,
+       "note": "3.95 GB"
       }
      ]
     }
