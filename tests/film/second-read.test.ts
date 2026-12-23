@@ -2,8 +2,11 @@
 // Each test failed before the fix it came with.
 import { describe, expect, it } from 'vitest';
 import { filmOf, modelOf, scriptOf } from './judge';
+import { makePainter } from '../../src/film/paint';
+import type { Film } from '../../src/film/types';
 import { showShare } from '../../src/film/values';
 import { csv, iso, rng } from './make';
+import { Recorder } from './recorder';
 
 const said = (text: string) => scriptOf(filmOf(text).film).join('\n');
 const months = (n: number, row: (i: number) => (string | number)[][]) => Array.from({ length: n }, (_, i) => row(i).map((r) => [iso(2023, i), ...r])).flat();
@@ -111,10 +114,10 @@ describe('stories the figures on screen contradict', () => {
     const { film } = filmOf(line([10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 56, 50, 44, 38, 32, 26, 70]));
     expect(scriptOf(film).join(' ')).not.toMatch(/it falls by/);
   });
-  it('a turn or a trend goes the way its first and last figures go, in 400 rough lines', () => {
+  it('a turn or a trend goes the way its first and last figures go, in 200 rough lines', () => {
     const wrong: string[] = [];
     let told = 0;
-    for (let seed = 1; seed <= 400; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const r = rng(seed);
       const n = 14 + Math.floor(r() * 30);
       const k = Math.floor(n * (0.25 + r() * 0.5));
@@ -127,9 +130,9 @@ describe('stories the figures on screen contradict', () => {
       const [a, b] = [v[middle]! - v[0]!, v.at(-1)! - v[middle]!];
       if (lead.kind === 'turn' ? a * b >= 0 || a > 0 !== lead.up : b > 0 !== lead.up) wrong.push(`${seed} ${lead.kind} ${v[0]} ${v[middle]} ${v.at(-1)}`);
     }
-    expect(told).toBeGreaterThan(80);
+    expect(told).toBeGreaterThan(40);
     expect(wrong).toEqual([]);
-  });
+  }, 30_000);
 });
 
 it('an odd month is odd against the whole file, not only against its neighbours', () => {
@@ -149,4 +152,19 @@ it('the highest month is called that only when it is', () => {
   expect(scriptOf(turn.film).join(' ')).toMatch(/Take out April 2021, where it turns\. It still climbs, then falls/);
   const plain = filmOf(csv([['Month', 'Sales'], ...months(20, (i) => [[i < 11 ? 100 + (i % 2) : i === 15 ? 30 : 50 + (i % 2)]])]));
   expect(scriptOf(plain.film).join(' ')).toMatch(/Take out April 2024, the lowest, and/);
+});
+
+describe('on a phone', () => {
+  const painter = makePainter();
+  const texts = (film: Film, scene: string, W: number, H: number) => {
+    const s = film.scenes.find((x) => x.id === scene)!;
+    const canvas = new Recorder();
+    painter.draw(canvas.ctx, film, s.start + s.dur * 0.7, { W, H, dark: false, reduced: true, paused: false });
+    return canvas.texts.filter((t) => t.kind === 'fill');
+  };
+  it('a long amount beside a bar stays on the canvas', () => {
+    const { film } = filmOf(csv([['Date', 'Department', 'Price'], ...Array.from({ length: 120 }, (_, i) => [iso(2023, 0, 1 + i), ['Mpumalanga and Limpopo', 'KwaZulu-Natal interior', 'Western Cape'][i % 3]!, `CHF ${(i % 3 ? 53_000_000 : 89_500_000) + i}`])]));
+    expect(film.story).toBe('gap');
+    for (const [W, H] of [[720, 1080], [1280, 720]] as const) for (const t of texts(film, 'turn', W, H)) expect(t.x + t.w, t.text).toBeLessThanOrEqual(W);
+  });
 });

@@ -320,7 +320,10 @@ export function makePainter() {
   };
   const barOf = (ctx: Ctx, film: Film, s: Stage, chart: Extract<Chart, { type: 'piles' }>) => {
     const left = nameWidth(ctx, film, s);
-    const room = s.plot.w - left - s.axisSize * 5.5;
+    // Room for the amount at the end of the leading bar, however long it is.
+    ctx.font = font(s.axisSize * 1.15, 800);
+    const amount = chart.value ? ctx.measureText(film.facts[chart.value]!.text).width + s.axisSize * 0.8 : 0;
+    const room = Math.max(12, s.plot.w - left - Math.max(s.axisSize * 5.5, amount));
     const totals = chart.sizes ?? film.groups.map((g) => g.total);
     const [lo, hi] = [Math.min(0, ...totals), Math.max(...totals.map(Math.abs), 1e-9)];
     return { x: s.plot.x + left, w: (g: number) => Math.max(6, ((totals[g]! - lo) / (hi - lo || 1)) * room) };
