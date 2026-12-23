@@ -200,8 +200,12 @@ function renderInputs() {
   noteTrain();
 }
 
+/** How many different answers there are, once counted; 1 for a number. */
+let answersFound = 1;
+const rowsToUse = () => rowsToLearnFrom(inputs.size + 1, answersFound);
+
 function noteTrain() {
-  const cap = rowsToLearnFrom(inputs.size + 1);
+  const cap = rowsToUse();
   $('train-note').textContent =
     inputs.size === 0
       ? 'Tick at least one column to learn from.'
@@ -225,6 +229,7 @@ async function refreshBefore() {
     const [count] = await source.rows(answeredSql('data', used));
     const common = task === 'classification' ? await source.rows(answersSql('data', used)) : [];
     if (mine !== checking) return;
+    answersFound = Math.max(1, common.length);
     const answers: Answers = {
       answered: Number(count!.n),
       rows: Number(count!.total),
@@ -305,7 +310,7 @@ async function train() {
   ];
   const trainer = (worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
   try {
-    await source.rows(learnTableSql('data', 'learn_rows', used, rowsToLearnFrom(used.length)));
+    await source.rows(learnTableSql('data', 'learn_rows', used, rowsToUse()));
     const csv = await source.csvOf('learn_rows');
     await source.rows('DROP TABLE learn_rows');
     if (mine !== generation) return;

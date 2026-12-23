@@ -33,8 +33,15 @@ export const PROFILE_ROWS = 100_000;
 export const LEARN_ROWS = 200_000;
 /** And the most cells, so a very wide table is sampled harder. */
 export const LEARN_CELLS = 8_000_000;
+/** With several answers there is one tree per answer each round, so those cells count that many times. */
+const CLASS_CELLS = 24_000_000;
 
-export const rowsToLearnFrom = (columns: number) => Math.max(1000, Math.min(LEARN_ROWS, Math.floor(LEARN_CELLS / Math.max(1, columns))));
+/** `answers`: how many different answers there are, or 1 when predicting a number. */
+export function rowsToLearnFrom(columns: number, answers = 1): number {
+  const trees = answers > 2 ? answers : 1;
+  const cells = Math.min(LEARN_CELLS, CLASS_CELLS / trees);
+  return Math.max(1000, Math.min(LEARN_ROWS, Math.floor(cells / Math.max(1, columns))));
+}
 
 const text = (name: string) => `CAST(${quoteIdent(name)} AS VARCHAR)`;
 const nested = (type: string) => /[[(]/.test(type.replace(/^(DECIMAL|ENUM)\(.*\)$/i, '')) || /^(BLOB|MAP|JSON|BIT|UNION|INTERVAL|GEOMETRY)/i.test(type);

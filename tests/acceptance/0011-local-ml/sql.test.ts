@@ -35,6 +35,7 @@ describe('learn SQL', () => {
     expect(sum('two')).toEqual(sum('one'));
     expect(rowsToLearnFrom(10)).toBe(200_000);
     expect(rowsToLearnFrom(200)).toBe(40_000);
+    expect(rowsToLearnFrom(50, 10)).toBe(48_000);
     expect(db.rows(answeredSql('big', used[0]!))[0]).toEqual({ n: 2500, total: 5000 });
   });
 

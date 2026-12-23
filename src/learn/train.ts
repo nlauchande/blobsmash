@@ -6,8 +6,8 @@
  *    boosted trees and a straight-line model. Everything that looks at the data
  *    (cut points, categories, middle values, when to stop) is fitted inside
  *    each fold, so nothing about a row leaks into the guess made for it.
- * 3. The winner is trained on all the training rows, then scored once on the
- *    rows held back. That same model is the one that makes predictions.
+ * 3. The winner is trained on all the training rows (on a very large table, the
+ *    one from step 2 is kept), then scored once on the rows held back. That same model is the one that makes predictions.
  *
  * No DOM and no worker here, so it runs in tests as it does in the browser.
  */
@@ -62,9 +62,18 @@ type Candidate = { name: string } & ({ kind: 'trees'; options: TreeOptions } | {
 const PATIENCE = 25;
 /** Straight-line models stop improving with more rows long before trees do. */
 const LINEAR_ROWS = 50_000;
+/** Past this many training rows, the tree model from the comparison is kept as it is: a last fit on 1 row in 7 more would double the wait and change little. */
+const REFIT_ROWS = 50_000;
+/** The most work the trees may do: rows × columns per tree × trees. About a minute on a laptop. */
+const MOST_WORK = 3e9;
 
-function candidates(rows: number, seed: number): Candidate[] {
-  const base: TreeOptions = { rounds: 400, learningRate: 0.1, leaves: 31, leafRows: 20, l2: 1, columnShare: 0.8, seed };
+function candidates(rows: number, columns: number, scores: number, seed: number): Candidate[] {
+  // Each tree of a wide table looks at about 30 columns, never fewer than one in four.
+  const columnShare = Math.min(0.8, Math.max(0.25, 30 / columns));
+  const work = rows * Math.max(1, columns * columnShare) * scores;
+  const rounds = Math.max(60, Math.min(400, Math.floor(MOST_WORK / work)));
+  // Fewer rounds than usual have to take bigger steps.
+  const base: TreeOptions = { rounds, learningRate: rounds < 200 ? 0.2 : 0.1, leaves: 31, leafRows: 20, l2: 1, columnShare, seed };
   const linear: Candidate[] = [1, 10, 100].map((l2) => ({ kind: 'linear', name: 'line', l2 }));
   if (rows > 10_000) return [{ kind: 'trees', name: 'trees', options: base }, linear[0]!];
   return [
@@ -118,11 +127,12 @@ export function train(table: Frame, target: string, task: Task, options: TrainOp
   const learnY = pick(allY, split.train);
 
   // ── Choose the kind of model, inside the training rows only ──
-  const tries = candidates(learn.rows, seed);
+  const tries = candidates(learn.rows, x.columns.length, scoresPerRow(objective), seed);
   const folds = learn.rows <= 10_000 ? 5 : 7;
   const foldsUsed = learn.rows <= 10_000 ? 5 : 1;
   const fold = stratifiedFolds(pick(strata, split.train), Int32Array.from(learnY.keys()), folds, seed + 1);
   const totals = tries.map(() => ({ loss: 0, rounds: 0 }));
+  let kept: Model | undefined;
   const steps = foldsUsed * tries.length;
   for (let f = 0; f < foldsUsed; f++) {
     const inner = rowsWhere(fold, (v) => v !== f);
@@ -139,10 +149,11 @@ export function train(table: Frame, target: string, task: Task, options: TrainOp
       const sum = totals[c]!;
       if (candidate.kind === 'trees') {
         const fit = fitTrees(innerBins, bins.features, innerY, objective, candidate.options, { binned: outerBins, y: outerY, patience: PATIENCE }, (r) =>
-          report(r / 200),
+          report(r / Math.min(200, candidate.options.rounds)),
         );
         sum.loss += fit.bestLoss / foldsUsed;
         sum.rounds += fit.bestRound / foldsUsed;
+        if (learn.rows > REFIT_ROWS && fit.bestRound > 0) kept = { kind: 'trees', encoder: bins, trees: fit.model, rounds: fit.bestRound, objective, labels };
       } else {
         linear ??= prepareLinear(innerX, innerY, seed);
         const model = fitLinear(linear.design, linear.encoder.features, linear.encoder.width, linear.y, objective, candidate.l2);
@@ -156,7 +167,9 @@ export function train(table: Frame, target: string, task: Task, options: TrainOp
   // ── Train the winner on every training row ──
   const winner = tries[best]!;
   let model: Model;
-  if (winner.kind === 'trees') {
+  if (winner.kind === 'trees' && kept) {
+    model = kept;
+  } else if (winner.kind === 'trees') {
     const encoder = BinEncoder.fit(learn);
     const rounds = Math.max(1, Math.round(totals[best]!.rounds));
     const { model: trees } = fitTrees(encoder.encode(learn), encoder.features, learnY, objective, { ...winner.options, rounds }, undefined, (r) =>
@@ -181,7 +194,7 @@ export function train(table: Frame, target: string, task: Task, options: TrainOp
 
   progress(0.92, 'Finding the columns that matter');
   const importance = measureImportance(model, testX, testY, seed, (part) => progress(0.92 + 0.07 * part, 'Finding the columns that matter'));
-  const leaks = findLeaks(learn, learnY, task, labels.length, fold);
+  const leaks = findLeaks(learn, learnY, task, labels.length, fold, foldsUsed);
   const twins = shareOfTwins(learn, learnY, testX, testY);
   progress(1, 'Done');
   return {
@@ -313,55 +326,58 @@ function plainScore(guesses: Predictions, y: Float64Array): number {
  * suspicious. Honest number columns often follow each other closely (a stone's
  * weight and its price), so numbers need stronger evidence than categories.
  */
-const LEAK: Record<Task, number> = { classification: 0.9, regression: 0.97 };
+const LEAK: Record<Task, number> = { classification: 0.85, regression: 0.97 };
 
 /**
  * Columns that on their own all but give the answer: often something filled in
  * after the fact, such as a refund date when predicting refunds. Each column is
- * cut into bins on most of the training rows and checked on the others.
+ * cut into bins on most of the training rows and checked on the others, fold by
+ * fold as in the comparison of models.
  */
-function findLeaks(frame: Frame, y: Float64Array, task: Task, classes: number, fold: Uint8Array): Trained['leaks'] {
-  const fit = rowsWhere(fold, (v) => v !== 0);
-  const check = rowsWhere(fold, (v) => v === 0);
-  const [fitY, checkY] = [pick(y, fit), pick(y, check)];
-  const average = fitY.reduce((a, b) => a + b, 0) / fitY.length;
-  const usual = task === 'classification' ? mostCommon(fitY, classes) : average;
-  // A share of the errors the simple guess makes; with very few of those it says nothing.
+function findLeaks(frame: Frame, y: Float64Array, task: Task, classes: number, fold: Uint8Array, folds: number): Trained['leaks'] {
+  const errors = new Float64Array(frame.columns.length);
   let usualErrors = 0;
-  for (const v of checkY) usualErrors += task === 'classification' ? (v === usual ? 0 : 1) : (v - usual) ** 2;
-  if (task === 'classification' ? usualErrors < 5 : usualErrors === 0) return [];
-  const out: Trained['leaks'] = [];
-  for (const column of frame.columns) {
-    const part: Frame = { rows: fit.length, columns: [take(column, fit)] };
-    const encoder = BinEncoder.fit(part);
-    const feature = encoder.features[0]!;
-    const bins = BinEncoder.size(feature);
-    const guess = new Float64Array(bins).fill(usual);
-    const fitBins = encoder.encode(part).bins[0]!;
-    if (task === 'classification') {
-      const counts = new Float64Array(bins * classes);
-      fitBins.forEach((b, i) => counts[b * classes + fitY[i]!]!++);
-      for (let b = 0; b < bins; b++) {
-        const row = counts.subarray(b * classes, (b + 1) * classes);
-        const most = Math.max(...row);
-        if (most > 0) guess[b] = row.indexOf(most);
-      }
-    } else {
-      const [sum, count] = [new Float64Array(bins), new Float64Array(bins)];
-      fitBins.forEach((b, i) => {
-        sum[b]! += fitY[i]!;
-        count[b]!++;
-      });
-      for (let b = 0; b < bins; b++) if (count[b]! > 0) guess[b] = sum[b]! / count[b]!;
-    }
-    let errors = 0;
-    encoder.encode({ rows: check.length, columns: [take(column, check)] }).bins[0]!.forEach((b, i) => {
-      errors += task === 'classification' ? (guess[b] === checkY[i] ? 0 : 1) : (guess[b]! - checkY[i]!) ** 2;
+  for (let f = 0; f < folds; f++) {
+    const [fit, check] = [rowsWhere(fold, (v) => v !== f), rowsWhere(fold, (v) => v === f)];
+    const [fitY, checkY] = [pick(y, fit), pick(y, check)];
+    const usual = task === 'classification' ? mostCommon(fitY, classes) : fitY.reduce((a, b) => a + b, 0) / fitY.length;
+    const miss = (guess: number, real: number) => (task === 'classification' ? Number(guess !== real) : (guess - real) ** 2);
+    for (const v of checkY) usualErrors += miss(usual, v);
+    frame.columns.forEach((column, c) => {
+      const part: Frame = { rows: fit.length, columns: [take(column, fit)] };
+      const encoder = BinEncoder.fit(part);
+      const guess = bestPerBin(encoder.encode(part).bins[0]!, BinEncoder.size(encoder.features[0]!), fitY, task === 'classification' ? classes : 0, usual);
+      encoder.encode({ rows: check.length, columns: [take(column, check)] }).bins[0]!.forEach((b, i) => (errors[c]! += miss(guess[b]!, checkY[i]!)));
     });
-    const strength = 1 - errors / usualErrors;
-    if (strength >= LEAK[task]) out.push({ column: column.name, strength });
   }
-  return out.sort((a, b) => b.strength - a.strength);
+  // How much of the simple guess's error the column removes. With only a handful of errors, that says nothing.
+  if (task === 'classification' ? usualErrors < 10 : usualErrors === 0) return [];
+  return frame.columns
+    .map((column, c) => ({ column: column.name, strength: 1 - errors[c]! / usualErrors }))
+    .filter((l) => l.strength >= LEAK[task])
+    .sort((a, b) => b.strength - a.strength);
+}
+
+/** The best single guess for each bin: its most common class, or with `classes` 0 its average. Empty bins get `usual`. */
+function bestPerBin(bins: Uint8Array, size: number, y: Float64Array, classes: number, usual: number): Float64Array {
+  const guess = new Float64Array(size).fill(usual);
+  if (classes) {
+    const counts = new Float64Array(size * classes);
+    bins.forEach((b, i) => counts[b * classes + y[i]!]!++);
+    for (let b = 0; b < size; b++) {
+      const row = counts.subarray(b * classes, (b + 1) * classes);
+      const most = Math.max(...row);
+      if (most > 0) guess[b] = row.indexOf(most);
+    }
+    return guess;
+  }
+  const [sum, count] = [new Float64Array(size), new Float64Array(size)];
+  bins.forEach((b, i) => {
+    sum[b]! += y[i]!;
+    count[b]!++;
+  });
+  for (let b = 0; b < size; b++) if (count[b]! > 0) guess[b] = sum[b]! / count[b]!;
+  return guess;
 }
 
 /** The share of test rows that also appear, value for value, in the training rows. */
