@@ -23,3 +23,13 @@ describe('numbers said wrong', () => {
     expect([showShare(1).text, showShare(0).text, showShare(0.994).text, showShare(1.31).text]).toEqual(['100%', '0%', '99%', '131%']);
   });
 });
+
+describe('cells read wrong', () => {
+  it('0,325 with a decimal comma is a third, not three hundred and twenty-five', () => {
+    const rows = Array.from({ length: 300 }, (_, i) => `${iso(2023, 0, 1 + i)};0,${i < 150 ? 325 : 450}`);
+    const model = modelOf(['Date;Rate', ...rows].join('\n'));
+    expect(model.value[0]).toBe(0.325);
+    // Beside plain points it can't be read, so it is left out and not taken for thousands.
+    expect(modelOf(csv([['Date', 'Rate'], ...Array.from({ length: 60 }, (_, i) => [iso(2023, 0, 1 + 7 * i), i === 9 ? '0,325' : '0.51'])])).value).not.toContain(325);
+  });
+});

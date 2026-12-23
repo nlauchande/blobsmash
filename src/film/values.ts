@@ -54,7 +54,7 @@ export function usesDecimalComma(cells: string[]): boolean {
   let point = 0;
   for (const cell of cells) {
     const digits = cell.replace(/[^\d.,]/g, '');
-    if (/^\d{1,3}(\.\d{3})+,\d+$/.test(digits) || /^\d+,\d{1,2}$/.test(digits)) comma++;
+    if (/^\d{1,3}(\.\d{3})+,\d+$/.test(digits) || /^\d+,\d{1,2}$/.test(digits) || /^0,\d+$/.test(digits)) comma++;
     else if (/^\d{1,3}(,\d{3})+\.\d+$/.test(digits) || /^\d+\.\d+$/.test(digits)) point++;
     // 1.234.567 can only be thousands.
     if (/^\d{1,3}(\.\d{3}){2,}$/.test(digits)) comma++;
@@ -92,8 +92,8 @@ export function parseNumber(raw: string, decimalComma = false): ParsedNumber | u
   const part = at < 0 ? '' : digits.slice(at + 1);
   if (part.includes(thousands!) || whole.includes(decimal!)) return undefined;
   if (whole.includes(thousands!)) {
-    // Thousands come in threes (or lakhs, 12,34,567); anything else isn't a number.
-    if (!/^\d{1,3}(?:[.,]\d{2,3})*[.,]\d{3}$/.test(whole)) return undefined;
+    // Thousands come in threes (or lakhs, 12,34,567) and never start with 0; anything else isn't a number.
+    if (!/^[1-9]\d{0,2}(?:[.,]\d{2,3})*[.,]\d{3}$/.test(whole)) return undefined;
     whole = whole.split(thousands!).join('');
   }
   digits = `${whole || '0'}${part ? `.${part}` : ''}`;
