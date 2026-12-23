@@ -8,7 +8,8 @@ Risk: routine
 The reference is github.com/duckdblabs/db-benchmark at the commit named in `bench/reference.json`.
 
 ## Decisions
-These were fixed and committed before the published runs were made.
+D1 to D10 were fixed and committed before the published runs were made, except the last sentence of D6. That and D11 came while they
+were being made, and neither looks at a timing.
 
 | # | Decision | Choice | Why |
 |---|---|---|---|
@@ -22,6 +23,7 @@ These were fixed and committed before the published runs were made.
 | D8 | Noise | A run starts only when other programs use under 3% of the CPU. It is discarded if they used over 5% during it, or the host took over 2%. Discarded runs stay in the raw file, marked, and are made again | The rule never looks at a timing |
 | D9 | Failures | A question that fails is reported as failed with its message, and leaves every average. It is asked once more, alone in a new browser, untimed. The next one starts in a new browser | A gap must not look like a result |
 | D10 | Right answers first | A timing counts only if its row count is equal and its checksums agree within 1e-6 (relative) in every engine, and at 1e7 with the reference's published ones | Polars holds the join values as 32-bit floats, as the reference loads them, so exact equality is not possible |
+| D11 | Known overlaps | Another job ran browsers without waiting its turn, twice. Every run overlapping those times (30 seconds wider on both sides) is excluded by the clock, listed on the page, kept in the raw file, and made again | The noise rule might miss a mild disturbance |
 
 ## Behaviour
 1. `node bench/generate.ts groupby|join <rows> <folder>` writes the CSV files.
@@ -52,7 +54,8 @@ Each one maps to a test in `tests/acceptance/0010-db-benchmark/`.
 | 4 | On a small table in DuckDB-WASM, every question gives the same answer as plain JavaScript, or the right row count and checksum | `queries.test.ts` "gives the right answer…" |
 | 5 | Rebuilding the report from the raw files gives exactly the committed page and charts | `report.test.ts` "is built from the raw runs" |
 | 6 | A changed timing changes the page; a wrong answer or a discarded run doesn't get in | `report.test.ts` |
-| 7 | The site's build and dependencies don't know about `bench/` | `site.test.ts` |
+| 7 | Every run that overlaps a known busy time is excluded, no other is, and the page lists them | `report.test.ts` "excludes every run…" |
+| 8 | The site's build and dependencies don't know about `bench/` | `site.test.ts` |
 
 ## Open questions
 See the pull request, "Open questions for the owner".

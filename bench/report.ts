@@ -178,8 +178,12 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
       const theirs = cell(engine, task, rows, question, run);
       return mine && theirs ? [mine.median / theirs.median] : [];
     });
-    return ratios.length ? { ratio: geomean(ratios), faster: ratios.filter((r) => r < 1).length, of: ratios.length } : undefined;
+    return ratios.length ? { ratio: geomean(ratios), low: Math.min(...ratios), high: Math.max(...ratios), faster: ratios.filter((r) => r < 1).length, of: ratios.length } : undefined;
   };
+
+  /** How far apart the runs of one question are: slowest over fastest, for the typical question. */
+  const spread = (task: Task) =>
+    median(ENGINES.flatMap((e) => reference.questions[task].flatMap(({ question }) => cell(e, task, biggest, question, 2) ?? [])).map((c) => c.high / c.low));
 
   const loaded = (engine: string) => kept.filter((r) => r.engine === engine).flatMap((r) => r.lines.filter((l) => l.event === 'loaded'));
   const only = (values: unknown[]) => {
@@ -200,13 +204,14 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
         : ratio <= 0.95
           ? `was **${times(1 / ratio)} times as fast** as ${NAMES[engine]}`
           : `took **about as long** as ${NAMES[engine]}`;
-    return `${verb}, faster on ${second.faster} of ${second.of}`;
+    return `${verb}; faster on ${second.faster} of ${second.of}, and by question its time was ${second.low.toFixed(2)} to ${second.high.toFixed(2)} times the other's`;
   };
   const headline = TASKS.map((task) => {
     const asked = reference.questions[task].length;
-    const failed = new Set(failures('blobsmash', task, biggest).map((l) => l.question)).size;
+    const which = [...new Set(failures('blobsmash', task, biggest).map((l) => l.question!))];
+    const failed = which.length;
     const finished =
-      failed === 0 ? `Blobsmash finished all ${asked} questions` : `Blobsmash **failed ${failed} of ${asked} questions**`;
+      failed === 0 ? `Blobsmash finished all ${asked} questions` : `Blobsmash **failed ${failed} of ${asked} questions** (${list(which)}): see [Failures](#failures)`;
     const lines = ['pandas', 'polars-1t', 'polars', 'duckdb-1t'].map((e) => `  - ${compare(e, task, biggest)}`);
     return failed === asked
       ? `- **${task}, ${sci(biggest)} rows:** ${finished}. There is nothing to compare.`
@@ -287,6 +292,13 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
   if (only(kept.map((r) => r.cpu)) !== machine.cpu) throw new Error('machine.json describes another machine');
   const boots = new Set(kept.map((r) => r.boot)).size;
 
+  const exclusionNote = excluded.length
+    ? `- **Exclusions:** ${exclusions.why}
+  Times: ${list(exclusions.windows.map((w) => `${w.from.slice(11, 19)} to ${w.to.slice(11, 19)} UTC`))}, widened by ${exclusions.margin_seconds} seconds on both sides. Runs removed:
+${excluded.map((r) => `  - ${NAMES[r.engine]}, ${r.task} ${sci(r.rows)}, started ${r.started.slice(11, 19)}${r.discarded ? ' (also over the noise limit)' : ''}`).join('\n')}
+`
+    : '';
+
   const page = `<!-- Written by bench/report.ts from bench/results/. Don't edit it by hand. -->
 # Blobsmash's engine on the H2O.ai db-benchmark
 
@@ -305,6 +317,9 @@ ${headline.join('\n')}
 Blobsmash runs on one thread. "Polars" is Polars as people get it, with ${threads('polars')} threads on this machine.
 "DuckDB, 1 thread" is the same version of the engine Blobsmash uses, running natively, so that
 line compares the engine with itself, in a browser tab and out of it.
+
+**Read small differences as no difference.** This is a shared virtual machine, and the slowest of a question's
+${repeats.join(' or ')} runs typically took ${spread('groupby').toFixed(2)} times as long as its fastest in groupby, ${spread('join').toFixed(2)} in join (${sci(biggest)} rows, second time).
 
 ${figure('groupby')}
 
@@ -363,16 +378,14 @@ memory-mapped file that its questions then read.
   at \`${reference.commit.slice(0, 10)}\`. pandas and Polars run its code line for line; DuckDB and Blobsmash run its SQL.
   The data is K = 1e2, no missing values, unsorted.
 - **Runs:** ${kept.length} kept (${list(repeats.map(String))} for each engine, task and size), ${discarded} discarded for noise,
-  ${excluded.length} excluded (see below). Each is a new process that
-  asks every question twice, in order. The engine, task and size with the fewest kept runs goes next.
+  ${excluded.length} excluded. Each is a new process that
+  asks every question twice, in order. The
+  engines took turns; later the engine, task and size with the fewest kept runs went next.
 - **Noise:** a run started only when other programs used under ${percent(rules.idle)} of the CPU for 3 seconds, and was
   discarded if they used over ${percent(rules.foreign)} during it or the host took over ${percent(rules.steal)}. In the kept runs the most
   was ${percent(Math.max(...kept.map((r) => r.foreign_cpu_share)))} and ${percent(Math.max(...kept.map((r) => r.steal_share)))}. The one-minute load average at the start of a run was
   ${Math.min(...kept.map((r) => r.load_average[0]!)).toFixed(2)} to ${Math.max(...kept.map((r) => r.load_average[0]!)).toFixed(2)}; it still counts the run before, which is why the rule uses CPU time instead.
-- **Exclusions:** ${exclusions.why}
-  Times: ${list(exclusions.windows.map((w) => `${w.from.slice(11, 19)} to ${w.to.slice(11, 19)} UTC`))}, widened by ${exclusions.margin_seconds} seconds on both sides. Runs removed:
-${excluded.map((r) => `  - ${NAMES[r.engine]}, ${r.task} ${sci(r.rows)}, started ${r.started.slice(11, 19)}${r.discarded ? ' (also over the noise limit)' : ''}`).join('\n')}
-- **Answers:** all ${checked.answers} answers were compared, ${checked.compared} different questions over both sizes. Row and column counts are equal
+${exclusionNote}- **Answers:** all ${checked.answers} answers were compared, ${checked.compared} different questions over both sizes. Row and column counts are equal
   and the reference's checksums agree within ${TOLERANCE} (relative) between all engines, and at 1e7 rows with
   the answers the reference publishes. Separate untimed runs also compared ${checked.prints} fingerprints, in which
   every value is weighted by every key of its row${fingerprints.some((r) => r.lines.some((l) => l.event === 'failed')) ? ' (Blobsmash’s failures above are missing there too)' : ''}.

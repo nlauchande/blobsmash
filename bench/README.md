@@ -47,6 +47,7 @@ top of `run.ts`.
 | `engines/blobsmash.ts` | Drives that page in Chromium |
 | `engines/run.py` | pandas, Polars and native DuckDB |
 | `run.ts` | Makes the runs: the order, waiting for quiet, measuring noise, time limits |
+| `exclusions.ts`, `results/exclusions.json` | Leaves out runs made while the machine is known to have been busy, by the clock. Empty its `windows` for a fresh set of runs |
 | `fingerprint.ts` | A stricter check that the engines' answers are the same |
 | `report.ts`, `chart.ts` | Write `RESULTS.md` and the charts from the raw runs |
 | `results/runs.jsonl` | Every run, one per line, discarded ones too |

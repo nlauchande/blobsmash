@@ -8,7 +8,8 @@ Keep this true. If the work drifts from the plan, update it in the same commit.
 3. One script for pandas, Polars and native DuckDB; one page and driver for Blobsmash.
 4. The runner: waiting for an idle machine, measuring noise, timeouts, raw results.
 5. A pilot run to find bugs, thrown away. Commit the rules. Then the published runs.
-6. The report and charts, written by a script. Acceptance tests. README.
+6. Exclude and remake runs that overlapped another job on the machine (`bench/exclusions.ts`).
+7. The report and charts, written by a script. Acceptance tests. README.
 
 ## Files touched
 - New: `bench/` (all of it), `tests/acceptance/0010-db-benchmark/`, this folder.
