@@ -77,8 +77,9 @@ export async function scoreReal(dir: string, name: keyof typeof SOURCES) {
   const subjects = cases.map((c) => ({ file: c.path, truth: files[c.path]!.subject, said: c.guess.subject ?? null }));
   const kinds = cases.flatMap((c) => {
     const truth = files[c.path]!.kinds.split(' ');
-    if (truth.length !== c.columns.length) throw new Error(`${c.path}: ${truth.length} answers for ${c.columns.length} columns`);
-    return c.columns.map((x, j) => ({ file: c.path, column: x.name, truth: truth[j]!, said: x.kind, right: truth[j]!.split('|').includes(x.kind) }));
+    // A row with too many cells adds a column with no name in the file; that counts as a mistake.
+    if (truth.length > c.columns.length) throw new Error(`${c.path}: ${truth.length} answers for ${c.columns.length} columns`);
+    return c.columns.map((x, j) => ({ file: c.path, column: x.name, truth: truth[j] ?? 'no such column', said: x.kind, right: (truth[j] ?? '').split('|').includes(x.kind) }));
   });
   const found = (await investigateJoins(bench.sql, cases)).map((j) => {
     const end = (e: { file: number; column: number }) => { const c = cases.find((x) => x.n === e.file)!; return `${c.path}:${c.columns[e.column]!.name}`; };
