@@ -14,6 +14,7 @@ Risk: routine
 | D4 | Old SQL | `lookupSql`, `compareSql` and `reconcileSql` stay as the reference; the new pair-based queries must give the same rows on small files | Keeps 0007's tests meaningful |
 | D5 | Keys that repeat in both files | When keys repeat on both sides, the number of result rows is worked out first. Over 50,000,000, the match is refused with the number and what to do | Matching two 10M-row files on a town would give trillions of pairs |
 | D6 | Big Excel files | Over 200,000 rows in all, the workbook is written a piece at a time in its own worker. The values are the same; text is stored in the cells instead of in a shared list | The writer used so far holds every cell in memory, which a report of several million-row sheets can't |
+| D7 | Reading Parquet in Match | A column of a row group is read in one go, and nothing read is cached. B's rows are read for several slices at once, up to 1,000,000 | Measured in Chromium on a 480 MB file: reading back 100 scattered rows made 12,272 small reads and took 16.2 s; now 11 reads and 4.8 s. Only Match changes this setting, not Filter rows |
 
 ## Behaviour
 1. Running a match builds the pairs table (D1), then shows the tiles from it. The status line
