@@ -610,7 +610,9 @@ export function makePainter() {
         const edge = along.length ? (above ? Math.min(...along) : Math.max(...along)) : plot.y(0);
         const y = clamp(above ? edge - size * 1.6 : edge + size * 0.4, s.plot.y, s.plot.y + s.plot.h - size * 1.3);
         const spot = { x, y, w, h: size * 1.25 };
-        if (place.taken.some((t) => spot.y < t.y + t.h && t.y < spot.y + spot.h && spot.x < t.x + t.w && t.x < spot.x + spot.w)) spot.y = clamp(place.taken[0]!.y + (above ? -1 : 1) * size * 1.35, s.plot.y, s.plot.y + s.plot.h - size * 1.3);
+        // Off the other name: past it on this line's own side, and on its far side when the chart ends there.
+        const covers = () => place.taken.some((t) => spot.y < t.y + t.h && t.y < spot.y + spot.h && spot.x < t.x + t.w && t.x < spot.x + spot.w);
+        for (const side of above ? [-1, 1] : [1, -1]) if (covers()) spot.y = clamp(place.taken[0]!.y + side * size * 1.35, s.plot.y, s.plot.y + s.plot.h - size * 1.3);
         place.taken.push(spot);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';

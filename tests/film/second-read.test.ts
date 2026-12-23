@@ -167,4 +167,11 @@ describe('on a phone', () => {
     expect(film.story).toBe('gap');
     for (const [W, H] of [[720, 1080], [1280, 720]] as const) for (const t of texts(film, 'turn', W, H)) expect(t.x + t.w, t.text).toBeLessThanOrEqual(W);
   });
+  it('two lines that lie low keep their names apart', () => {
+    const { film } = filmOf(csv([['Month', 'Branch', 'Sales'], ...months(24, (i) => ['Kwa', 'Zulu', 'Natal'].map((g) => [g, i < 12 ? 100 : 0]))]));
+    for (const [W, H] of [[720, 1080], [1280, 720]] as const) {
+      const [a, b] = texts(film, 'who', W, H).filter((t) => t.weight === 700);
+      expect(Math.abs(a!.y - b!.y)).toBeGreaterThan(a!.size);
+    }
+  });
 });
