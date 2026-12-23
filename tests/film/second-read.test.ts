@@ -175,3 +175,14 @@ describe('on a phone', () => {
     }
   });
 });
+
+it('a month pasted in twice is pointed out, as the film would call it a month apart', () => {
+  const r = rng(4);
+  const rows = Array.from({ length: 14 }, (_, i) => Array.from({ length: 12 }, (_, k) => [iso(2023, i, 1 + 2 * k), Math.round(8000 + 800 * r()) / 100])).flat();
+  const august = rows.filter((x) => String(x[0]).startsWith('2023-08'));
+  expect(modelOf(csv([['Date', 'Sales'], ...rows, ...august])).notes.join(' ')).toMatch(/12 rows are exact copies of another row, nearly all of them in August 2023/);
+  expect(modelOf(csv([['Date', 'Sales'], ...rows])).notes.join(' ')).not.toMatch(/exact cop/);
+  // Whole numbers repeat by themselves, a little in every month.
+  const votes = Array.from({ length: 300 }, (_, i) => [iso(2023, i % 14, 1 + (i % 5)), i % 3]);
+  expect(modelOf(csv([['Date', 'Votes'], ...votes])).notes.join(' ')).not.toMatch(/exact cop/);
+});

@@ -484,12 +484,18 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
   const seen = new Set<string>();
   let copies = 0;
   if (rows.length <= 200_000) {
+    const inPeriod = new Map<number, number>();
     for (const r of rows) {
       const key = grid[r]!.join('\u0001');
-      if (seen.has(key)) copies++;
-      else seen.add(key);
+      if (seen.has(key)) {
+        copies++;
+        inPeriod.set(period[r]!, (inPeriod.get(period[r]!) ?? 0) + 1);
+      } else seen.add(key);
     }
-    if (copies && noun === 'row' && columns.some((c) => c.kind === 'id')) notes.push(`${plural(copies, 'row')} ${copies === 1 ? 'is an exact copy' : 'are exact copies'} of another row. ${copies === 1 ? 'It was' : 'They were'} kept; check whether ${copies === 1 ? 'it belongs' : 'they belong'}.`);
+    // Without an ID, two rows may well be the same by chance, but not half a period and hardly any elsewhere.
+    const [worst, most] = [...inPeriod].reduce((m, x) => (x[1] > m[1] ? x : m), [-1, 0]);
+    const pasted = time !== undefined && worst >= 0 && most >= 3 && most >= copies * 0.8 && most >= rows.filter((r) => period[r] === worst).length * 0.3;
+    if (copies && noun === 'row' && (pasted || columns.some((c) => c.kind === 'id'))) notes.push(`${plural(copies, 'row')} ${copies === 1 ? 'is an exact copy' : 'are exact copies'} of another row${pasted ? `, nearly all of them in ${time!.labels[worst]}` : ''}. ${copies === 1 ? 'It was' : 'They were'} kept; check whether ${copies === 1 ? 'it belongs' : 'they belong'}.`);
   }
 
   // Keep only the rows used, closing the gaps.
