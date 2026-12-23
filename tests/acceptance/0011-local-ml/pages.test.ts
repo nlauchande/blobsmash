@@ -1,5 +1,5 @@
 // Acceptance tests for change 0011: the page, and where things load. Row 17 of spec.md.
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +19,10 @@ describe('learn page', () => {
     const accepts = [...page.matchAll(/<input[^>]*type="file"[^>]*accept="([^"]+)"/g)].map((m) => m[1]!.split(','));
     expect(accepts).toHaveLength(2);
     for (const accept of accepts) for (const ext of ['.csv', '.xlsx', '.parquet', '.json', '.jsonl']) expect(accept).toContain(ext);
-    expect(Object.keys(JSON.parse(read('package.json')).dependencies).sort()).toEqual(['@cantoo/pdf-lib', '@duckdb/duckdb-wasm', 'fflate', 'pdfjs-dist']);
+    // Its own code uses no npm package. The package.json list isn't pinned here, so other changes may add to it.
+    const sources = readdirSync(join(ROOT, 'src', 'learn')).filter((name) => name.endsWith('.ts'));
+    expect(sources.length).toBeGreaterThan(0);
+    for (const name of sources) expect(read('src', 'learn', name), name).not.toMatch(/^(?:import\s|export\s|\}).*['"][^.'"][^'"]*['"];?$|import\(\s*['"][^.'"]/m);
 
     const dir = mkdtempSync(join(tmpdir(), 'blobsmash-0011-'));
     try {
