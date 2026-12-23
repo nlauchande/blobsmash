@@ -18,6 +18,13 @@ Risk: routine
    file's columns, the operations each column can do, and the dates, numbers and words in the question.
    Our code then checks the line again from scratch. If it can't be read, or leaves something out, the
    model is asked once more. After that the page says "I didn't get that".
+   Some things our code settles without the model, because a small model gets them wrong:
+   - dates, and which comparison goes with a number or date ("over 50" is only ever `>`);
+   - "not" and "except": only the values said right after them are left out;
+   - "per city", "by month", "top 5": what to group by, and how many to show;
+   - a value or period the model skipped, when it can only mean one thing. The page says it added it;
+   - questions no plan can answer ("why", "predict", "delete", percentages, rates), which are turned
+     down at once.
 6. The page shows what it understood as a sentence, and as the same pickers, which can be changed. It
    lists anything in the question the plan makes no use of, and any value it corrected.
 7. On "Show the answer", our code turns the plan into SQL and DuckDB works it out. The answer can be
@@ -44,6 +51,7 @@ model which column holds a word the person typed. It never shows it a value they
 | Damaged part, or a wrong file from disk | Refused, with the reason |
 | New version of the site | The model stays: its cache is not one `src/sw.ts` clears |
 | Offline | Works once the page and the model have been used online |
+| First question after loading, on a processor | Slow, about a minute here with the smaller model: it reads the instructions first. Later ones are quicker |
 
 Not supported: conditions on a group's result ("cities with more than 10 orders"), sums across columns
 ("price times quantity"), several files, follow-up questions.
@@ -81,7 +89,13 @@ out (`held-out.ts`). Each expected plan is run in DuckDB and the rows are compar
 tables are **synthetic and by the same author as the code**, so they show how this does on questions its
 author can think of, not on real people's.
 
-**Results: not run yet.**
+**Results.** To be filled in from the final run.
+
+**Tuning on the development questions.** The model saw them in four rounds (v1, v3, v4, v5; v2 was
+started and killed before it gave results). Code and prompt changed after v1, v3 and v4, each time from
+a partial run of the development set. Before v5 the grammar's options for all 125 development questions
+were also read through by eye. v5 is what ships, apart from styling. The held-out questions played no
+part in any of this.
 
 **History of the held-out file.** It was first written before any model ran. It was edited once
 afterwards, when models had run on part of `dev.ts` and none had run on `held-out.ts`. The reason was
