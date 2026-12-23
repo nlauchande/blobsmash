@@ -3,14 +3,19 @@
  *
  *   node bench/run.ts --data <folder> --python <python> [--repeats 3] [--lock <file>]
  *                     [--rows 1e6,1e7] [--tasks groupby,join] [--engines blobsmash,...]
+ *                     [--resume]
  *   node bench/run.ts --verify ...   (same options: fingerprints, no timings)
  *
  * One run = one new process for one engine, task and size, on an otherwise idle
  * machine. The rules for waiting, timeouts and discarding are fixed here, in RULES,
  * and none of them looks at the timings.
+ *
+ * What is left to run is kept in a file beside the data. --lock takes that file lock
+ * (flock, exclusive, behind <file>.gate) for a few minutes of runs at a time, for a
+ * machine shared with other work; --resume carries on after a stop.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, rmdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
 import { cpus, loadavg, release, totalmem } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -29,6 +34,9 @@ export const RULES = {
   /** A run still going after this long is stopped and recorded as timed out. */
   timeout_seconds: 480,
 };
+/** Lets others have the lock once this many seconds of runs are done, for this long. */
+const HOLD_SECONDS = 270;
+const GAP_SECONDS = 90;
 
 type Task = 'groupby' | 'join';
 
@@ -69,13 +77,14 @@ async function idleMachine(): Promise<boolean> {
 const files = (task: Task, rows: number) =>
   (task === 'groupby' ? [`G1_${sci(rows)}_1e2_0_0`] : Object.values(joinNames(rows))).map((name) => `${name}.csv`);
 
-async function one(engine: string, task: Task, rows: number, options: Options) {
+/** Makes one run and records it. False if it has to be made again. */
+async function one({ engine, task, rows }: Job, options: Options): Promise<boolean> {
   const { script, args, env } = ENGINES[engine]!;
   // Read the files once so that every engine finds them in the page cache.
   spawnSync('cat', files(task, rows).map((f) => join(options.data, f)), { stdio: ['ignore', 'ignore', 'inherit'] });
   if (!options.verify && !(await idleMachine())) {
     console.log(`${engine} ${task} ${sci(rows)}: the machine is busy, not run`);
-    return;
+    return false;
   }
 
   // A control group counts the CPU time of the run and all its children, whoever starts them.
@@ -144,8 +153,14 @@ async function one(engine: string, task: Task, rows: number, options: Options) {
       (exit_code || signal ? `, exit ${exit_code ?? signal}` : '') +
       lines.filter((l) => l.event === 'failed').map((l) => `\n  failed: ${l.question}: ${l.error}`).join(''),
   );
+  return !run.discarded;
 }
 
+interface Job {
+  engine: string;
+  task: Task;
+  rows: number;
+}
 interface Options {
   data: string;
   python: string;
@@ -174,31 +189,46 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
       engines: { type: 'string', default: Object.keys(ENGINES).join(',') },
       lock: { type: 'string' },
       verify: { type: 'boolean', default: false },
-      one: { type: 'boolean', default: false },
+      resume: { type: 'boolean', default: false },
+      hold: { type: 'boolean', default: false },
       machine: { type: 'boolean', default: false },
     },
   });
   if (values.machine) {
     console.log(JSON.stringify(machine(), null, 2));
-  } else if (!values.data) {
-    throw new Error('--data <folder> is needed: where bench/generate.ts put the files');
-  } else if (values.one) {
-    await one(values.engines, values.tasks as Task, Number(values.rows), values as Options);
+    process.exit();
+  }
+  if (!values.data) throw new Error('--data <folder> is needed: where bench/generate.ts put the files');
+
+  const file = join(values.data, values.verify ? 'queue-verify.json' : 'queue.json');
+  const left = () => JSON.parse(readFileSync(file, 'utf8')) as Job[];
+  if (values.hold) {
+    const start = Date.now();
+    while (left().length && Date.now() - start < HOLD_SECONDS * 1000) {
+      const [job, ...rest] = left();
+      const done = await one(job!, values as Options);
+      writeFileSync(file, JSON.stringify(done ? rest : [...rest, job]));
+    }
   } else {
-    const engines = values.engines.split(',');
-    for (let repeat = 0; repeat < (values.verify ? 1 : Number(values.repeats)); repeat++) {
-      for (const rows of values.rows.split(',')) {
-        for (const task of values.tasks.split(',')) {
-          // A different engine goes first each time, so none always follows the same one.
-          const order = engines.map((_, i) => engines[(i + repeat) % engines.length]!);
-          for (const engine of order) {
-            const self = [process.execPath, import.meta.filename, '--one', '--data', values.data, '--python', values.python];
-            const command = [...self, '--rows', rows, '--tasks', task, '--engines', engine, ...(values.verify ? ['--verify'] : [])];
-            const locked = values.lock ? ['flock', '-x', values.lock, ...command] : command;
-            spawnSync(locked[0]!, locked.slice(1), { stdio: 'inherit' });
+    if (!values.resume) {
+      const engines = values.engines.split(',');
+      const jobs: Job[] = [];
+      for (let repeat = 0; repeat < (values.verify ? 1 : Number(values.repeats)); repeat++) {
+        for (const rows of values.rows.split(',').map(Number)) {
+          for (const task of values.tasks.split(',') as Task[]) {
+            // A different engine goes first each time, so none always follows the same one.
+            for (const i of engines.keys()) jobs.push({ engine: engines[(i + repeat) % engines.length]!, task, rows });
           }
         }
       }
+      writeFileSync(file, JSON.stringify(jobs));
+    }
+    const self = [process.execPath, import.meta.filename, '--hold', '--data', values.data, '--python', values.python, ...(values.verify ? ['--verify'] : [])];
+    const command = values.lock ? ['flock', `${values.lock}.gate`, 'flock', '-x', values.lock, ...self] : self;
+    while (left().length) {
+      const { status } = spawnSync(command[0]!, command.slice(1), { stdio: 'inherit' });
+      if (status) throw new Error(`Stopped with ${left().length} runs left (exit ${status}). Carry on with --resume.`);
+      if (values.lock && left().length) await sleep(GAP_SECONDS * 1000);
     }
   }
 }
