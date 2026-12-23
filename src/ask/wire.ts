@@ -11,7 +11,7 @@
  */
 import type { Column, Criterion, Op } from '../filter/query';
 import type { DatePhrase } from './dates';
-import { plain, type Fits } from './link';
+import { distance, nameWords, plain, stem, type Fits } from './link';
 import { DATE_OPS, type DateOp, type Mentions, type NumberOp } from './mentions';
 import { canCalc, GRAINS, type Calc, type Group, type Plan } from './plan';
 
@@ -55,12 +55,39 @@ function calcs(columns: Column[]): Map<string, Calc> {
 function groups(columns: AskColumn[]): Map<string, Group> {
   const out = new Map<string, Group>();
   for (const c of columns) {
-    if (c.unique) continue;
+    // Moments differ on every row, but not their days or months.
+    if (c.unique && c.family !== 'date') continue;
     if (c.family === 'date') for (const grain of GRAINS) out.set(`${grain}(${c.name})`, { column: c.name, grain });
     else out.set(c.name, { column: c.name });
   }
   return out;
 }
+
+/**
+ * The groups this question can mean. When it says "per city" or "by month" and
+ * the file has that, it means exactly that, and a plain list won't do.
+ */
+function groupsFor(columns: AskColumn[], offer: Offer): { groups: Map<string, Group>; asked: boolean } {
+  if (!offer.grouped) return { groups: new Map(), asked: false };
+  const all = groups(columns);
+  const named = new Set<string>();
+  for (const words of offer.per) {
+    // The first word that names a column decides: "each agent have" is about agents.
+    for (const word of words.split(/\s+/).map(stem)) {
+      const hits = columns.filter((c) => c.family !== 'number' && nameWords(c.name).some((n) => n === word || (n.length > 4 && distance(n, word, 1) <= 1)));
+      if (hits.length === 0) continue;
+      for (const c of hits) named.add(c.name);
+      break;
+    }
+  }
+  // "by channel and priority": whatever is named beside one that counts.
+  const picked = [...all].filter(([, g]) => (g.grain ? (offer.grain ? g.grain === offer.grain : named.has(g.column)) : named.has(g.column)));
+  if (picked.length === 0) return { groups: all, asked: false };
+  const said = new Set(offer.per.flatMap((w) => w.split(/\s+/)).map(stem));
+  const beside = [...all].filter(([, g]) => !g.grain && nameWords(g.column).some((n) => said.has(n)) && columnOf(columns, g.column)?.family !== 'number');
+  return { groups: new Map([...picked, ...beside]), asked: true };
+}
+const columnOf = (columns: AskColumn[], name: string) => columns.find((c) => c.name === name);
 
 const TEXT_OPS: Record<string, Op> = {
   '=': 'eq',
@@ -78,7 +105,7 @@ const RULES = `You turn a question about a table into one line of JSON. You neve
 
 "show": "rows" to list rows, or one calculation: count(*), count(distinct x), sum(x), avg(x), min(x), max(x).
 "by": groups for "per x", "by x", "each x", "which x has the most". Dates are grouped as year(x), quarter(x), month(x), week(x) or day(x).
-"where": conditions [column, operation, value]. Only what the question asks for. Copy values from the question. Dates use "in", "before", "after", "since", "until" or "between".
+"where": conditions [column, operation, value]. Only what the question asks for. Copy values from the question. Dates use "in", "before", "after", "since", "until" or "between". "not in" takes a list.
 "match": "any" when conditions are joined by "or", otherwise "all".
 "sort": for rows "column desc" or "column asc"; for groups "desc" or "asc"; else null.
 "limit": how many rows or groups, else null.
@@ -158,9 +185,12 @@ function textOps(offer: Offer): { whole: string[]; some: string[] } {
   };
 }
 
+/** A value said right after "not" is only ever left out. */
+const allows = (offer: Offer, op: string, value: string) => op === '!=' || op === 'not contains' || op === 'not in' || !offer.without.has(value);
+
 /** Limits: small whole numbers from the question, and 1 for "which … most". */
-const limits = (offer: Offer) => [
-  ...new Set([...(offer.single ? [1] : []), ...offer.numbers.map((n) => n.value).filter((n) => Number.isInteger(n) && n > 0 && n <= 1000)]),
+const limits = (offer: Offer) => offer.cut !== undefined ? [offer.cut] : [
+  ...new Set([...(offer.single ? [1] : []), ...offer.numbers.filter((n) => n.ops.length !== 1 && Number.isInteger(n.value) && n.value > 0 && n.value <= 1000).map((n) => n.value)]),
 ];
 
 export function buildGrammar(columns: AskColumn[], offer: Offer): string {
@@ -183,10 +213,19 @@ export function buildGrammar(columns: AskColumn[], offer: Offer): string {
     switch (c.family) {
       case 'text': {
         const { whole, some } = textValues(c, offer);
-        if (whole.length > 0) options.push(`${jsonAnyOf(ops.whole)} "," ${jsonAnyOf(whole)}`);
-        if (whole.length > 1) options.push(`"\\"in\\",[" w${i} ("," w${i}){1,${MAX_LIST - 1}} "]"`);
-        if (whole.length > 1) rules.push(`w${i} ::= ${jsonAnyOf(whole)}`);
-        if (some.length > 0) options.push(`${jsonAnyOf(ops.some)} "," ${jsonAnyOf(some)}`);
+        // Each value with the comparisons it can have: "not in Porto" is never "=".
+        for (const op of ops.whole) {
+          const fit = whole.filter((v) => allows(offer, op, v));
+          if (fit.length > 0) options.push(`${lit(`${quoted(op)},`)} ${jsonAnyOf(fit)}`);
+          if (fit.length < 2) continue;
+          const w = `w${i}${op === '=' ? 'in' : 'out'}`;
+          rules.push(`${w} ::= ${jsonAnyOf(fit)}`);
+          options.push(`${lit(`${quoted(op === '=' ? 'in' : 'not in')},[`)} ${w} ("," ${w}){1,${MAX_LIST - 1}} "]"`);
+        }
+        for (const op of ops.some) {
+          const fit = some.filter((v) => allows(offer, op, v));
+          if (fit.length > 0) options.push(`${lit(`${quoted(op)},`)} ${jsonAnyOf(fit)}`);
+        }
         options = orNone(options, ['empty', 'not empty']);
         break;
       }
@@ -209,17 +248,18 @@ export function buildGrammar(columns: AskColumn[], offer: Offer): string {
 
   const orders = columns.flatMap((c) => [`${c.name} desc`, `${c.name} asc`]);
   const cuts = limits(offer).map(String);
-  const by = offer.grouped ? [...groups(columns).keys()] : [];
+  const { groups: can, asked } = groupsFor(columns, offer);
+  const by = [...can.keys()];
   return [
-    `root ::= "{\\"show\\":" (cannot | rows${offer.calculated ? ' | calc' : ''})`,
+    `root ::= "{\\"show\\":" (cannot${asked ? '' : ' | rows'}${offer.calculated ? ' | calc' : ''})`,
     'cannot ::= "\\"cannot\\"}"',
     `rows ::= "\\"rows\\"" where ",\\"sort\\":" ("null" | ${jsonAnyOf(orders)}) limit "}"`,
-    ...(offer.calculated ? [`calc ::= ${jsonAnyOf(calcs(columns).keys())} ",\\"by\\":[" ${by.length > 0 ? '(group ("," group)?)? ' : ''}"]" where ",\\"sort\\":" ("null" | "\\"desc\\"" | "\\"asc\\"") limit "}"`] : []),
+    ...(offer.calculated ? [`calc ::= ${jsonAnyOf(calcs(columns).keys())} ",\\"by\\":[" ${by.length > 0 ? asked ? 'group ("," group)? ' : '(group ("," group)?)? ' : ''}"]" where ",\\"sort\\":" ("null" | "\\"desc\\"" | "\\"asc\\"") limit "}"`] : []),
     ...(by.length > 0 ? [`group ::= ${jsonAnyOf(by)}`] : []),
     conditions.length > 0
       ? `where ::= ",\\"where\\":[" ("]" | cond "]" | cond ("," cond){1,${MAX_CONDITIONS - 1}} "],\\"match\\":" ("\\"all\\"" | "\\"any\\""))`
       : 'where ::= ",\\"where\\":[]"',
-    `limit ::= ",\\"limit\\":" ("null"${cuts.length > 0 ? ` | ${anyOf(cuts)}` : ''})`,
+    `limit ::= ",\\"limit\\":" ${offer.cut !== undefined ? anyOf(cuts) : `("null"${cuts.length > 0 ? ` | ${anyOf(cuts)}` : ''})`}`,
     ...rules,
   ].join('\n');
 }
@@ -253,7 +293,7 @@ export function dateCriterion(column: Column, op: DateOp | 'between', from: stri
   }
 }
 
-function readCondition(raw: unknown, columns: AskColumn[], mentions: Offer, used: Set<DatePhrase>): Criterion {
+function readCondition(raw: unknown, columns: AskColumn[], mentions: Offer, used: Set<DatePhrase>): Criterion | Criterion[] {
   if (!Array.isArray(raw)) throw new Unreadable('A condition is not a list.');
   const [name, op, value] = raw as [unknown, unknown, unknown];
   const column = columns.find((c) => c.name === name);
@@ -300,13 +340,15 @@ function readCondition(raw: unknown, columns: AskColumn[], mentions: Offer, used
     case 'text': {
       const { whole, some } = textValues(column, mentions);
       const ops = textOps(mentions);
-      if (op !== 'in' && ![...ops.whole, ...ops.some].includes(String(op))) throw bad();
+      const list = op === 'in' || (op === 'not in' && mentions.negated);
+      if (!list && ![...ops.whole, ...ops.some].includes(String(op))) throw bad();
       const typed = (v: unknown) => {
-        if (typeof v !== 'string' || !(op === 'in' || ops.whole.includes(String(op)) ? whole : some).includes(v)) throw bad();
+        if (typeof v !== 'string' || !(list || ops.whole.includes(String(op)) ? whole : some).includes(v) || !allows(mentions, String(op), v)) throw bad();
         return v;
       };
-      if (op === 'in' && Array.isArray(value) && value.length > 0) {
+      if (list && Array.isArray(value) && value.length > 0) {
         const values = [...new Set(value.map(typed))];
+        if (op === 'not in') return values.map((v) => ({ column: column.name, op: 'neq', value: v }));
         return { column: column.name, op: values.length === 1 ? 'eq' : 'in', value: values.join(', ') };
       }
       const known = TEXT_OPS[String(op)];
@@ -333,9 +375,9 @@ export function readPlan(reply: string, columns: AskColumn[], mentions: Offer): 
 
     const by: Group[] = [];
     if (calc) {
-      const known = groups(columns);
+      const known = groupsFor(columns, mentions).groups;
       for (const g of Array.isArray(raw.by) ? raw.by : []) {
-        const group = mentions.grouped ? known.get(String(g)) : undefined;
+        const group = known.get(String(g));
         if (!group) throw new Unreadable(`Can’t group by “${String(g)}”.`);
         if (!by.some((x) => x.column === group.column && x.grain === group.grain)) by.push(group);
       }
@@ -346,8 +388,9 @@ export function readPlan(reply: string, columns: AskColumn[], mentions: Offer): 
     const used = new Set<DatePhrase>();
     const where: Criterion[] = [];
     for (const c of raw.where) {
-      const criterion = readCondition(c, columns, mentions, used);
-      if (!where.some((w) => JSON.stringify(w) === JSON.stringify(criterion))) where.push(criterion);
+      for (const criterion of [readCondition(c, columns, mentions, used)].flat()) {
+        if (!where.some((w) => JSON.stringify(w) === JSON.stringify(criterion))) where.push(criterion);
+      }
     }
 
     let sort: Plan['sort'];
@@ -366,7 +409,9 @@ export function readPlan(reply: string, columns: AskColumn[], mentions: Offer): 
       limit = raw.limit as number;
     }
 
-    const plan: Plan = { where, match: raw.match === 'any' ? 'any' : 'all', by, ...(calc ? { calc } : {}) };
+    // "not in Porto or Faro" leaves out both, whatever joins them.
+    const onlyOut = where.length > 0 && where.every((c) => c.op === 'neq' || c.op === 'not_contains');
+    const plan: Plan = { where, match: raw.match === 'any' && !onlyOut ? 'any' : 'all', by, ...(calc ? { calc } : {}) };
     // One number has nothing to sort or cut short.
     if (sort && (!calc || by.length > 0)) plan.sort = sort;
     if (limit !== undefined && (!calc || by.length > 0)) plan.limit = limit;
@@ -387,8 +432,8 @@ export function unused(plan: Plan, usedDates: DatePhrase[], mentions: Offer): st
   const dates = mentions.dates.filter((d) => !usedDates.includes(d) && !(/^\d{4}$/.test(d.text) && numbers.has(Number(d.text))));
   const years = new Set(mentions.dates.map((d) => d.text));
   const words = ` ${plain(text)} `;
-  const names = new Set([...plan.by.map((g) => g.column), plan.calc?.column, plan.sort?.column, ...plan.where.map((c) => c.column)].map((n) => plain(n ?? '')));
-  const values = [...new Set([...mentions.fits.values()].flatMap((f) => f.sure))].filter((v) => !words.includes(` ${plain(v)} `) && !names.has(plain(v)));
+  const names = new Set([...plan.by.map((g) => g.column), plan.calc?.column, plan.sort?.column, ...plan.where.map((c) => c.column)].flatMap((n) => nameWords(n ?? '')));
+  const values = [...new Set([...mentions.fits.values()].flatMap((f) => f.sure))].filter((v) => !words.includes(` ${plain(v)} `) && !plain(v).split(' ').every((w) => names.has(stem(w))));
   // "South" says nothing more once "South East" is on the list.
   const longest = values.filter((v) => !values.some((o) => o !== v && ` ${plain(o)} `.includes(` ${plain(v)} `)));
   return [
@@ -404,7 +449,7 @@ export function unused(plan: Plan, usedDates: DatePhrase[], mentions: Offer): st
  * the file has exactly one date column. The person is told about each.
  */
 export function fillIn(plan: Plan, usedDates: DatePhrase[], columns: AskColumn[], mentions: Offer): { plan: Plan; dates: DatePhrase[]; notes: string[] } {
-  if (mentions.negated || (plan.match === 'any' && plan.where.length > 1)) return { plan, dates: usedDates, notes: [] };
+  if (plan.match === 'any' && plan.where.length > 1) return { plan, dates: usedDates, notes: [] };
   const notes: string[] = [];
   const where = plan.where.map((c) => ({ ...c }));
   const dates = [...usedDates];
@@ -413,7 +458,10 @@ export function fillIn(plan: Plan, usedDates: DatePhrase[], columns: AskColumn[]
     const homes = [...mentions.fits].filter(([, f]) => f.sure.includes(text)).map(([name]) => name);
     if (homes.length !== 1 || text.includes(',')) continue;
     const there = where.filter((c) => c.column === homes[0]);
-    if (there.length === 0) where.push({ column: homes[0]!, op: 'eq', value: text });
+    if (mentions.without.has(text)) where.push({ column: homes[0]!, op: 'neq', value: text });
+    // There is a "not" somewhere, and it could be about this.
+    else if (mentions.negated) continue;
+    else if (there.length === 0) where.push({ column: homes[0]!, op: 'eq', value: text });
     else if (there.length === 1 && (there[0]!.op === 'eq' || there[0]!.op === 'in') && !there[0]!.value.includes(text)) {
       Object.assign(there[0]!, { op: 'in', value: `${there[0]!.value}, ${text}` });
     } else continue;
@@ -423,7 +471,7 @@ export function fillIn(plan: Plan, usedDates: DatePhrase[], columns: AskColumn[]
   const missing = mentions.dates.filter((d) => left.includes(d.text));
   const [date] = missing;
   const ops = date && mentions.dateOps.get(date);
-  if (date && missing.length === 1 && mentions.dates.length === 1 && ops?.length === 1 && days.length === 1 && !where.some((c) => c.column === days[0]!.name)) {
+  if (date && !mentions.negated && missing.length === 1 && mentions.dates.length === 1 && ops?.length === 1 && days.length === 1 && !where.some((c) => c.column === days[0]!.name)) {
     where.push(dateCriterion(days[0]!, ops[0]!, date.from, date.to));
     dates.push(date);
     notes.push(`Added “${date.text}” in ${days[0]!.name}, because your question says it.`);

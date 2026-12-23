@@ -17,7 +17,7 @@ const data: Record<string, string[]> = { 'order "id"': ['A1', 'A2'], city: ['Lis
 const valuesOf = async (column: string) => ({ values: data[column] ?? [], all: true });
 const offer = async (q: string) => {
   const m = findMentions(q, TODAY);
-  return { ...m, fits: await fitWords(m.spans, columns, valuesOf, [...m.dates, ...m.numbers].map((x) => x.text)) };
+  return { ...m, fits: await fitWords(m.spans, columns, valuesOf, [...m.dates, ...m.numbers].map((x) => x.text), m.named) };
 };
 const line = (x: object) => JSON.stringify({ show: 'rows', where: [], sort: null, limit: null, ...x });
 
@@ -144,8 +144,26 @@ describe('what code settles without the model', () => {
     expect(got.notes.filter((n) => n.startsWith('Added'))).toHaveLength(2);
   });
 
-  it('adds nothing when the question leaves something out', async () => {
-    const got = await interpret('orders not in Porto', columns, TODAY, { complete: async () => line({}), valuesOf });
+  it('leaves out what is said after "not", and never the other way round', async () => {
+    const reply = line({ where: [['city', 'not in', ['Lisbon', 'Porto']]], match: 'any' });
+    const got = await interpret('orders not in Lisbon or Porto', columns, TODAY, { complete: async () => reply, valuesOf });
+    expect(got).toMatchObject({ kind: 'plan', plan: { match: 'all', where: [{ op: 'neq', value: 'Lisbon' }, { op: 'neq', value: 'Porto' }] } });
+    expect(readPlan(line({ where: [['city', '=', 'Porto']] }), columns, await offer('orders not in Porto'))).toMatchObject({ kind: 'unreadable' });
+  });
+
+  it('groups by what the question names, and takes "top 5" as how many', async () => {
+    const byCity = buildGrammar(columns, await offer('total amount per city'));
+    expect(byCity).toContain('group ::= ("\\"city\\"")');
+    expect(byCity).not.toContain('| rows');
+    expect(buildGrammar(columns, await offer('orders each week'))).toContain('group ::= ("\\"week(day)\\"")');
+    const top = buildGrammar(columns, await offer('top 5 city by total amount'));
+    expect(top).toContain('group ::= ("\\"city\\"")');
+    expect(top).toMatch(/limit ::= .*\("5"\)$/m);
+    expect(top).not.toMatch(/ncmp ::= \("/);
+  });
+
+  it('adds nothing when the "not" could be about something else', async () => {
+    const got = await interpret('Porto orders we did not cancel', columns, TODAY, { complete: async () => line({}), valuesOf });
     expect(got).toMatchObject({ kind: 'plan', plan: { where: [] }, unused: ['Porto'] });
   });
 

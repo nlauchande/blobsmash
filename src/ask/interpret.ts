@@ -36,7 +36,7 @@ const longDate = (day: string) =>
 export async function interpret(question: string, columns: AskColumn[], today: string, tools: Tools): Promise<Interpreted> {
   if (beyond(question, columns.map((c) => c.name))) return { kind: 'cannot', byRule: true };
   const found = findMentions(question, today);
-  const mentions = { ...found, fits: await fitWords(found.spans, columns, tools.valuesOf, [...found.dates, ...found.numbers].map((m) => m.text)) };
+  const mentions = { ...found, fits: await fitWords(found.spans, columns, tools.valuesOf, [...found.dates, ...found.numbers].map((m) => m.text), found.named) };
   const messages = buildMessages(question, columns);
   const grammar = buildGrammar(columns, mentions);
   const read = (reply: string): Reading => {

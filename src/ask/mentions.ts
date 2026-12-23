@@ -38,6 +38,16 @@ export interface Mentions {
   grouped: boolean;
   /** The question may want something worked out, not just rows. */
   calculated: boolean;
+  /** Values said right after "not", "except" and the like: "not in Porto or Faro" has two. */
+  without: Set<string>;
+  /** Words said as if they were a value, so worth offering even when no row has them. */
+  named: Set<string>;
+  /** What stands after "per", "by", "each", or "which" with "most": up to three words each. */
+  per: string[];
+  /** "per week", "monthly". */
+  grain?: 'day' | 'week' | 'month' | 'quarter' | 'year';
+  /** "top 5", "the ten newest": only ever how many to show. */
+  cut?: number;
   /** The question talks about how a word starts or ends. */
   edges: boolean;
 }
@@ -51,8 +61,59 @@ const CALCULATED = [
   'spend', 'spent', 'spending', 'headcount', 'overall', 'altogether', 'combined', 'range',
 ];
 
+const NOT_JUST_BEFORE =
+  /(\b(not|no|non|never|without|except(ing)?|exclud(e|es|ing)|ignor(e|es|ing)|other than|besides|apart from|aside from|outside( of)?|minus|but)|n['’]t)(\s+(for|in|at|from|by|the|a|an|any|\w+ing|\w+ed))*\s*$/i;
+
+/** Whether "not" and the like goes with this value, also further down a list. */
+function isWithout(question: string, value: string): boolean {
+  let before = question.slice(0, question.indexOf(value));
+  for (let i = 0; i < 5; i++) {
+    if (NOT_JUST_BEFORE.test(before)) return true;
+    const list = /^([\s\S]*?)\S+(\s*,(\s*(and|or|nor))?|\s+(and|or|nor))\s*$/i.exec(before);
+    if (!list) return false;
+    before = list[1]!;
+  }
+  return false;
+}
+
+const LIKE_A_VALUE = /\b(in|from|for|with|called|named|about|like|mention(s|ing|ed)?|contain(s|ing)?|includ(es|ing)|says?|saying)\s+(the\s+)?$/i;
+function isNamed(question: string, value: string): boolean {
+  const at = question.indexOf(value);
+  const before = question.slice(0, at);
+  if (/["“”'‘]$/.test(before)) return true;
+  // A capital in the middle of a sentence, as in "orders Paris sent".
+  if (/^\p{Lu}/u.test(value) && /\S/.test(before) && !/[.!?]\s*$/.test(before)) return true;
+  return LIKE_A_VALUE.test(before) || (/\d/.test(value) && /[a-z]/i.test(value));
+}
+
+const GRAIN = /\b(?:per|by|each|every)\s+(day|week|month|quarter|year)\b|\b(daily|weekly|monthly|quarterly|yearly|annual(?:ly)?)\b/i;
+const GRAIN_WORD: Record<string, NonNullable<Mentions['grain']>> = { daily: 'day', weekly: 'week', monthly: 'month', quarterly: 'quarter', yearly: 'year', annual: 'year', annually: 'year' };
+function findPer(question: string): Pick<Mentions, 'per' | 'grain'> {
+  const per: string[] = [];
+  const next = (from: number) => question.slice(from).match(/^\s*((?:[\w'’-]+\s*){1,3})/)?.[1]?.trim();
+  const most = /\b(most|fewest|least|highest|lowest|best|worst|biggest|largest|smallest)\b/i.test(question);
+  for (const m of question.matchAll(/\b(per|by|each|every|across|which|what)\b/gi)) {
+    const word = m[1]!.toLowerCase();
+    if ((word === 'which' || word === 'what') && !most) continue;
+    if (word === 'by' && /\b(sort(ed)?|order(ed)?|rank(ed)?)\s*$/i.test(question.slice(0, m.index))) continue;
+    // "per day excluding bots" is about days, not bots.
+    const words = next(m.index + m[0].length)?.replace(/\s*\b(excluding|except|without|not|in|on|at|for|from|with|where|this|last|since|over|under|before|after|between|do|does|did|is|are|has|have|had|was|were|the)\b.*$/i, '');
+    if (words) per.push(words);
+  }
+  const top = /\b(?:top|bottom)\s+(?:\w+\s+)??(?=[a-z])/i.exec(question);
+  if (top) per.push(next(top.index + top[0].length) ?? '');
+  const g = GRAIN.exec(question);
+  const word = (g?.[1] ?? g?.[2])?.toLowerCase();
+  const grain = word === undefined ? undefined : (GRAIN_WORD[word] ?? (word as Mentions['grain']));
+  return { per: per.filter(Boolean), ...(grain ? { grain } : {}) };
+}
+
 /** What stands just before and after a number says how it is compared. Nothing certain: anything goes. */
+const isCut = (before: string, after: string) =>
+  /\b(top|bottom|first|last|[a-z]{3,}est)\s*$/.test(before) || /^\s+(most|least|(?!interest|forest|request)[a-z]{3,}est)\b(?!\s+than)/.test(after);
+
 function numberOps(before: string, after: string, negated: boolean): NumberOp[] {
+  if (isCut(before, after)) return [];
   if (/^\s*(\w+\s+)?(or|and)\s+(more|up|above|over|higher|bigger|greater|larger|longer|older|later|upwards?)\b|^\s*(\+|plus\b)/.test(after)) return ['>='];
   if (/^\s*(\w+\s+)?(or|and)\s+(less|lower|below|under|fewer|smaller|cheaper|shorter|younger|down)\b/.test(after)) return ['<='];
   if (/\b(at least|no (less|fewer) than|not (less|fewer) than|minimum( of)?|>=)\s*\S?$/.test(before)) return ['>='];
@@ -71,14 +132,15 @@ function dateOps(before: string, negated: boolean): DateOp[] {
   if (/\b(until|till|up to|through)\s*$/.test(b)) return ['until'];
   if (/\b(after|later than|newer than)\s*$/.test(b)) return ['after'];
   // "not seen since March" is about the time before it.
-  if (/\b(since|from|starting)\s*$/.test(b)) return negated ? ['since', 'before', 'until'] : ['since'];
+  if (/\bfrom\s*$/.test(b)) return ['in', 'since'];
+  if (/\b(since|starting)\s*$/.test(b)) return negated ? ['since', 'before', 'until'] : ['since'];
   if (/\bby\s*$/.test(b)) return ['until', 'before', 'in'];
   return ['in'];
 }
 
 /** What no plan can do, said so plainly that no model is needed to see it. */
 const BEYOND =
-  /^\s*(please\s+|can you\s+|could you\s+)?(delete|remove|erase|update|change|edit|fix|write|send|email|draft|translate|rename|replace)\b|\bwhy\b|\b(predict|forecast)\w*\b|\bpercent(age)?s?\b|%|\bshould (i|we|they|he|she)\b/i;
+  /^\s*(please\s+|can you\s+|could you\s+)?(delete|remove|erase|update|change|edit|fix|write|send|email|draft|translate|rename|replace)\b|\bwhy\b|\b(predict|forecast)\w*\b|\bpercent(age)?s?\b|%|\b(rate|ratio)\b|\bshould (i|we|they|he|she)\b/i;
 export const beyond = (question: string, names: string[]): boolean => {
   const word = BEYOND.exec(question)?.[0].trim().toLowerCase();
   return word !== undefined && !names.some((n) => n.toLowerCase().includes(word));
@@ -144,7 +206,7 @@ export function findSpans(question: string): string[] {
   // Punctuation ends a value: "Lisbon, Porto and Faro" is three of them.
   const parts = question.replace(/["“”]/g, ' ').split(/[,;:?!()]+(?=\s|$)|\.(?=\s|$)|\s[-–—]\s/);
   const runs: string[][] = parts.map((p) => p.split(/\s+/).filter(Boolean));
-  const edge = (word: string) => STOP.has(word);
+  const edge = (word: string) => STOP.has(word) || word === 'I' || /^I['’]/.test(word);
   for (let n = 1; n <= MAX_WORDS; n++) {
     for (const words of runs) {
       for (let i = 0; i + n <= words.length; i++) {
@@ -166,18 +228,26 @@ export function findMentions(question: string, today: string): Mentions {
   // "last" in "last quarter" asks for nothing.
   const rest = dates.reduce((q, d) => q.slice(0, d.start) + ' '.repeat(d.end - d.start) + q.slice(d.end), question);
   const grouped = GROUPED.test(rest);
+  const numbers = findNumbers(question, dates, negated);
+  const spans = findSpans(question);
+  const cut = numbers.find((n) => n.ops.length === 0)?.value;
   const words = rest.toLowerCase().match(/[a-z]+/g) ?? [];
   // "avrage" and "totl" count too.
   const calculated = grouped || words.some((w) => CALCULATED.some((c) => w === c || (c.length > 4 && distance(w, c, 1) <= 1)));
   return {
     dates,
     dateOps: new Map(dates.map((d) => [d, dateOps(question.slice(0, d.start).toLowerCase(), negated)])),
-    numbers: findNumbers(question, dates, negated),
-    spans: findSpans(question),
+    numbers,
+    spans,
     blanks: BLANKS.test(question),
-    single: SINGLE.test(rest),
+    // "lowest first" is an order, not one row.
+    single: SINGLE.test(rest.replace(/\b\w+ first\b/gi, ' ')),
     negated,
     grouped,
+    without: new Set(spans.filter((s) => isWithout(question, s))),
+    named: new Set(spans.filter((s) => isNamed(question, s))),
+    ...findPer(rest),
+    ...(cut === undefined ? {} : { cut }),
     calculated,
     edges: /\b(start|begin|end)(s|ing|ning)?\b/i.test(question),
   };
