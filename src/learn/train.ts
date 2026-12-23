@@ -62,16 +62,20 @@ type Candidate = { name: string } & ({ kind: 'trees'; options: TreeOptions } | {
 const PATIENCE = 25;
 /** Straight-line models stop improving with more rows long before trees do. */
 const LINEAR_ROWS = 50_000;
-/** Past this many training rows, the tree model from the comparison is kept as it is: a last fit on 1 row in 7 more would double the wait and change little. */
-const REFIT_ROWS = 50_000;
-/** The most work the trees may do: rows × columns per tree × trees. About a minute on a laptop. */
-const MOST_WORK = 3e9;
+/**
+ * The most work the trees may do in one fit: rows × columns per tree × trees.
+ * About a minute. When a table comes near it, the tree model from the
+ * comparison is kept as it is: a last fit on 1 row in 7 more would double the
+ * wait and change little.
+ */
+const MOST_WORK = 2e9;
+const MOST_ROUNDS = 400;
 
 function candidates(rows: number, columns: number, scores: number, seed: number): Candidate[] {
   // Each tree of a wide table looks at about 30 columns, never fewer than one in four.
   const columnShare = Math.min(0.8, Math.max(0.25, 30 / columns));
   const work = rows * Math.max(1, columns * columnShare) * scores;
-  const rounds = Math.max(60, Math.min(400, Math.floor(MOST_WORK / work)));
+  const rounds = Math.max(60, Math.min(MOST_ROUNDS, Math.floor(MOST_WORK / work)));
   // Fewer rounds than usual have to take bigger steps.
   const base: TreeOptions = { rounds, learningRate: rounds < 200 ? 0.2 : 0.1, leaves: 31, leafRows: 20, l2: 1, columnShare, seed };
   const linear: Candidate[] = [1, 10, 100].map((l2) => ({ kind: 'linear', name: 'line', l2 }));
@@ -153,7 +157,7 @@ export function train(table: Frame, target: string, task: Task, options: TrainOp
         );
         sum.loss += fit.bestLoss / foldsUsed;
         sum.rounds += fit.bestRound / foldsUsed;
-        if (learn.rows > REFIT_ROWS && fit.bestRound > 0) kept = { kind: 'trees', encoder: bins, trees: fit.model, rounds: fit.bestRound, objective, labels };
+        if (candidate.options.rounds < MOST_ROUNDS && fit.bestRound > 0) kept = { kind: 'trees', encoder: bins, trees: fit.model, rounds: fit.bestRound, objective, labels };
       } else {
         linear ??= prepareLinear(innerX, innerY, seed);
         const model = fitLinear(linear.design, linear.encoder.features, linear.encoder.width, linear.y, objective, candidate.l2);

@@ -52,8 +52,8 @@ data; it is only held in their tab.
    runs on the page's own thread.
 9. A fifth of the rows is held back. On the rest, trees and straight-line models are compared (five
    folds up to 10,000 rows, one check fold above). Cut points, category lists, blanks and the number
-   of trees are fitted inside each fold. The best is trained on all the training rows (above 50,000
-   it is kept as compared) and scored once on the held-back rows.
+   of trees are fitted inside each fold. The best is trained on all the training rows (on a very
+   large table it is kept as compared, to halve the wait) and scored once on the held-back rows.
 10. Random choices use a fixed seed: same file and settings, same result.
 
 ### Result
