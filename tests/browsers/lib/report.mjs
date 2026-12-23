@@ -49,12 +49,14 @@ export function render(results, notes) {
   const columns = Object.keys(results.versions);
   const row = (cells) => `| ${cells.join(' | ')} |`;
   const count = (column, status) => results.checks.filter((c) => (c.cells[column]?.status ?? 'not run') === status).length;
+  const broken = new Set(KNOWN.flatMap((k) => k.checks));
+  const least = (wanted) => Math.min(...results.checks.filter((c) => wanted(c.id)).flatMap((c) => columns.map((v) => c.cells[v]?.runs.length ?? 0)));
   const out = [
     '# Do Filter, Match and Combine work in Firefox and Safari\'s engine?',
     '',
     '<!-- Written by run.mjs from results.json, lib/known.mjs and NOTES.md. Edit those, not this file. -->',
     '',
-    `Run on ${results.date} against the built site at commit \`${results.commit}\`, on ${results.machine}. Each check ran at least ${Math.min(...results.checks.flatMap((c) => Object.values(c.cells).map((x) => x.runs.length)))} times in each browser.`,
+    `Run on ${results.date} against the built site at commit \`${results.commit}\`, on ${results.machine}. The checks behind a break ran at least ${least((id) => broken.has(id))} times in every browser, Chromium included; every other check at least ${least((id) => !broken.has(id))}. Each cell says how many runs it stands on.`,
     '',
     notes.summary.trim(),
     '',

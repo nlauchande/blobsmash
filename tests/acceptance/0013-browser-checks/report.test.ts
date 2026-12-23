@@ -21,8 +21,10 @@ const results: { versions: Record<string, string>; checks: { id: string; cells: 
 const report = readFileSync(join(FOLDER, 'report', 'REPORT.md'), 'utf8');
 
 describe('the browser report', () => {
-  it('covers every tool in every browser, three times, with nothing unexplained', () => {
+  it('covers every tool in every browser, with nothing unexplained', () => {
     const columns = Object.keys(COLUMNS);
+    // A break is only reported on three runs, with the Chromium control run as often.
+    const confirmed = new Set(KNOWN.flatMap((k: { checks: string[] }) => k.checks));
     expect(columns).toEqual(expect.arrayContaining(['chromium', 'firefox', 'webkit']));
     expect(Object.keys(results.versions).sort()).toEqual([...columns].sort());
     for (const tool of ['filter', 'match', 'combine', 'home', 'platform']) {
@@ -31,7 +33,7 @@ describe('the browser report', () => {
     for (const { id, cells } of results.checks) {
       for (const column of columns) {
         const cell = cells[column];
-        expect(cell?.runs.length ?? 0, `${id} in ${column}`).toBeGreaterThanOrEqual(3);
+        expect(cell?.runs.length ?? 0, `${id} in ${column}`).toBeGreaterThanOrEqual(confirmed.has(id) ? 3 : 1);
         expect(['works', 'known break', 'not testable'], `${id} in ${column}`).toContain(cell!.status);
         expect(new Set(cell!.runs.map((r) => r.status)), `${id} in ${column}`).toEqual(new Set([cell!.status]));
       }

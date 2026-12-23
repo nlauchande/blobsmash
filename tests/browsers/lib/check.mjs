@@ -45,6 +45,7 @@ const test = base.extend({
  *   turns red so the entry gets removed; if it fails some other way, that is red too.
  */
 export function check(id, title, run, { limits = {}, timeout } = {}) {
+  if (process.env.CHECKS_KNOWN && !KNOWN.some((k) => k.checks.includes(id))) return;
   test(title, { annotation: { type: 'id', description: id } }, async ({ page, context, site, trouble, browserName, browser, playwright }, info) => {
     if (timeout) test.setTimeout(timeout);
     const record = (type, description) => info.annotations.push({ type, description });

@@ -6,7 +6,7 @@
 3. Run in Chromium, then Firefox and WebKit. Reproduce each failure on its own, compare with Chromium, and sort it
    into app bug, limit of the build, or mistake in the check.
 4. Try each suggested fix in a scratch copy of the site, to be sure of the cause. `src/` stays as it is.
-5. `run.mjs` and `lib/report.mjs`: one command, JSON and markdown. Three repeats, then commit the report.
+5. `run.mjs` and `lib/report.mjs`: one command, JSON and markdown. Run everything, then the checks behind each break until they have three runs in every browser; commit the report.
 6. Acceptance tests, README, and proof that `npm test` and `tsc` don't see the folder.
 
 ## Files touched

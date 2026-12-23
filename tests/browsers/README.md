@@ -25,6 +25,7 @@ node run.mjs --columns=webkit --only=filter --repeat=1 --no-report
 | `--only=` | Some of `filter,match,combine,pages,offline,platform` |
 | `--repeat=` | Times to run each check (3) |
 | `--pass=` | Adds the runs to earlier ones instead of replacing them, so three passes of one repeat can be spread out |
+| `--known` | Only the checks behind the known breaks |
 | `--report-only` / `--no-report` | Only rebuild the report from the last runs / leave the report alone |
 
 It exits with an error if any check is not as expected.

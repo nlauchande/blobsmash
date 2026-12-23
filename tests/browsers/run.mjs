@@ -3,7 +3,7 @@
 //   node run.mjs                            everything, three times each
 //   node run.mjs --install                  get the browser builds first
 //   node run.mjs --columns=webkit --only=filter --repeat=1 --no-report
-//   node run.mjs --pass=2 --repeat=1        add these runs to earlier ones under another number
+//   node run.mjs --pass=2 --known           add runs of the known breaks' checks to earlier results
 //   node run.mjs --report-only              rebuild the report from the last runs
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -19,7 +19,7 @@ const flag = (name) => process.argv.find((a) => a === `--${name}` || a.startsWit
 const list = (value, all) => (value ? value.split(',') : all);
 const files = readdirSync(join(HERE, 'checks')).map((f) => f.replace('.checks.mjs', ''));
 const columns = list(flag('columns'), Object.keys(COLUMNS));
-const only = list(flag('only'), files);
+const only = list(flag('only'), process.argv.includes('--known') ? ['combine', 'offline', 'pages'] : files);
 const repeat = Number(flag('repeat') || 3);
 const pass = flag('pass') || '1';
 
@@ -78,7 +78,7 @@ if (!process.argv.includes('--report-only')) {
       console.log(`\n${COLUMNS[name].label}: ${file}`);
       run('npx', ['playwright', 'test', `checks/${file}.checks.mjs`, `--project=${COLUMNS[name].engine}`, `--repeat-each=${repeat}`], {
         cwd: folder,
-        env: { ...env, CHECKS_RESULTS: results, CHECKS_OUT: join(OUT, 'artifacts', `${name}-${pass}`) },
+        env: { ...env, CHECKS_RESULTS: results, ...(process.argv.includes('--known') && { CHECKS_KNOWN: '1' }), CHECKS_OUT: join(OUT, 'artifacts', `${name}-${pass}`) },
       });
     }
   }
