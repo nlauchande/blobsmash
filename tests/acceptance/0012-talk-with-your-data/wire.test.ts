@@ -84,6 +84,13 @@ describe('reading the reply', () => {
     expect(readPlan(reply, columns, await offer('orders over 10k in Lisbon'))).toMatchObject({ kind: 'unreadable' });
   });
 
+  it('notices a value of this file the plan leaves out', async () => {
+    const m = await offer('cancelled orders in Porto');
+    const got = readPlan(line({ where: [['city', '=', 'Porto']] }), columns, m);
+    if (got.kind !== 'plan') throw new Error('unreadable');
+    expect(unused(got.plan, got.dates, m)).toEqual(['cancelled']);
+  });
+
   it('notices a date or number the plan leaves out', async () => {
     const m = await offer('orders over 10k last quarter');
     const got = readPlan(line({ where: [['amount', '>', 10000]] }), columns, m);

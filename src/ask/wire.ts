@@ -11,7 +11,7 @@
  */
 import type { Column, Criterion, Op } from '../filter/query';
 import type { DatePhrase } from './dates';
-import type { Fits } from './link';
+import { plain, type Fits } from './link';
 import type { Mentions } from './mentions';
 import { canCalc, GRAINS, type Calc, type Group, type Plan } from './plan';
 
@@ -95,10 +95,7 @@ const EXAMPLE_TABLE = `Columns:
 
 /** Worked examples on a table that is in no test, so none of them gives an answer away. */
 const EXAMPLES: [string, string][] = [
-  [
-    'people in Finance or Legal earning over 50k',
-    '{"show":"rows","where":[["department","in",["Finance","Legal"]],["salary",">",50000]],"match":"all","sort":null,"limit":null}',
-  ],
+  ['Legal people earning over 50k', '{"show":"rows","where":[["department","=","Legal"],["salary",">",50000]],"match":"all","sort":null,"limit":null}'],
   ['how many staff per department?', '{"show":"count(*)","by":["department"],"where":[],"sort":null,"limit":null}'],
   ['what is our staff turnover rate?', '{"show":"cannot"}'],
   [
@@ -106,9 +103,10 @@ const EXAMPLES: [string, string][] = [
     '{"show":"avg(salary)","by":["department"],"where":[["remote","=",true]],"sort":"desc","limit":3}',
   ],
   [
-    'who started last year, not in Sales? newest first',
-    '{"show":"rows","where":[["start_date","in","last year"],["department","!=","Sales"]],"match":"all","sort":"start_date desc","limit":null}',
+    'who started last year in Finance or Sales? newest first',
+    '{"show":"rows","where":[["start_date","in","last year"],["department","in",["Finance","Sales"]]],"match":"all","sort":"start_date desc","limit":null}',
   ],
+  ['average pay of everyone not in Sales', '{"show":"avg(salary)","by":[],"where":[["department","!=","Sales"]],"sort":null,"limit":null}'],
   ['total pay by month since 2023', '{"show":"sum(salary)","by":["month(start_date)"],"where":[["start_date","since","2023"]],"sort":null,"limit":null}'],
   ['whats the weather in Paris', '{"show":"cannot"}'],
   [
@@ -365,15 +363,21 @@ export function readPlan(reply: string, columns: AskColumn[], mentions: Offer): 
 }
 
 /**
- * Dates and numbers in the question that the plan makes no use of. Each is
+ * Dates, numbers and values of this file in the question that the plan makes no use of. Each is
  * worth telling the person about: it is usually a condition the model missed.
  */
-export function unused(plan: Plan, usedDates: DatePhrase[], mentions: Mentions): string[] {
+export function unused(plan: Plan, usedDates: DatePhrase[], mentions: Offer): string[] {
   const text = plan.where.flatMap((c) => [c.value, c.value2 ?? '']).join(' ');
   const numbers = new Set([...(text.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number), ...(plan.limit === undefined ? [] : [plan.limit])]);
   const dates = mentions.dates.filter((d) => !usedDates.includes(d) && !(/^\d{4}$/.test(d.text) && numbers.has(Number(d.text))));
   const years = new Set(mentions.dates.map((d) => d.text));
+  const words = ` ${plain(text)} `;
+  const names = new Set([...plan.by.map((g) => g.column), plan.calc?.column, plan.sort?.column, ...plan.where.map((c) => c.column)].map((n) => plain(n ?? '')));
+  const values = [...new Set([...mentions.fits.values()].flatMap((f) => f.sure))].filter((v) => !words.includes(` ${plain(v)} `) && !names.has(plain(v)));
+  // "South" says nothing more once "South East" is on the list.
+  const longest = values.filter((v) => !values.some((o) => o !== v && ` ${plain(o)} `.includes(` ${plain(v)} `)));
   return [
+    ...longest,
     ...dates.map((d) => d.text),
     ...mentions.numbers.filter((n) => n.digits && !years.has(n.text) && !numbers.has(n.value) && !text.includes(n.text)).map((n) => n.text),
   ];

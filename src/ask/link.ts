@@ -21,7 +21,7 @@ export interface Linked {
 }
 
 /** Lower case, accents and punctuation dropped: "São-Paulo" and "sao paulo" are the same. */
-const plain = (s: string) =>
+export const plain = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -88,7 +88,7 @@ const startsWordIn = (typed: string, values: string[]) => {
 };
 
 /** Which of the question's words can be used on which text column. */
-export type Fits = Map<string, { exact: string[]; part: string[]; free: string[] }>;
+export type Fits = Map<string, { exact: string[]; part: string[]; free: string[]; /** Not a guess at a slip: leaving one of these out is worth saying. */ sure: string[] }>;
 
 /**
  * Looks the question's words up in the file, so the model is only offered
@@ -102,10 +102,12 @@ export async function fitWords(spans: string[], columns: Column[], valuesOf: Val
   for (const c of columns) {
     if (c.family !== 'text') continue;
     const { values } = await valuesOf(c.name, spans);
-    const exact = spans.filter((s) => findValue(s, values));
+    const hits = spans.map((s) => ({ s, how: findValue(s, values)?.how }));
+    const exact = hits.filter((h) => h.how).map((h) => h.s);
+    const sure = hits.filter((h) => h.how === 'same' || h.how === 'alike').map((h) => h.s);
     const part = spans.filter((s) => !exact.includes(s) && startsWordIn(s, values));
     for (const s of [...exact, ...part]) found.add(s);
-    fits.set(c.name, { exact, part, free: [] });
+    fits.set(c.name, { exact, part, free: [], sure });
   }
   // "orders from Lisbon" is no use once "Lisbon" is known, nor is "city" when that is a column's name.
   const names = new Set(columns.flatMap((c) => plain(c.name.replace(/([a-z])([A-Z])/g, '$1 $2')).split(' ').map(stem)));

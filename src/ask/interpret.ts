@@ -16,7 +16,7 @@ export type Interpreted =
       asRead: Plan;
       /** What was changed to fit the file, in plain sentences. */
       notes: string[];
-      /** Dates and numbers in the question that the plan doesn't use. */
+      /** Dates, numbers and values in the question that the plan doesn't use. */
       unused: string[];
     }
   | { kind: 'cannot' }
