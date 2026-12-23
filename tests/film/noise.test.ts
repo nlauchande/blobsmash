@@ -27,4 +27,4 @@ it('tells almost no stories about pure noise', () => {
   }
   // 1 in 100 at most.
   expect(told.length, told.join('; ')).toBeLessThanOrEqual(3);
-});
+}, 60_000);

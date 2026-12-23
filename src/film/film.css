@@ -1,0 +1,257 @@
+main.film {
+  max-width: 62rem;
+}
+
+.film .intro,
+.film > .drop,
+.film > .status {
+  max-width: 41.5rem;
+  margin-inline: auto;
+}
+
+.film > .back {
+  display: block;
+  max-width: 41.5rem;
+  margin-inline: auto;
+}
+
+.film.is-open .intro {
+  display: none;
+}
+
+.film__start,
+.film__save {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.film__save {
+  justify-content: flex-start;
+}
+
+.film__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-block: 0.75rem;
+}
+
+.film__name {
+  overflow: hidden;
+  max-width: 100%;
+  margin-right: auto;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.film select {
+  max-width: 14rem;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.film__stage {
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.film__stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  cursor: pointer;
+}
+
+.film__stage--tall canvas {
+  aspect-ratio: 2 / 3;
+}
+
+.film__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  margin-block: 0.9rem 1.25rem;
+}
+
+.film__controls #play {
+  min-width: 7.2rem;
+}
+
+.film__bar {
+  position: relative;
+  flex: 1 1 14rem;
+}
+
+.film__bar input {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Where each scene starts, as small marks under the bar. */
+.film__ticks {
+  position: absolute;
+  inset: auto 8px 0.35rem;
+  height: 5px;
+  pointer-events: none;
+}
+
+.film__ticks i {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: var(--muted);
+}
+
+.film__clock {
+  min-width: 5.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.film__voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+}
+
+.film__voice.is-off {
+  color: var(--muted);
+}
+
+.film__card {
+  margin-top: 0.9rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.film__card h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.film__card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.film__card li {
+  margin-block: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.film__card summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.film__fine {
+  margin-block: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.film__card .film__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.film__facts li {
+  margin: 0;
+}
+
+.film__facts button {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.film__facts button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.film__table {
+  overflow-x: auto;
+  margin-block: 0.6rem;
+}
+
+.film__table table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.film__table th,
+.film__table td {
+  padding: 0.3rem 0.7rem 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.film__card .film__looked {
+  padding: 0;
+  list-style: none;
+}
+
+.film__looked li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.film__looked li:last-child {
+  border-bottom: 0;
+}
+
+.film__looked span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.film__looked .is-lead {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 34rem) {
+  .film__looked li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .film__looked li > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

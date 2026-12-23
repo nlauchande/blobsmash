@@ -262,6 +262,8 @@ function findSpike(model: Model, x: number[], y: number[]): Extract<Finding, { k
   const score = sized(size, 0.45);
   if (z < (edge ? 8 : 6) || size < 0.35) return { ...base, passed: false, score, why: `The furthest ${model.time!.grain} is not far enough outside the usual ups and downs.` };
   if (!back) return { ...base, passed: false, score, why: `The furthest ${model.time!.grain} is part of a longer move, not on its own.` };
+  // A low point where some cells are blank may only be missing data.
+  if (base.up === false && model.agg === 'sum' && model.blanks?.[x[at]!]) return { ...base, passed: false, score, why: `Some rows in that ${model.time!.grain} have no number, so the drop may only be a gap in the file.` };
   // The same calendar month standing out in another year is a season, not a surprise.
   if (model.time!.grain === 'month' && y.length >= 18) {
     const twin = y.some((_, i) => i !== at && (x[i]! - x[at]!) % 12 === 0 && off[i]! / off[at]! > 0.4);
@@ -536,6 +538,7 @@ function findCrossover(model: Model, split: number, seasonal: boolean): Finding 
       let at = n;
       while (at > 0 && eased[at - 1]! > 0) at--;
       while (at < n && gap[at]! <= 0) at++;
+      while (at > 0 && at < n && gap[at - 1]! > 0) at--;
       const held = gap.map((v, i) => (i >= at && v > 0 ? i : -1)).filter((i) => i >= 0);
       const isLead = led === b && leads === a;
       const [gapFirst, gapLast] = [gap.slice(0, w), gap.slice(n - w)];
@@ -563,14 +566,17 @@ function findDominant(model: Model, split: number): Finding | undefined {
   const sums = names.map(() => 0);
   const top = names.map(() => 0);
   const halves = [names.map(() => 0), names.map(() => 0)];
+  // Halves drawn by dice: every other row would line up with files that alternate.
+  const roll = dice(3);
   for (let r = 0; r < of.length; r++) {
+    const side = roll() < 0.5 ? 0 : 1;
     const g = of[r]!;
     if (g < 0) continue;
     const v = model.value[r]!;
     if (v < 0 && model.agg === 'sum') return undefined;
     sums[g]! += v;
     top[g] = Math.max(top[g]!, v);
-    halves[r % 2]![g]! += v;
+    halves[side]![g]! += v;
   }
   const total = sums.reduce((s, v) => s + v, 0);
   if (!(total > 0)) return undefined;
@@ -584,7 +590,7 @@ function findDominant(model: Model, split: number): Finding | undefined {
   if (!big) return { ...base, passed: false, why: 'The biggest group is not far enough ahead of the next one.' };
   const without = sums[group]! - top[group]!;
   const holds = without >= 1.6 * next && halves.every((h) => h[group]! === Math.max(...h));
-  return { ...base, passed: holds, why: holds ? 'It stays far ahead without its biggest row, and in every other row.' : 'Its lead rests on one big row.' };
+  return { ...base, passed: holds, why: holds ? 'It stays far ahead without its biggest row, and in both halves of a random split.' : 'Its lead rests on one big row.' };
 }
 
 function findGap(model: Model, split: number): Finding | undefined {

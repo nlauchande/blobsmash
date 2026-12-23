@@ -219,7 +219,7 @@ class Director {
         const [ga, gb] = [this.average(...a, who), this.average(...b, who)];
         const g = this.group(split, group);
         const col = this.column(split);
-        const chart: Chart = seat >= 0 ? { type: 'lines', a: seat, b: 'rest', names: [g, ''], mark: b[0] } : { type: 'time', marks: [] };
+        const chart: Chart = seat >= 0 ? { type: 'lines', a: seat, b: 'rest', names: [g, ''], ...(b[0] > 0 && b[0] < this.n - 1 && { mark: b[0] }) } : { type: 'time', marks: [] };
         const only = s.names.length === 1;
         // A split into two halves would "make up" half of anything, so ask for more than its turn.
         const alone = a[0] === a[1] && b[0] === b[1];
@@ -320,7 +320,12 @@ class Director {
       lines.push(where.length ? `Look next at ${where.join(' in ')}: {${count}} ${model.noun}${rows.length === 1 ? '' : 's'} to read.` : `Look next at the {${count}} ${model.noun}s themselves.`);
     }
     lines.push(ask, LAST);
-    return { id: 'next', hero, lines, chart: focus.period !== undefined ? { type: 'time', marks: [{ i: focus.period, label: this.period(focus.period) }], hot: [focus.period, focus.period] } : this.split >= 0 && focus.group !== undefined && this.seat(focus.group) >= 0 ? { type: 'piles', hero: this.seat(focus.group), metric: model.agg === 'mean' ? 'level' : 'share' } : { type: 'field' } };
+    return { id: 'next', hero, lines, chart: focus.period !== undefined ? { type: 'time', marks: [{ i: focus.period, label: this.period(focus.period) }], hot: [focus.period, focus.period] } : this.split >= 0 && focus.group !== undefined && this.seat(focus.group) >= 0 ? { type: 'piles', hero: this.seat(focus.group) } : { type: 'field' } };
+  }
+
+  /** How big each group in the cast is over a stretch at the end, in an average period. */
+  endSizes([from, to]: [number, number]): number[] {
+    return this.groups().map(({ values }) => Math.max(0, values.slice(from, to + 1).reduce<number>((s, v) => s + (v ?? 0), 0) / (to - from + 1)));
   }
 
   // ── Drawing data ──────────────────────────────────────────────────────────
@@ -394,7 +399,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
     const chg = d.change(va, vb);
     const edge = d.best(0, last, !rose);
     return [
-      { id: 'pattern', hero: { fact: va, note: whenOf(d, a) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `Watch where it goes.`], chart: { type: 'time', marks: [{ i: a[0], label: d.period(a[0]), value: va }], drawOn: true } },
+      { id: 'pattern', hero: { fact: va, note: whenOf(d, a) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `Watch where it goes.`], chart: { type: 'time', marks: [{ i: a[0], label: d.period(a[0]), value: va }], drawOn: true, until: Math.round(last / 3) } },
       { id: 'turn', flood: true, hero: { fact: chg, note: `${rose ? 'up' : 'down'} by {${d.period(b[1])}}` }, lines: [`It keeps ${rose ? 'climbing' : 'falling'}.`, `By the end it is at {${vb}} ${whenOf(d, b)}: {${chg}} ${rose ? 'more' : 'less'}.`, `There is no single jump. It builds ${d.grain} by ${d.grain}.`], chart: { type: 'time', marks: [{ i: a[0], value: va }, { i: b[1], label: d.period(b[1]), value: vb }] } },
       d.who(a, b, rose),
       { id: 'check', hero: { text: 'Does it hold?', note: `without {${d.period(edge)}}` }, lines: [`Could it rest on a single ${d.grain}?`, `Take out {${d.period(edge)}}, the ${rose ? 'highest' : 'lowest'}. The line still ${rose ? 'climbs' : 'falls'}.`, d.heldLine(f.held)], chart: { type: 'time', marks: [], removed: [edge] } },
@@ -413,7 +418,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
       const levels = [{ from: 0, to: pk - 1, y: d.value(before), fact: before }];
       const left = f.kind === 'step' ? d.average(pk, last, undefined, odd) : after;
       return [
-        { id: 'pattern', hero: { fact: before, note: `an average ${d.grain}, up to {${d.period(pk - 1)}}` }, lines: [`For a while, it holds steady.`, `From {${d.period(0)}} to {${d.period(pk - 1)}}, an average ${d.grain} comes to {${before}}.`], chart: { type: 'time', marks: [], levels, drawOn: true, hot: [0, pk - 1] } },
+        { id: 'pattern', hero: { fact: before, note: `an average ${d.grain}, up to {${d.period(pk - 1)}}` }, lines: [`For a while, it holds steady.`, `From {${d.period(0)}} to {${d.period(pk - 1)}}, an average ${d.grain} comes to {${before}}.`], chart: { type: 'time', marks: [], levels, drawOn: true, until: pk - 1 } },
         {
           id: 'turn',
           flood: true,
@@ -441,7 +446,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
     const chg = d.change(va, flat);
     const odd = d.best(0, Math.max(0, pk - 1), !up);
     return [
-      { id: 'pattern', hero: { fact: va, note: whenOf(d, a) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `Then it ${up ? 'climbs' : 'falls'}, ${d.grain} after ${d.grain}.`], chart: { type: 'time', marks: [{ i: 0, label: d.period(0), value: va }], drawOn: true, hot: [0, pk] } },
+      { id: 'pattern', hero: { fact: va, note: whenOf(d, a) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `Then it ${up ? 'climbs' : 'falls'}, ${d.grain} after ${d.grain}.`], chart: { type: 'time', marks: [{ i: 0, label: d.period(0), value: va }], drawOn: true, until: pk } },
       { id: 'turn', flood: true, hero: { fact: flat, note: `an average ${d.grain} since {${d.period(pk)}}` }, lines: [`Around {${d.period(pk)}}, the ${up ? 'climb' : 'fall'} stops.`, `From there to {${d.period(last)}}, an average ${d.grain} comes to {${flat}}.`, `That is {${chg}} ${up ? 'more' : 'less'} than the start, and going nowhere.`], chart: { type: 'time', marks: [{ i: pk, label: d.period(pk) }], hot: [pk, last], levels: [{ from: pk, to: last, y: d.value(flat), fact: flat }] } },
       d.who(a, [pk, last], up),
       { id: 'check', hero: { text: 'Does it hold?', note: `without {${d.period(odd)}}` }, lines: [`Could it rest on a single ${d.grain}?`, d.heldLine(f.held)], chart: { type: 'time', marks: [], removed: [odd], levels: [{ from: pk, to: last, y: d.value(flat), fact: flat }] } },
@@ -456,7 +461,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
   const chg = d.change(vm, vb);
   const [went, goes] = up ? ['climbed', 'falls'] : ['fallen', 'climbs'];
   return [
-    { id: 'pattern', hero: { fact: vm, note: whenOf(d, m) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `By {${d.period(m[1])}}, it has ${went} to {${vm}}.`], chart: { type: 'time', marks: [{ i: a[0], label: d.period(a[0]), value: va }, { i: peak, label: d.period(peak), value: vm }], drawOn: true, hot: [0, peak] } },
+    { id: 'pattern', hero: { fact: vm, note: whenOf(d, m) }, lines: [`It starts at {${va}} ${whenOf(d, a)}.`, `By {${d.period(m[1])}}, it has ${went} to {${vm}}.`], chart: { type: 'time', marks: [{ i: a[0], label: d.period(a[0]), value: va }, { i: peak, label: d.period(peak), value: vm }], drawOn: true, until: peak } },
     { id: 'turn', flood: true, hero: { fact: chg, note: `${up ? 'down' : 'up'} by {${d.period(b[1])}}` }, lines: [`Then it turns.`, `From {${d.period(m[1])}} to {${d.period(b[1])}}, it ${goes} by {${chg}}.`, `It ends at {${vb}}.`], chart: { type: 'time', marks: [{ i: peak, label: d.period(peak), value: vm }, { i: last, label: d.period(last), value: vb }], hot: [peak, last] } },
     d.who(m, b, !up),
     { id: 'check', hero: { text: 'Does it hold?', note: `without {${d.period(peak)}}` }, lines: [`Could it rest on a single ${d.grain}?`, `Take out {${d.period(peak)}}, the ${up ? 'high' : 'low'} point. It still ${up ? 'climbs, then falls' : 'falls, then climbs'}.`, d.heldLine(f.held)], chart: { type: 'time', marks: [], removed: [peak] } },
@@ -483,11 +488,11 @@ function spikeStory(d: Director, f: Of<'spike'>): Beat[] {
     const one = book.add('toprow', { op: 'sum' }, [f.topRow], `${model.measure.name} on a single row.`);
     const part = book.add('toprow_share', { op: 'share', a: one, b: v }, book.rowsOf(v), `${d.text(one)} as a part of the whole ${d.grain}, ${d.text(v)}.`);
     const row = book.add('row', { op: 'rowNumber' }, [f.topRow], `Its place in the file, counting the column names as row 1.`);
-    who = { id: 'who', hero: { fact: part, note: `of {${d.period(at)}} is row {${row}}` }, lines: [`So who is behind it?`, `Not a busy ${d.grain}. A single row.`, `Row {${row}} alone holds {${one}}, or {${part}} of it.`], chart: { type: 'time', marks: [{ i: at, label: d.period(at), value: one }], hot: [at, at] } };
+    who = { id: 'who', hero: { fact: part, note: `of {${d.period(at)}} is row {${row}}` }, lines: [`So who is behind it?`, `Not a busy ${d.grain}. A single row.`, `Row {${row}} alone holds {${one}}, or {${part}} of it.`], chart: { type: 'time', marks: [{ i: at, label: d.period(at) }], hot: [at, at] } };
   } else who = d.who(before, [at, at], f.up);
   const sides = [at - 1, at + 1].filter((i) => i >= 0 && i < d.n && d.series[i] !== null);
   return [
-    { id: 'pattern', hero: { fact: typical, note: `a typical ${d.grain}` }, lines: [`Most ${d.grain}s look alike.`, `A typical ${d.grain} comes to {${typical}}.`], chart: { type: 'time', marks: [], levels: [{ from: 0, to: d.n - 1, y: d.value(typical), fact: typical }], drawOn: true } },
+    { id: 'pattern', hero: { fact: typical, note: `a typical ${d.grain}` }, lines: [`Most ${d.grain}s look alike.`, `A typical ${d.grain} comes to {${typical}}.`], chart: { type: 'time', marks: [], levels: [{ from: 0, to: at >= 4 ? at - 1 : d.n - 1, y: d.value(typical), fact: typical }], drawOn: true, ...(at >= 4 && { until: at - 1 }) } },
     turn,
     who,
     { id: 'check', hero: { text: 'Is it alone?', note: `without {${d.period(at)}}` }, lines: [`Is it alone, or part of a run?`, `Take it out, and every other ${d.grain} sits between {${d.at(lo)}} and {${d.at(hi)}}.`, sides.length > 1 ? `Right before it, {${d.at(sides[0]!)}}. Right after, {${d.at(sides[1]!)}}.` : `It is at the edge of the file, so the next ${d.grain} will settle it.`], chart: { type: 'time', marks: [], removed: [at], levels: [{ from: 0, to: d.n - 1, y: d.value(typical), fact: typical }] } },
@@ -545,8 +550,8 @@ function offsetStory(d: Director, f: Of<'offset'>): Beat[] {
   const [gain, loss] = [d.diff(ra, rb), d.diff(la, lb)];
   return [
     { id: 'pattern', hero: { fact: B, note: `an average ${d.grain} at the end` }, lines: [`At first glance, nothing much happens.`, `An average ${d.grain} comes to {${A}} at the start and {${B}} at the end.`], chart: { type: 'time', marks: [], levels: [{ from: a![0], to: a![1], y: d.value(A), fact: A }, { from: b![0], to: b![1], y: d.value(B), fact: B }], drawOn: true } },
-    { id: 'turn', flood: true, hero: { fact: gain, note: `gained by {${r}}` }, lines: [`Underneath, a lot does. Split it by {${d.column(f.split)}}.`, `{${r}} climbs from {${ra}} to {${rb}}.`, `{${l}} falls from {${la}} to {${lb}}.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l] } },
-    { id: 'who', hero: { fact: loss, note: `lost by {${l}}` }, lines: [`They nearly cancel out.`, `{${r}} gains {${gain}} in an average ${d.grain}. {${l}} loses {${loss}}.`, `The total hides both.`], chart: { type: 'piles', hero: 0, metric: 'share' } },
+    { id: 'turn', flood: true, hero: { fact: gain, note: `gained by {${r}} in an average ${d.grain}` }, lines: [`Underneath, a lot does. Split it by {${d.column(f.split)}}.`, `{${r}} climbs from {${ra}} to {${rb}}.`, `{${l}} falls from {${la}} to {${lb}}.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l] } },
+    { id: 'who', hero: { fact: loss, note: `lost by {${l}} in an average ${d.grain}` }, lines: [`They nearly cancel out.`, `{${r}} gains {${gain}} in an average ${d.grain}. {${l}} loses {${loss}}.`, `The total hides both.`], chart: { type: 'piles', hero: 0, value: rb, sizes: d.endSizes(b!) } },
     crossCheck(d, f.split, f.riser, a!, b!, ra, rb),
     d.next({ period: last, split: f.split, group: f.faller }, `Then ask what the total looks like when the climb stops.`),
   ];
@@ -576,13 +581,16 @@ function crossoverStory(d: Director, f: Of<'crossover'>): Beat[] {
   const fell = d.value(lb) < d.value(la);
   const rose = d.value(rb) > d.value(ra);
   return [
-    { id: 'pattern', hero: { fact: l, note: `{${la}} in an average ${d.grain}` }, lines: [`Split it by {${d.column(f.split)}}, and at first {${l}} leads.`, `Early on it averages {${la}} a ${d.grain}. {${r}} averages {${ra}}.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l], mark: -1 } },
+    { id: 'pattern', hero: { fact: l, note: `{${la}} in an average ${d.grain}` }, lines: [`Split it by {${d.column(f.split)}}, and at first {${l}} leads.`, `Early on it averages {${la}} a ${d.grain}. {${r}} averages {${ra}}.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l], until: f.at - 1 } },
     { id: 'turn', flood: true, hero: { fact: r, note: `in front since {${d.period(f.at)}}` }, lines: [`Then, in {${d.period(f.at)}}, {${r}} goes past.`, `At the end it averages {${rb}}, and {${l}} averages {${lb}}.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l], mark: f.at } },
-    { id: 'who', hero: { fact: dr, note: `{${r}} ${rose ? 'gained' : 'lost'} per ${d.grain}` }, lines: [`Which of them moved?`, `{${r}} ${rose ? 'gained' : 'lost'} {${dr}} in an average ${d.grain}.`, `{${l}} ${fell ? 'lost' : 'gained'} {${dl}}.`], chart: { type: 'piles', hero: 0, metric: d.model.agg === 'mean' ? 'level' : 'share' } },
+    { id: 'who', hero: { fact: dr, note: `${rose ? 'gained' : 'lost'} by {${r}} in an average ${d.grain}` }, lines: [`Which of them moved?`, `{${r}} ${rose ? 'gained' : 'lost'} {${dr}} in an average ${d.grain}, and ends at {${rb}}.`, `{${l}} ${fell ? 'lost' : 'gained'} {${dl}}.`], chart: { type: 'piles', hero: 0, value: rb, sizes: d.endSizes(b!) } },
     { id: 'check', hero: { fact: ahead, note: `of {${since}} ${d.grain}s since, still in front` }, lines: [`Did it stay in front?`, `{${r}} is ahead in {${ahead}} of the {${since}} ${d.grain}s from {${d.period(f.at)}} on.`], chart: { type: 'lines', a: 0, b: 1, names: [r, l], mark: f.at } },
-    d.next({ period: f.at, split: f.split, group: f.leader }, `Then ask what {${l}} looked like in the ${d.grain}s just before.`),
+    { ...d.next({ period: f.at, split: f.split, group: f.leader }, `Then ask what {${l}} looked like in the ${d.grain}s just before.`), chart: { type: 'lines', a: 0, b: 1, names: [r, l], mark: f.at } },
   ];
 }
+
+/** What the dots stand for: the amount, or the rows when amounts can't be stacked. */
+const sizeOf = (d: Director, rows: number[]) => (d.stacked() ? rows.reduce((s, r) => s + d.model.value[r]!, 0) : rows.length);
 
 function seasonStory(d: Director, f: Of<'season'>): Beat[] {
   const { model } = d;
@@ -618,7 +626,7 @@ function seasonStory(d: Director, f: Of<'season'>): Beat[] {
   const yes = d.book.add('topyears', { op: 'distinct', by: 'year' }, inYears(topYears), `Full years whose highest ${d.grain} is ${name(f.peak)}.`);
   const best = top.ps.reduce((m, p) => (d.series[p]! > d.series[m]! ? p : m), top.ps[0]!);
   const left = typical('top_left', top.ps.filter((p) => p !== best), `every ${name(f.peak)} but the biggest`);
-  const chart: Chart = { type: 'season', peak: f.peak, values: f.index, labels: f.index.map((_, k) => (quarter ? name(k) : name(k).slice(0, 3))), peakFact: top.label };
+  const chart: Chart = { type: 'season', peak: f.peak, values: f.index, weights: f.index.map((_, k) => sizeOf(d, d.all.filter((r) => slotOf(model.period[r]!) === k))), labels: f.index.map((_, k) => (quarter ? name(k) : name(k).slice(0, 3))), peakFact: top.label };
   return [
     { id: 'pattern', hero: { fact: d.at(d.best()), note: `the highest, in {${d.period(d.best())}}` }, lines: [`It goes up and down, over and over.`, `The highest ${d.grain} is {${d.period(d.best())}}, at {${d.at(d.best())}}. The lowest is {${d.period(d.best(0, d.n - 1, true))}}, at {${d.at(d.best(0, d.n - 1, true))}}.`], chart: { type: 'time', marks: top.ps.map((i) => ({ i })), drawOn: true } },
     { id: 'turn', flood: true, hero: { fact: top.label, note: `{${chg}} above the other ${d.grain}s` }, lines: [`Now fold the years on top of each other.`, `The same ${d.grain} keeps coming out on top: {${top.label}}.`, `It averages {${vTop}}. The others average {${vRest}}.`], chart },
@@ -649,7 +657,7 @@ function weekdayStory(d: Director, f: Of<'weekday'>): Beat[] {
   const days = [...new Set(day)].sort((x, y) => x - y);
   const middle = days[days.length >> 1]!;
   const parts = [typical('early', on(f.day).filter((r) => day[r]! < middle), `the ${WEEKDAY_NAMES[f.day]}s in the first part of the file`), typical('late', on(f.day).filter((r) => day[r]! >= middle), `the ${WEEKDAY_NAMES[f.day]}s in the last part of the file`)];
-  const chart: Chart = { type: 'season', peak: f.day, values: f.index, labels: WEEKDAY_NAMES.map((x) => x.slice(0, 3)), peakFact: odd };
+  const chart: Chart = { type: 'season', peak: f.day, values: f.index, weights: f.index.map((_, k) => sizeOf(d, on(k))), labels: WEEKDAY_NAMES.map((x) => x.slice(0, 3)), peakFact: odd };
   const avg = d.average(0, d.n - 1);
   const count = d.book.add('next', { op: 'count' }, on(f.day), `Every ${model.noun} dated on a ${WEEKDAY_NAMES[f.day]}.`);
   const [word, side] = f.up ? ['above', 'busiest'] : ['below', 'quietest'];
@@ -687,10 +695,10 @@ function dominantStory(d: Director, f: Of<'dominant'>): Beat[] {
   const left = book.add('left', { op: 'share', a: less, b: lessAll }, known.filter((r) => r !== top), `${d.text(less)} out of ${d.text(lessAll)}.`);
   const seatNext = Math.max(0, d.seat(next));
   return [
-    { id: 'pattern', hero: { fact: count, note: `under {${col}}` }, lines: [`The {${col}} column holds {${count}} different names.`, `Share it out evenly, and they would all look the same.`], chart: { type: 'field' } },
-    { id: 'turn', flood: true, hero: { fact: share, note: `is {${g}}` }, lines: [`They don't.`, `{${g}} holds {${share}} of it: {${mine}} out of {${all}}.`], chart: { type: 'piles', hero: 0, value: share, metric: 'share' } },
-    { id: 'who', hero: { fact: times, note: `the next one, {${n}}` }, lines: [`Next comes {${n}}, with {${share2}}.`, `So {${g}} is {${times}} the size of the runner-up.`], chart: { type: 'piles', hero: seatNext, value: share2, metric: 'share' } },
-    { id: 'check', hero: { fact: left, note: `is still {${g}} without its biggest row` }, lines: [`Could it rest on a single big row?`, model.agg === 'count' ? `No. These are rows, and each counts the same.` : `Its biggest is {${big}}. Take that out, and {${g}} still holds {${left}}.`], chart: { type: 'piles', hero: 0, value: left, metric: 'share' } },
+    { id: 'pattern', hero: { fact: count, note: `under {${col}}` }, lines: [`The {${col}} column holds {${count}} different names.`, `Shared out evenly, none of them would stand out.`], chart: { type: 'field' } },
+    { id: 'turn', flood: true, hero: { fact: share, note: `is {${g}}` }, lines: [`They don't.`, `{${g}} holds {${share}} of it: {${mine}} out of {${all}}.`], chart: { type: 'piles', hero: 0, value: share } },
+    { id: 'who', hero: { fact: times, note: `the next one, {${n}}` }, lines: [`Next comes {${n}}, with {${share2}}.`, `So {${g}} is {${times}} the size of the runner-up.`], chart: { type: 'piles', hero: seatNext, value: share2 } },
+    { id: 'check', hero: { fact: left, note: `is still {${g}} without its biggest row` }, lines: [`Could it rest on a single big row?`, model.agg === 'count' ? `No. These are rows, and each counts the same.` : `Its biggest is {${big}}. Take that out, and {${g}} still holds {${left}}.`], chart: { type: 'piles', hero: 0, value: left } },
     d.next({ split: f.split, group: f.group }, `Then ask what happens to the rest of the file if {${g}} has a bad ${model.time ? d.grain : 'year'}.`),
   ];
 }
@@ -714,9 +722,9 @@ function gapStory(d: Director, f: Of<'gap'>): Beat[] {
   const n = book.add('own_rows', { op: 'count' }, own, `Rows where ${s.name} is ${name}.`);
   return [
     { id: 'pattern', hero: { fact: all, note: `on average` }, lines: [`On average, it sits at {${all}}.`, `The {${col}} column splits it into {${count}} groups.`], chart: { type: 'field' } },
-    { id: 'turn', flood: true, hero: { fact: chg, note: `${word} the rest: {${g}}` }, lines: [`One of them stands apart: {${g}}.`, `It averages {${a}}. All the others average {${b}}.`, `That is {${chg}} ${word}.`], chart: { type: 'piles', hero: 0, value: a, metric: 'level' } },
-    { id: 'who', hero: { fact: n, note: `${model.noun}s for {${g}}` }, lines: [`This isn't a handful of rows.`, `{${g}} has {${n}} of them.`], chart: { type: 'piles', hero: 0, value: a, metric: 'level' } },
-    { id: 'check', hero: { fact: ma, note: `the middle value for {${g}}` }, lines: [`Could a few extreme rows do this?`, `Averages can be fooled that way. Middle values can't.`, `The middle value is {${ma}} for {${g}}, and {${mb}} for the rest.`], chart: { type: 'piles', hero: 0, value: ma, metric: 'level' } },
+    { id: 'turn', flood: true, hero: { fact: chg, note: `${word} the rest: {${g}}` }, lines: [`One of them stands apart: {${g}}.`, `It averages {${a}}. All the others average {${b}}.`, `That is {${chg}} ${word}.`], chart: { type: 'piles', hero: 0, value: a } },
+    { id: 'who', hero: { fact: n, note: `${model.noun}s for {${g}}` }, lines: [`This isn't a handful of rows.`, `{${g}} has {${n}} of them.`], chart: { type: 'piles', hero: 0, value: a } },
+    { id: 'check', hero: { fact: ma, note: `the middle value for {${g}}` }, lines: [`Could a few extreme rows do this?`, `Averages can be fooled that way. Middle values can't.`, `The middle value is {${ma}} for {${g}}, and {${mb}} for the rest.`], chart: { type: 'piles', hero: 0, value: ma } },
     d.next({ split: f.split, group: f.group }, `Then set them beside the same number from anywhere else.`),
   ];
 }
@@ -733,7 +741,7 @@ function noStory(d: Director, looked: Looked[]): Beat[] {
     d.setCast(0, [0]);
     const s = model.splits[0]!;
     const count = d.book.add('groups', { op: 'distinct', by: 'group', split: 0 }, d.all.filter((r) => s.of[r]! >= 0), `Different names in the ${s.name} column.`);
-    beats.push({ id: 'pattern', hero: { fact: count, note: `under {${d.column(0)}}` }, lines: [`The {${d.column(0)}} column splits it into {${count}} groups.`, `None of them stands clearly apart.`], chart: { type: 'piles', hero: -1, metric: model.agg === 'mean' ? 'level' : 'share' } });
+    beats.push({ id: 'pattern', hero: { fact: count, note: `under {${d.column(0)}}` }, lines: [`The {${d.column(0)}} column splits it into {${count}} groups.`, `None of them stands clearly apart.`], chart: { type: 'piles', hero: -1 } });
   }
   if (items.length) beats.push({ id: 'turn', hero: { text: 'Nothing held up', note: 'after looking for all of these' }, lines: [`Here is what was looked for.`, `Nothing was big enough and steady enough to tell.`], chart: { type: 'checklist', items } });
   const missing = !model.time ? 'a date column' : !model.splits.length ? 'a column to split the rows by' : 'a longer stretch of time';
@@ -791,7 +799,7 @@ const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 /** Turns beats into timed scenes, about a minute in all. */
 function schedule(beats: Beat[], book: FactBook): { scenes: Scene[]; dur: number } {
-  const LEAD = 0.9;
+  const LEAD = 1.2;
   const TAIL = 0.6;
   const drafts = beats.map((beat) => {
     const lines = beat.lines.map((l) => toSegments(l, book.facts));

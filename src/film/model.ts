@@ -20,6 +20,7 @@ import {
   toDay,
   usesDecimalComma,
   type DateForm,
+  type DateOrder,
 } from './values';
 
 export type Grid = string[][];
@@ -62,6 +63,8 @@ export interface Model {
   /** Day number per row, when each row has a real date. */
   day?: Int32Array;
   splits: Split[];
+  /** Per period, how many rows had no readable measure and were left out. */
+  blanks?: number[];
   notes: string[];
   /** "rows", or "values" when a wide file was turned on its side. */
   noun: 'row' | 'value';
@@ -244,6 +247,8 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
 
   let value = new Float64Array(grid.length).fill(NaN);
   let agg: Agg = 'count';
+  let valueless: number[] = [];
+  let dateOrder: DateOrder = 'dmy';
   let unit = '';
   if (chosen) {
     const cells = rows.map((r) => cell(r, chosen.i));
@@ -299,6 +304,7 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
     agg = isMean(chosen) || unit === '%' ? 'mean' : 'sum';
     if (blank) notes.push(`${plural(blank, noun)} with no ${chosen.name} ${blank === 1 ? 'was' : 'were'} left out, not counted as zero.`);
     if (unreadable) notes.push(`${plural(unreadable, noun)} had something other than a number under ${chosen.name} and ${unreadable === 1 ? 'was' : 'were'} left out.`);
+    valueless = rows.filter((r) => Number.isNaN(value[r]!));
     rows = rows.filter((r) => !Number.isNaN(value[r]!));
   } else {
     value = new Float64Array(grid.length).fill(1);
@@ -332,6 +338,7 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
   if (timeColumn) {
     const cells = rows.map((r) => cell(r, timeColumn.i)).filter((x) => !isMissing(x));
     const { order, basis } = guessDateOrder(sample(cells, 4000));
+    dateOrder = order;
     // "Mar" beside a Year column is a real month.
     const yearColumn = columns.find((c) => c.i !== timeColumn.i && /^(?:year|yr|fy)$/i.test(words(c.raw).trim()));
     const forms = new Map<DateForm, number>();
@@ -430,6 +437,16 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
     if (empty) notes.push(`${plural(empty, GRAIN_WORD[time.grain])} in between ${empty === 1 ? 'has' : 'have'} no rows. The line skips ${empty === 1 ? 'it' : 'them'} and does not count ${empty === 1 ? 'it' : 'them'} as zero.`);
   }
   if (rows.length < 8) return { problem: 'too-few-rows' };
+  let blanks: number[] | undefined;
+  if (time && valueless.length) {
+    const index = new Map(time.starts.map((s, i) => [s, i]));
+    blanks = time.starts.map(() => 0);
+    for (const r of valueless) {
+      const day = parseDate(cell(r, timeColumn!.i), dateOrder)?.day;
+      const at = day === undefined ? undefined : index.get(periodStart(day, time.grain));
+      if (at !== undefined) blanks[at]!++;
+    }
+  }
 
   const seen = new Set<string>();
   let copies = 0;
@@ -458,6 +475,7 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
     ...(time && { time }),
     period: time ? pick(period) : new Int32Array(n),
     ...(time && form === 'day' && { day: pick(dayOf) }),
+    ...(blanks && { blanks }),
     splits: splits.map((s) => ({ name: s.name, names: s.names, of: pick(s.of) })),
     notes,
     noun,

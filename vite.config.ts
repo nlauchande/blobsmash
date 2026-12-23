@@ -82,6 +82,7 @@ export default defineConfig({
         combine: join(import.meta.dirname, 'combine.html'),
         filter: join(import.meta.dirname, 'filter.html'),
         match: join(import.meta.dirname, 'match.html'),
+        film: join(import.meta.dirname, 'film.html'),
       },
     },
   },

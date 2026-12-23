@@ -116,6 +116,7 @@ describe('messy files', () => {
     const model = modelOf(csv(rows));
     expect(model.unit).toBe('R');
     expect(model.notes.join(' ')).toMatch(/other currencies \(\$\)/);
+    expect(sum(model.value)).toBeCloseTo(sum(rows.slice(1).filter((r) => String(r[2]).startsWith('R')).map((r) => Number(String(r[2]).slice(2)))), 4);
     const column = [['Date', 'Currency', 'Amount'], ...clean().slice(1).map((r, i) => [r[0]!, i % 5 ? 'EUR' : 'GBP', r[2]!])];
     const byColumn = modelOf(csv(column));
     expect(byColumn.unit).toBe('€');

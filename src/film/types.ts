@@ -92,6 +92,8 @@ export type Chart =
       levels?: { from: number; to: number; y: number; fact: string }[];
       /** Draw the line gradually instead of all at once. */
       drawOn?: boolean;
+      /** Show nothing after this period yet: the next scene reveals it. */
+      until?: number;
       /** Group shown in the strong colour. */
       hero?: number;
     }
@@ -101,10 +103,12 @@ export type Chart =
       /** Another group, or everything but `a`. */
       b: number | 'rest';
       mark?: number;
+      until?: number;
+      /** Facts; '' stands for everything else. */
       names: [string, string];
     }
-  | { type: 'piles'; hero: number; value?: string; metric: 'share' | 'level' }
-  | { type: 'season'; peak: number; values: number[]; labels: string[]; peakFact: string }
+  | { type: 'piles'; hero: number; value?: string; /** Bar lengths, when they aren't the whole file's: one per group. */ sizes?: number[] }
+  | { type: 'season'; peak: number; values: number[]; /** How many of the dots belong to each slot, as a share. */ weights: number[]; labels: string[]; peakFact: string }
   | { type: 'checklist'; items: { text: string; found: boolean }[] };
 
 export interface Scene {
