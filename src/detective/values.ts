@@ -28,7 +28,7 @@ export const isBlankLike = (v: string) => SURE.has(v.toLowerCase()) || MAYBE.has
 // ── Dates ────────────────────────────────────────────────────────────────────
 
 const MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
-const TIME = '([T ]+\\d{1,2}:\\d{2}(:\\d{2}(\\.\\d+)?)?( ?[ap]\\.?m\\.?)?(Z|[+-]\\d{2}:?\\d{2})?)?';
+const TIME = '([T ]+\\d{1,2}:\\d{2}(:\\d{2}(\\.\\d+)?)?( ?[ap]\\.?m\\.?)?( ?(Z|UTC|[+-]\\d{2}:?\\d{2}))?)?';
 const WEEKDAY = '((mon|tue|wed|thu|fri|sat|sun)[a-z]*,? +)?';
 
 /** Every way of writing a date that is recognised. `y`, `m`, `d` are regex group numbers. */

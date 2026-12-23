@@ -228,9 +228,9 @@ export function rowCondition(step: Step, width: number): string {
   }
   const cols = Array.from({ length: width }, (_, j) => `c${j}`);
   // "Total" in one of the first two columns, and nothing but numbers and gaps elsewhere.
-  const says = (c: string) => `regexp_full_match(lower(trim(coalesce(${c}, ''))), ${re(TOTAL)})`;
+  const says = (c: string) => `coalesce(length(${c}) < 40 AND regexp_matches(${c}, '(?i)total|sum|soma|gesamt'), false) AND regexp_full_match(lower(trim(coalesce(${c}, ''))), ${re(TOTAL)})`;
   const quiet = cols.map((c) => `(${c} IS NULL OR trim(${c}) = '' OR ${says(c)} OR regexp_matches(trim(${c}), ${re(`(?i)${NUMBER_RE}`)}))`);
-  return `((${cols.slice(0, 2).map(says).join(' OR ')}) AND ${quiet.join(' AND ')}${width > 2 ? ` AND (${cols.map((c) => `(${c} IS NULL OR trim(${c}) = '')::INTEGER`).join(' + ')}) >= 1` : ''})`;
+  return `((${cols.slice(0, 2).map((c) => `(${says(c)})`).join(' OR ')}) AND ${quiet.join(' AND ')}${width > 2 ? ` AND (${cols.map((c) => `(${c} IS NULL OR trim(${c}) = '')::INTEGER`).join(' + ')}) >= 1` : ''})`;
 }
 
 /** A query for the table with every switched-on step before `until` applied (all of them by default). */

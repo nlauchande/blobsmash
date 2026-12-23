@@ -5,7 +5,7 @@
 import { quoteIdent } from '../filter/query';
 import { asTable, keySummarySql, keyExpr, lookupSql } from '../match/sql';
 import {
-  dateEvidenceSql, numberEvidenceSql, ORDER, pipelineSql, rowCondition, spellingMaps, stepSql, maybeBlanks,
+  dateEvidenceSql, numberEvidenceSql, ORDER, pipelineSql, rowCondition, spellingMaps, stepSql, maybeBlanks, sureBlanks,
   type DateSettings, type DayFirst, type Mark, type NumberSettings, type Question, type Step, type StepKind,
 } from './clean';
 import { canBeKey, findJoins, sketchSql, type JoinIdea, type JoinType, type KeyColumn, type Link } from './joins';
@@ -104,7 +104,8 @@ export async function investigateFile(sql: Sql, n: number, path: string, names: 
   const headerStep = step('header', undefined, true, false, 'Remove repeated header rows', 'These rows hold the column names again, as happens when exports are pasted together.', { names });
   const totalStep = step('total', undefined, false, true, 'Remove total rows', 'These rows say “Total” and add up the others, so they would be counted twice.');
   // Rows that aren't data shouldn't sway what a column seems to hold, whether or not they get removed.
-  const data = `(SELECT * FROM ${raw} WHERE NOT ${rowCondition(headerStep, names.length)} AND NOT ${rowCondition(totalStep, names.length)})`;
+  const odd = await sql(`SELECT r FROM ${raw} WHERE ${rowCondition(headerStep, names.length)} OR ${rowCondition(totalStep, names.length)} LIMIT 1000`);
+  const data = odd.length ? `(SELECT * FROM ${raw} WHERE r NOT IN (${odd.map((x) => num(x.r)).join(', ')}))` : raw;
   const samples: ColumnSample[] = [];
   for (let j = 0; j < names.length; j++) samples.push(await sampleOf(sql, data, j));
   const columns: ColumnCase[] = names.map((name, j) => ({ name, ...judgeColumn(name, samples[j]!), filled: samples[j]!.filled, distinct: samples[j]!.distinct }));
@@ -112,12 +113,14 @@ export async function investigateFile(sql: Sql, n: number, path: string, names: 
   const file: FileCase = { n, path, rows: num((await sql(`SELECT count(*)::BIGINT AS n FROM ${raw}`))[0]!.n), rowsNow: 0, columns, guess: { sure: false, why: [] }, steps: [], questions: [], notes };
   const { steps } = file;
 
-  steps.push(headerStep, totalStep);
+  if (odd.length) steps.push(headerStep, totalStep);
   columns.forEach((c, j) => {
     steps.push(step('trim', j, true, false, `Remove extra spaces in ${c.name}`, 'Spaces nobody can see make equal values look different.'));
     if (c.kind === 'empty') return;
-    steps.push(step('blank', j, true, false, `Empty the “no value” cells in ${c.name}`, 'These are ways of writing “nothing here”.'));
-    if (maybeBlanks(c.kind).length) {
+    // When every value has been seen, there is no need to look again for the ones that aren't there.
+    const seen = samples[j]!.values.length >= samples[j]!.distinct ? samples[j]!.values.map((x) => x.v.toLowerCase()) : undefined;
+    if (!seen || seen.some((v) => sureBlanks(c.kind).includes(v))) steps.push(step('blank', j, true, false, `Empty the “no value” cells in ${c.name}`, 'These are ways of writing “nothing here”.'));
+    if (maybeBlanks(c.kind).length && (!seen || seen.some((v) => maybeBlanks(c.kind).includes(v)))) {
       steps.push(step('blank-maybe', j, false, true, `Also empty words such as “none” in ${c.name}`, 'These often mean “nothing here”, but here they could be real answers.'));
     }
   });
