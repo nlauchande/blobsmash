@@ -1,0 +1,1227 @@
+{
+ "commit": "4a52e24",
+ "date": "2026-12-23T08:46:52.221Z",
+ "folders": [
+  {
+   "folder": "northwind",
+   "source": "https://raw.githubusercontent.com/neo4j-contrib/northwind-neo4j/master/data/",
+   "files": [
+    {
+     "path": "categories.csv",
+     "rows": 8,
+     "columns": 4
+    },
+    {
+     "path": "customers.csv",
+     "rows": 91,
+     "columns": 12
+    },
+    {
+     "path": "employee-territories.csv",
+     "rows": 49,
+     "columns": 2
+    },
+    {
+     "path": "employees.csv",
+     "rows": 9,
+     "columns": 18
+    },
+    {
+     "path": "order-details.csv",
+     "rows": 2155,
+     "columns": 5
+    },
+    {
+     "path": "orders.csv",
+     "rows": 830,
+     "columns": 15
+    },
+    {
+     "path": "products.csv",
+     "rows": 77,
+     "columns": 10
+    },
+    {
+     "path": "regions.csv",
+     "rows": 4,
+     "columns": 2
+    },
+    {
+     "path": "shippers.csv",
+     "rows": 3,
+     "columns": 3
+    },
+    {
+     "path": "suppliers.csv",
+     "rows": 29,
+     "columns": 13
+    },
+    {
+     "path": "territories.csv",
+     "rows": 53,
+     "columns": 3
+    }
+   ],
+   "subjects": [
+    {
+     "file": "categories.csv",
+     "truth": null,
+     "said": null
+    },
+    {
+     "file": "customers.csv",
+     "truth": "customers",
+     "said": "customers"
+    },
+    {
+     "file": "employee-territories.csv",
+     "truth": null,
+     "said": "employees"
+    },
+    {
+     "file": "employees.csv",
+     "truth": "employees",
+     "said": "employees"
+    },
+    {
+     "file": "order-details.csv",
+     "truth": "order lines",
+     "said": "order lines"
+    },
+    {
+     "file": "orders.csv",
+     "truth": "orders",
+     "said": "orders"
+    },
+    {
+     "file": "products.csv",
+     "truth": "products",
+     "said": "products"
+    },
+    {
+     "file": "regions.csv",
+     "truth": null,
+     "said": null
+    },
+    {
+     "file": "shippers.csv",
+     "truth": null,
+     "said": null
+    },
+    {
+     "file": "suppliers.csv",
+     "truth": "suppliers",
+     "said": "suppliers"
+    },
+    {
+     "file": "territories.csv",
+     "truth": null,
+     "said": null
+    }
+   ],
+   "kinds": [
+    {
+     "file": "categories.csv",
+     "column": "categoryID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "categories.csv",
+     "column": "categoryName",
+     "truth": "category|name|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "categories.csv",
+     "column": "description",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "categories.csv",
+     "column": "picture",
+     "truth": "text",
+     "said": "category",
+     "right": false
+    },
+    {
+     "file": "customers.csv",
+     "column": "customerID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "companyName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "contactName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "contactTitle",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "address",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "city",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "region",
+     "truth": "category|text",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "postalCode",
+     "truth": "id",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "customers.csv",
+     "column": "country",
+     "truth": "country",
+     "said": "country",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "phone",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "fax",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "customers.csv",
+     "column": "Column 12",
+     "truth": "no such column",
+     "said": "phone",
+     "right": false
+    },
+    {
+     "file": "employee-territories.csv",
+     "column": "employeeID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "employee-territories.csv",
+     "column": "territoryID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "employeeID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "lastName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "firstName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "title",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "titleOfCourtesy",
+     "truth": "category",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "employees.csv",
+     "column": "birthDate",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "hireDate",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "address",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "city",
+     "truth": "category|text",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "region",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "postalCode",
+     "truth": "id",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "employees.csv",
+     "column": "country",
+     "truth": "country",
+     "said": "country",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "homePhone",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "extension",
+     "truth": "id|number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "photo",
+     "truth": "text",
+     "said": "category",
+     "right": false
+    },
+    {
+     "file": "employees.csv",
+     "column": "notes",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "employees.csv",
+     "column": "reportsTo",
+     "truth": "id",
+     "said": "number",
+     "right": false
+    },
+    {
+     "file": "employees.csv",
+     "column": "photoPath",
+     "truth": "text",
+     "said": "category",
+     "right": false
+    },
+    {
+     "file": "order-details.csv",
+     "column": "orderID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "order-details.csv",
+     "column": "productID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "order-details.csv",
+     "column": "unitPrice",
+     "truth": "money",
+     "said": "money",
+     "right": true
+    },
+    {
+     "file": "order-details.csv",
+     "column": "quantity",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "order-details.csv",
+     "column": "discount",
+     "truth": "number|money",
+     "said": "money",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "orderID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "customerID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "employeeID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "orderDate",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "requiredDate",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shippedDate",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipVia",
+     "truth": "id",
+     "said": "number",
+     "right": false
+    },
+    {
+     "file": "orders.csv",
+     "column": "freight",
+     "truth": "money",
+     "said": "money",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipName",
+     "truth": "name|text",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipAddress",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipCity",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipRegion",
+     "truth": "category|text",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipPostalCode",
+     "truth": "id",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "orders.csv",
+     "column": "shipCountry",
+     "truth": "country",
+     "said": "country",
+     "right": true
+    },
+    {
+     "file": "orders.csv",
+     "column": "Column 15",
+     "truth": "no such column",
+     "said": "country",
+     "right": false
+    },
+    {
+     "file": "products.csv",
+     "column": "productID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "productName",
+     "truth": "name|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "supplierID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "categoryID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "quantityPerUnit",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "unitPrice",
+     "truth": "money",
+     "said": "money",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "unitsInStock",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "unitsOnOrder",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "reorderLevel",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "products.csv",
+     "column": "discontinued",
+     "truth": "yes/no",
+     "said": "yes/no",
+     "right": true
+    },
+    {
+     "file": "regions.csv",
+     "column": "regionID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "regions.csv",
+     "column": "regionDescription",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "shippers.csv",
+     "column": "shipperID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "shippers.csv",
+     "column": "companyName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "shippers.csv",
+     "column": "phone",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "supplierID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "companyName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "contactName",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "contactTitle",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "address",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "city",
+     "truth": "category|text",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "region",
+     "truth": "category|text",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "postalCode",
+     "truth": "id",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "country",
+     "truth": "country",
+     "said": "country",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "phone",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "fax",
+     "truth": "phone",
+     "said": "phone",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "homePage",
+     "truth": "text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "suppliers.csv",
+     "column": "Column 13",
+     "truth": "no such column",
+     "said": "text",
+     "right": false
+    },
+    {
+     "file": "territories.csv",
+     "column": "territoryID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "territories.csv",
+     "column": "territoryDescription",
+     "truth": "category|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "territories.csv",
+     "column": "regionID",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    }
+   ],
+   "steps": [
+    {
+     "file": "customers.csv",
+     "step": "Remove extra spaces in companyName",
+     "on": true,
+     "touched": 1,
+     "examples": [
+      {
+       "before": "Wolski  Zajazd",
+       "after": "Wolski Zajazd"
+      }
+     ]
+    },
+    {
+     "file": "customers.csv",
+     "step": "Remove extra spaces in city",
+     "on": true,
+     "touched": 24,
+     "examples": [
+      {
+       "before": " 12",
+       "after": "12"
+      },
+      {
+       "before": " 23",
+       "after": "23"
+      },
+      {
+       "before": " 67",
+       "after": "67"
+      },
+      {
+       "before": " 1",
+       "after": "1"
+      }
+     ]
+    },
+    {
+     "file": "customers.csv",
+     "step": "Empty the “no value” cells in region",
+     "on": true,
+     "touched": 45,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "customers.csv",
+     "step": "Empty the “no value” cells in postalCode",
+     "on": true,
+     "touched": 16,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "customers.csv",
+     "step": "Empty the “no value” cells in fax",
+     "on": true,
+     "touched": 15,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "customers.csv",
+     "step": "Empty the “no value” cells in Column 12",
+     "on": true,
+     "touched": 7,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "employees.csv",
+     "step": "Empty the “no value” cells in region",
+     "on": true,
+     "touched": 4,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "employees.csv",
+     "step": "Empty the “no value” cells in reportsTo",
+     "on": true,
+     "touched": 1,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "employees.csv",
+     "step": "Write the dates in birthDate one way (2025-01-31)",
+     "on": false,
+     "touched": 9,
+     "examples": [
+      {
+       "before": "1937-09-19 00:00:00.000",
+       "after": "1937-09-19"
+      },
+      {
+       "before": "1948-12-08 00:00:00.000",
+       "after": "1948-12-08"
+      },
+      {
+       "before": "1952-02-19 00:00:00.000",
+       "after": "1952-02-19"
+      },
+      {
+       "before": "1955-03-04 00:00:00.000",
+       "after": "1955-03-04"
+      }
+     ]
+    },
+    {
+     "file": "employees.csv",
+     "step": "Write the dates in hireDate one way (2025-01-31)",
+     "on": false,
+     "touched": 9,
+     "examples": [
+      {
+       "before": "1993-10-17 00:00:00.000",
+       "after": "1993-10-17"
+      },
+      {
+       "before": "1992-04-01 00:00:00.000",
+       "after": "1992-04-01"
+      },
+      {
+       "before": "1992-05-01 00:00:00.000",
+       "after": "1992-05-01"
+      },
+      {
+       "before": "1992-08-14 00:00:00.000",
+       "after": "1992-08-14"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Empty the “no value” cells in shippedDate",
+     "on": true,
+     "touched": 21,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Remove extra spaces in shipCity",
+     "on": true,
+     "touched": 176,
+     "examples": [
+      {
+       "before": " 12",
+       "after": "12"
+      },
+      {
+       "before": " 67",
+       "after": "67"
+      },
+      {
+       "before": " rue des Bouchers",
+       "after": "rue des Bouchers"
+      },
+      {
+       "before": " 891",
+       "after": "891"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Empty the “no value” cells in shipRegion",
+     "on": true,
+     "touched": 414,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Empty the “no value” cells in shipPostalCode",
+     "on": true,
+     "touched": 112,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Write the dates in orderDate one way (2025-01-31)",
+     "on": false,
+     "touched": 830,
+     "examples": [
+      {
+       "before": "1998-02-26 00:00:00.000",
+       "after": "1998-02-26"
+      },
+      {
+       "before": "1998-03-03 00:00:00.000",
+       "after": "1998-03-03"
+      },
+      {
+       "before": "1998-03-06 00:00:00.000",
+       "after": "1998-03-06"
+      },
+      {
+       "before": "1998-03-11 00:00:00.000",
+       "after": "1998-03-11"
+      }
+     ]
+    },
+    {
+     "file": "orders.csv",
+     "step": "Write the dates in requiredDate one way (2025-01-31)",
+     "on": false,
+     "touched": 830,
+     "examples": [
+      {
+       "before": "1998-03-26 00:00:00.000",
+       "after": "1998-03-26"
+      },
+      {
+       "before": "1998-04-28 00:00:00.000",
+       "after": "1998-04-28"
+      },
+      {
+       "before": "1997-02-13 00:00:00.000",
+       "after": "1997-02-13"
+      },
+      {
+       "before": "1998-03-24 00:00:00.000",
+       "after": "1998-03-24"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Remove extra spaces in contactName",
+     "on": true,
+     "touched": 3,
+     "examples": [
+      {
+       "before": " Ltd.",
+       "after": "Ltd."
+      },
+      {
+       "before": " Mate",
+       "after": "Mate"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Remove extra spaces in city",
+     "on": true,
+     "touched": 6,
+     "examples": [
+      {
+       "before": " 75",
+       "after": "75"
+      },
+      {
+       "before": " 153",
+       "after": "153"
+      },
+      {
+       "before": " Suite #402",
+       "after": "Suite #402"
+      },
+      {
+       "before": " rue H. Voiron",
+       "after": "rue H. Voiron"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Empty the “no value” cells in region",
+     "on": true,
+     "touched": 13,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Empty the “no value” cells in postalCode",
+     "on": true,
+     "touched": 7,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Empty the “no value” cells in fax",
+     "on": true,
+     "touched": 13,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Empty the “no value” cells in homePage",
+     "on": true,
+     "touched": 20,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "suppliers.csv",
+     "step": "Empty the “no value” cells in Column 13",
+     "on": true,
+     "touched": 7,
+     "examples": [
+      {
+       "before": "NULL",
+       "after": "(empty)"
+      }
+     ]
+    }
+   ],
+   "questions": [],
+   "joins": {
+    "truth": [
+     [
+      "categories.csv:categoryID",
+      "products.csv:categoryID"
+     ],
+     [
+      "suppliers.csv:supplierID",
+      "products.csv:supplierID"
+     ],
+     [
+      "products.csv:productID",
+      "order-details.csv:productID"
+     ],
+     [
+      "orders.csv:orderID",
+      "order-details.csv:orderID"
+     ],
+     [
+      "customers.csv:customerID",
+      "orders.csv:customerID"
+     ],
+     [
+      "employees.csv:employeeID",
+      "orders.csv:employeeID"
+     ],
+     [
+      "shippers.csv:shipperID",
+      "orders.csv:shipVia"
+     ],
+     [
+      "employees.csv:employeeID",
+      "employee-territories.csv:employeeID"
+     ],
+     [
+      "territories.csv:territoryID",
+      "employee-territories.csv:territoryID"
+     ],
+     [
+      "regions.csv:regionID",
+      "territories.csv:regionID"
+     ]
+    ],
+    "suggested": [
+     {
+      "ends": [
+       "customers.csv:customerID",
+       "orders.csv:customerID"
+      ],
+      "type": "one-to-many",
+      "strength": "strong"
+     },
+     {
+      "ends": [
+       "territories.csv:territoryID",
+       "employee-territories.csv:territoryID"
+      ],
+      "type": "one-to-one",
+      "strength": "strong"
+     },
+     {
+      "ends": [
+       "categories.csv:categoryID",
+       "products.csv:categoryID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "employees.csv:employeeID",
+       "employee-territories.csv:employeeID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "employees.csv:employeeID",
+       "orders.csv:employeeID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "orders.csv:orderID",
+       "order-details.csv:orderID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "products.csv:productID",
+       "order-details.csv:productID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "suppliers.csv:supplierID",
+       "products.csv:supplierID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "regions.csv:regionID",
+       "territories.csv:regionID"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     }
+    ],
+    "missed": [
+     [
+      "shippers.csv:shipperID",
+      "orders.csv:shipVia"
+     ]
+    ],
+    "wrong": []
+   }
+  }
+ ]
+}

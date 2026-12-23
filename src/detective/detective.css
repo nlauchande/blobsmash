@@ -1,0 +1,420 @@
+/* Blobsmash detective: file cards with switches, join cards. Builds on style.css and filter.css. */
+
+.dx__drop-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dx__buttons,
+.dx__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.dx__buttons {
+  justify-content: center;
+}
+
+.dx__row {
+  margin-top: 0.9rem;
+}
+
+.dx .drop--compact {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dx .drop--compact .dx__drop-title {
+  margin-inline: 0.5rem;
+  font-size: 1rem;
+}
+
+.dx .drop--compact .btn {
+  min-height: 2.1rem;
+  padding-block: 0.2rem;
+  font-size: 0.875rem;
+}
+
+.dx .drop--compact .drop__hint {
+  font-size: 0.85rem;
+}
+
+.dx__summary h2,
+.dx__h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dx__about {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.dx__about b {
+  overflow-wrap: anywhere;
+}
+
+.dx__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dx__list > * {
+  min-width: 0;
+}
+
+#joins-note:not(:empty) {
+  margin-bottom: 0.6rem;
+}
+
+/* ── A file ── */
+
+.dx__file > summary {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dx__file > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dx__file > summary::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0.6rem 0.1rem 0 0.15rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+
+.dx__file[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.dx__head {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.dx__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: flex-end;
+}
+
+.dx__badge {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dx__badge--ask {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dx__badge--loss {
+  margin-left: 0.4rem;
+}
+
+.dx__file h3 {
+  margin: 1.2rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.dx__say {
+  margin-top: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.dx__notes {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.dx__question {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.9rem 0.9rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+}
+
+.dx__question legend {
+  padding: 0 0.35rem;
+  font-weight: 700;
+}
+
+.dx__question p {
+  flex-basis: 100%;
+}
+
+.dx .mx__chip {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dx .mx__chip:has(input:checked) {
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.dx__steps,
+.dx__columns,
+.dx__examples,
+.dx__others {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dx__steps > li {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.dx__steps label {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.dx__steps > li > p,
+.dx__examples {
+  margin-left: 3.1rem;
+}
+
+.dx__count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.dx__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.dx__examples li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dx__examples code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 5px;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+}
+
+.dx__steps > li:not(.is-on) .dx__examples {
+  opacity: 0.65;
+}
+
+.dx__switch {
+  position: relative;
+  flex: none;
+  width: 2.4rem;
+  height: 1.4rem;
+  margin: 0.05rem 0 0;
+  border: 1.5px solid var(--muted);
+  border-radius: 99px;
+  background: var(--paper);
+  appearance: none;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.dx__switch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-50%);
+  transition: left 120ms ease;
+}
+
+.dx__switch:checked {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.dx__switch:checked::after {
+  left: 1.2rem;
+  background: var(--surface);
+}
+
+.dx__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.dx__columns li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.dx__columns b {
+  overflow-wrap: anywhere;
+}
+
+.dx__columns small {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.dx__kind {
+  color: var(--indigo);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.dx__columns [data-kind='date'] .dx__kind {
+  color: var(--success);
+}
+
+.dx__columns [data-kind='text'] .dx__kind,
+.dx__columns [data-kind='empty'] .dx__kind {
+  color: var(--muted);
+}
+
+.dx .fx__table td.is-changed {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+}
+
+/* ── Joins ── */
+
+.dx__join-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dx__join h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.dx__facts {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+}
+
+.dx__join.is-no > :not(.dx__row) {
+  opacity: 0.55;
+}
+
+.dx .btn.is-chosen {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.dx__start {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.dx__start select {
+  max-width: 100%;
+}
+
+#joined-note {
+  margin-bottom: 0.7rem;
+}
+
+.dx__others li {
+  display: grid;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.dx__others span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dx.is-busy #status {
+  animation: dx-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dx-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (max-width: 35rem) {
+  .dx__file > summary {
+    flex-wrap: wrap;
+  }
+
+  .dx__badges {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    padding-left: 1.4rem;
+  }
+
+  .dx__steps > li > p,
+  .dx__examples {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx.is-busy #status {
+    animation: none;
+  }
+
+  .dx__switch,
+  .dx__switch::after,
+  .dx__file > summary::before {
+    transition: none;
+  }
+}

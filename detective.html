@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blobsmash detective — blobsmash</title>
+    <meta name="description" content="Drop in a messy folder of CSV, Excel, Parquet and JSON files. Blobsmash works out what each file is, cleans it, suggests how the files join and explains what it found. It all runs in your browser; nothing is uploaded." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="blobsmash home">
+        <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle class="brand__a" cx="12" cy="13" r="10" />
+          <circle class="brand__b" cx="20" cy="19" r="10" />
+        </svg>
+        <span>blobsmash</span>
+      </a>
+      <a class="top__link" href="https://github.com/nlauchande/blobsmash" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="gh-icon">
+          <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+        </svg>
+      </a>
+    </header>
+
+    <main class="fx dx">
+      <a class="back" href="./">← All tasks</a>
+
+      <section class="intro">
+        <h1>Blobsmash detective.</h1>
+        <p>
+          Drop in a messy folder. It works out what each file is, cleans it up, finds how the files
+          join, and tells you what it found — <strong>nothing is uploaded</strong>.
+        </p>
+      </section>
+
+      <section class="drop" id="drop" aria-label="Add files">
+        <input id="folder-picker" type="file" webkitdirectory multiple hidden />
+        <input id="file-picker" type="file" multiple hidden />
+        <p class="dx__drop-title" id="drop-title">Drop a folder here</p>
+        <div class="dx__buttons">
+          <button class="btn btn--primary" id="choose-folder" type="button">Choose a folder</button>
+          <button class="btn" id="choose-files" type="button">Choose files</button>
+        </div>
+        <p class="drop__hint" id="drop-hint">CSV, Excel, Parquet and JSON are read. Your files are never changed.</p>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+
+      <div class="fx__work" id="found" hidden>
+        <section class="fx__card dx__summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">What I found</h2>
+          <div id="summary"></div>
+        </section>
+
+        <section aria-labelledby="files-title">
+          <h2 class="dx__h2" id="files-title">Your files</h2>
+          <div class="dx__list" id="files"></div>
+        </section>
+
+        <section aria-labelledby="joins-title" id="joins-section">
+          <h2 class="dx__h2" id="joins-title">How they join</h2>
+          <p class="fx__fine" id="joins-note"></p>
+          <div class="dx__list" id="joins"></div>
+        </section>
+
+        <section class="fx__card" id="joined-section" aria-labelledby="joined-title" hidden>
+          <h2 class="dx__h2" id="joined-title">The joined table</h2>
+          <label class="dx__start">Start from <select id="start"></select></label>
+          <p class="fx__fine" id="joined-note"></p>
+          <div class="fx__table-wrap"><table class="fx__table" id="joined-preview"></table></div>
+          <p class="dx__row"><button class="btn btn--primary" id="dl-joined" type="button">Download joined CSV</button></p>
+        </section>
+
+        <section class="fx__card" aria-labelledby="take-title">
+          <h2 class="dx__h2" id="take-title">Take it with you</h2>
+          <p class="fx__fine">The cleaned files, the joined table if you accepted a join, and a report of every step. Your original files stay as they were.</p>
+          <p class="dx__row">
+            <button class="btn btn--primary" id="dl-all" type="button">Download everything (.zip)</button>
+            <button class="btn" id="dl-report" type="button">Download the report</button>
+          </p>
+        </section>
+
+        <section class="fx__card" id="others-section" aria-labelledby="others-title" hidden>
+          <h2 class="dx__h2" id="others-title">Left alone</h2>
+          <ul class="dx__others" id="others"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Free and open source under the MIT license.
+        <a class="foot__code" href="https://github.com/nlauchande/blobsmash" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="gh-icon">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+          </svg>Read the code</a>.
+      </p>
+      <p class="foot__note">
+        <span>Built with love by Natu Lauchande</span>
+        <span class="foot__icons">
+          <a href="https://nlauchande.github.io/" rel="me noopener" aria-label="Natu Lauchande's homepage" title="Homepage">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon foot__icon--line">
+              <path d="M3.5 10.5 12 3.5l8.5 7" />
+              <path d="M5.5 9v11h5v-6h3v6h5V9" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/natu-lauchande-0955714/" rel="me noopener" aria-label="Natu Lauchande on LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+            </svg>
+          </a>
+          <a href="https://x.com/nlauchande" rel="me noopener" aria-label="Natu Lauchande on X" title="X">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z" />
+            </svg>
+          </a>
+        </span>
+      </p>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden><p>Drop to investigate</p></div>
+
+    <script type="module" src="/src/detective/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,375 @@
+{
+ "commit": "6d29bd5",
+ "date": "2026-12-23T08:45:07.443Z",
+ "folders": [
+  {
+   "folder": "jaffle",
+   "source": "https://raw.githubusercontent.com/dbt-labs/jaffle-shop-classic/main/seeds/",
+   "files": [
+    {
+     "path": "raw_customers.csv",
+     "rows": 100,
+     "columns": 3
+    },
+    {
+     "path": "raw_orders.csv",
+     "rows": 99,
+     "columns": 4
+    },
+    {
+     "path": "raw_payments.csv",
+     "rows": 113,
+     "columns": 4
+    }
+   ],
+   "subjects": [
+    {
+     "file": "raw_customers.csv",
+     "truth": "customers",
+     "said": "customers"
+    },
+    {
+     "file": "raw_orders.csv",
+     "truth": "orders",
+     "said": "orders"
+    },
+    {
+     "file": "raw_payments.csv",
+     "truth": "payments",
+     "said": "payments"
+    }
+   ],
+   "kinds": [
+    {
+     "file": "raw_customers.csv",
+     "column": "id",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "raw_customers.csv",
+     "column": "first_name",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "raw_customers.csv",
+     "column": "last_name",
+     "truth": "name|text|category",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "raw_orders.csv",
+     "column": "id",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "raw_orders.csv",
+     "column": "user_id",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "raw_orders.csv",
+     "column": "order_date",
+     "truth": "date",
+     "said": "date",
+     "right": true
+    },
+    {
+     "file": "raw_orders.csv",
+     "column": "status",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "raw_payments.csv",
+     "column": "id",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "raw_payments.csv",
+     "column": "order_id",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "raw_payments.csv",
+     "column": "payment_method",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "raw_payments.csv",
+     "column": "amount",
+     "truth": "money",
+     "said": "money",
+     "right": true
+    }
+   ],
+   "steps": [],
+   "questions": [],
+   "joins": {
+    "truth": [
+     [
+      "raw_customers.csv:id",
+      "raw_orders.csv:user_id"
+     ],
+     [
+      "raw_orders.csv:id",
+      "raw_payments.csv:order_id"
+     ]
+    ],
+    "suggested": [
+     {
+      "ends": [
+       "raw_customers.csv:id",
+       "raw_orders.csv:user_id"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     },
+     {
+      "ends": [
+       "raw_orders.csv:id",
+       "raw_payments.csv:order_id"
+      ],
+      "type": "one-to-many",
+      "strength": "likely"
+     }
+    ],
+    "missed": [],
+    "wrong": []
+   }
+  },
+  {
+   "folder": "flights",
+   "source": "https://raw.githubusercontent.com/tidyverse/nycflights13/main/data-raw/",
+   "files": [
+    {
+     "path": "airlines.csv",
+     "rows": 16,
+     "columns": 2
+    },
+    {
+     "path": "airports.csv",
+     "rows": 1458,
+     "columns": 8
+    },
+    {
+     "path": "planes.csv",
+     "rows": 3322,
+     "columns": 9
+    }
+   ],
+   "subjects": [
+    {
+     "file": "airlines.csv",
+     "truth": null,
+     "said": null
+    },
+    {
+     "file": "airports.csv",
+     "truth": null,
+     "said": null
+    },
+    {
+     "file": "planes.csv",
+     "truth": null,
+     "said": null
+    }
+   ],
+   "kinds": [
+    {
+     "file": "airlines.csv",
+     "column": "carrier",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "airlines.csv",
+     "column": "name",
+     "truth": "name",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "faa",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "name",
+     "truth": "name|text",
+     "said": "name",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "lat",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "lon",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "alt",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "tz",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "dst",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "airports.csv",
+     "column": "tzone",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "tailnum",
+     "truth": "id",
+     "said": "id",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "year",
+     "truth": "number|date",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "type",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "manufacturer",
+     "truth": "name|category",
+     "said": "category",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "model",
+     "truth": "category|id|text",
+     "said": "text",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "engines",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "seats",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "speed",
+     "truth": "number",
+     "said": "number",
+     "right": true
+    },
+    {
+     "file": "planes.csv",
+     "column": "engine",
+     "truth": "category",
+     "said": "category",
+     "right": true
+    }
+   ],
+   "steps": [
+    {
+     "file": "airports.csv",
+     "step": "Also empty words such as “none” in tzone",
+     "on": false,
+     "touched": 3,
+     "examples": [
+      {
+       "before": "NA",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "planes.csv",
+     "step": "Empty the “no value” cells in year",
+     "on": true,
+     "touched": 70,
+     "examples": [
+      {
+       "before": "NA",
+       "after": "(empty)"
+      }
+     ]
+    },
+    {
+     "file": "planes.csv",
+     "step": "Empty the “no value” cells in speed",
+     "on": true,
+     "touched": 3299,
+     "examples": [
+      {
+       "before": "NA",
+       "after": "(empty)"
+      }
+     ]
+    }
+   ],
+   "questions": [],
+   "joins": {
+    "truth": [],
+    "suggested": [],
+    "missed": [],
+    "wrong": []
+   }
+  }
+ ]
+}
