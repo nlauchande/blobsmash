@@ -2,6 +2,7 @@
 // Each test failed before the fix it came with.
 import { describe, expect, it } from 'vitest';
 import { filmOf, modelOf, scriptOf } from './judge';
+import { showShare } from '../../src/film/values';
 import { csv, iso, rng } from './make';
 
 const said = (text: string) => scriptOf(filmOf(text).film).join('\n');
@@ -15,5 +16,10 @@ describe('numbers said wrong', () => {
     expect(total.text).not.toBe('0');
     const texts = Object.values(film.facts).filter((f) => f.op.op === 'mean');
     for (const f of texts) if (f.exact) expect(Math.abs(Number(f.exact) - f.value!)).toBeLessThanOrEqual(Math.abs(Number(f.text) - f.value!));
+  });
+  it('nearly all is not said as all, and next to nothing is not said as nothing', () => {
+    expect(showShare(0.997)).toEqual({ text: 'more than 99%', say: 'more than 99 percent', exact: '99.7%' });
+    expect(showShare(0.0004).text).toBe('less than 0.1%');
+    expect([showShare(1).text, showShare(0).text, showShare(0.994).text, showShare(1.31).text]).toEqual(['100%', '0%', '99%', '131%']);
   });
 });

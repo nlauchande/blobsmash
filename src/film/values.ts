@@ -314,5 +314,8 @@ export function showShare(value: number): { text: string; say: string; exact?: s
   const size = Math.abs(pct);
   const body = plain(pct, size < 10 && !Number.isInteger(pct) ? 1 : 0);
   const exact = `${plain(pct, 2)}%`;
+  // 99.7% is not all of it, and 0.04% is not none.
+  if (size < 100 && plain(size, size < 10 ? 1 : 0) === '100') return { text: 'more than 99%', say: 'more than 99 percent', exact };
+  if (size > 0 && body.replace('-', '') === '0') return { text: 'less than 0.1%', say: 'less than 0.1 percent', exact };
   return { text: `${body}%`, say: `${body} percent`, ...(exact !== `${body}%` && { exact }) };
 }
