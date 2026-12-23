@@ -24,6 +24,7 @@ Risk: routine
 | D14 | Wording | Every sentence is a template filled with counts. No model | Asked for by the owner |
 | D15 | Codes such as R101 | A letter stuck to digits (R101, MT5) is an amount only when the column's name is about money | Rooms and models look like rand and meticais |
 | D16 | A workbook's sheet name | Counts as the file's name, unless it says nothing ("Sheet1") | "Returns" in `orders 2025.xlsx` isn't orders |
+| D17 | DuckDB's file cache | Turned off on this page | Every file is opened under one name, and DuckDB 1.5 read a second Parquet file with the first one's bytes. The Filter page on main has the same fault; `engine.ts` is not this change's to edit |
 
 ## Behaviour
 1. **Files in.** Drop, folder picker or file picker. Folders are walked all the way down. Files the
@@ -47,6 +48,9 @@ Risk: routine
 ## Edge cases
 - Damaged workbook, empty file, binary file called `.csv`, prose in a `.txt`: listed with a reason;
   the others carry on.
+- Rows with more cells than the header, often from an unquoted comma: kept, with a warning that they
+  sit one column too far right. Not repaired.
+- A letter or note saved as `.txt` is left alone.
 - Impossible dates (31/02/2025) and numbers that can't be placed are left as they are.
 - `NA` in a country column is Namibia, not a blank.
 - "None" in a column of words is only emptied if the person says so.
@@ -73,7 +77,7 @@ Risk: routine
 | 13 | Joined table: accepted joins only, one row per starting row, right values | `joins.test.ts` |
 | 14 | Report holds every step and escapes file contents | `joins.test.ts` |
 | 15 | Page exists with its three ways in, no third-party assets | `joins.test.ts` "page" |
-| 16 | Built site in Chromium: a messy folder end to end, downloads checked independently, originals unchanged, no request leaves the origin, works offline | `evidence/browser.cjs`, output in the PR |
+| 16 | Built site in Chromium: a messy folder end to end, downloads checked independently, originals unchanged, no request leaves the origin, works offline | `evidence/browser.cjs`, `evidence/drop_and_size.cjs`, output in the PR |
 | 17 | Accuracy on development, held-out and three public folders | `eval/run.mjs`, `eval/real.mjs`, `results.md` |
 
 ## Open questions
@@ -85,3 +89,4 @@ Risk: routine
 4. **Other languages.** Month names, "Total" and column words are mostly English. Portuguese first?
 5. **Later links.** With 0011 a small model could name files the rules can't place; with 0012 the
    person could ask questions of the joined table. Both can take the cleaned tables as they are.
+6. **Shifted rows.** Should the page offer to move them back? Northwind's customers file has 24.

@@ -9,7 +9,8 @@ Keep this true. If the work drifts from the plan, update it in the same commit.
    and SQL builders. `investigate.ts` runs them given any way to run SQL.
 3. Acceptance tests, on the same DuckDB in Node.
 4. Page: `detective.html`, `main.ts`, `read-worker.ts`, `files.ts`, `words.ts`, `report.ts`, CSS.
-5. Built site in Chromium: end to end, offline, request log, screenshots.
+5. Built site in Chromium: end to end, a real folder drop, offline, request log, screenshots, one
+   150,000-row file (`evidence/`).
 6. Measure on development folders and two public ones (Jaffle Shop, nycflights13) and fix rules.
    Freeze. Run held-out and Northwind once each (`eval/run.mjs`, `eval/real.mjs`). Raw results go in
    `raw/`, and `eval/report.mjs` writes `results.md` from them. The public files are not committed.
