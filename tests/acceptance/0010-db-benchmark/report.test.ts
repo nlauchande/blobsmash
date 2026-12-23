@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { overlaps } from '../../../bench/exclusions';
 import { buildReport, checkAnswers, readInputs, type Inputs } from '../../../bench/report';
 import { RULES } from '../../../bench/run';
 
 const read = (file: string) => readFileSync(join(import.meta.dirname, '../../../bench', file), 'utf8');
 const inputs = () => readInputs(RULES);
 const firstAnswer = (of: Inputs, engine: string) => {
-  const run = of.runs.find((r) => r.engine === engine && !r.discarded)!;
+  const run = of.runs.find((r) => r.engine === engine && !r.discarded && !r.excluded)!;
   return { run, answer: run.lines.find((l) => l.event === 'answer')! };
 };
 
@@ -30,10 +31,16 @@ describe('the report', () => {
     for (const run of inputs().runs) {
       expect(run.discarded).toBe(run.foreign_cpu_share > RULES.foreign || run.steal_share > RULES.steal);
       const key = `${run.engine} ${run.task} ${run.rows}`;
-      if (!run.discarded) count.set(key, (count.get(key) ?? 0) + 1);
+      if (!run.discarded && !run.excluded) count.set(key, (count.get(key) ?? 0) + 1);
     }
     expect(count.size).toBe(6 * 2 * 2);
     expect(Math.min(...count.values())).toBeGreaterThanOrEqual(3);
+  });
+
+  it('excludes every run that overlaps a time the machine was busy, and only those, and lists them', () => {
+    const { runs, exclusions } = inputs();
+    expect(runs.map((r) => r.excluded === true)).toEqual(overlaps(runs, exclusions));
+    for (const run of runs.filter((r) => r.excluded)) expect(read('RESULTS.md')).toContain(`started ${run.started.slice(11, 19)}`);
   });
 
   it('leaves discarded runs out', () => {

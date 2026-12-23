@@ -118,6 +118,7 @@ async function one({ engine, task, rows }: Job, options: Options): Promise<boole
   }, RULES.timeout_seconds * 1000);
   const [exit_code, signal] = await new Promise<[number | null, string | null]>((done) => child.on('close', (c, s) => done([c, s])));
   clearTimeout(timer);
+  const ended = new Date().toISOString();
   const after = cpuTimes();
   const own = Number(readFileSync(`${group}/cpuacct.usage`, 'utf8')) / 1e9;
   stopAll();
@@ -133,6 +134,7 @@ async function one({ engine, task, rows }: Job, options: Options): Promise<boole
     task,
     rows,
     started,
+    ended,
     boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').slice(0, 8),
     cpu: machine().cpu,
     load_average,
@@ -169,8 +171,8 @@ const same = (a: Job, b: Job) => a.engine === b.engine && a.task === b.task && a
 function next(jobs: Job[]): Job {
   const file = join(import.meta.dirname, 'results', 'runs.jsonl');
   const kept = (existsSync(file) ? readFileSync(file, 'utf8').split('\n').filter(Boolean) : [])
-    .map((line) => JSON.parse(line) as Job & { discarded: boolean })
-    .filter((run) => !run.discarded);
+    .map((line) => JSON.parse(line) as Job & { discarded: boolean; excluded?: true })
+    .filter((run) => !run.discarded && !run.excluded);
   const count = (job: Job) => kept.filter((run) => same(run, job)).length;
   return jobs.reduce((best, job) => (count(job) < count(best) ? job : best));
 }

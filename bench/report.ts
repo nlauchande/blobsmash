@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chart } from '#bench/chart';
+import type { Exclusions } from '#bench/exclusions';
 import { sci } from '#bench/generate';
 import type { RULES } from '#bench/run';
 
@@ -25,6 +26,8 @@ export interface Run {
   steal_share: number;
   own_cpu_seconds: number;
   discarded: boolean;
+  /** Overlaps a time in exclusions.json. */
+  excluded?: true;
   timed_out?: boolean;
   exit_code?: number | null;
   signal?: string | null;
@@ -65,6 +68,7 @@ export interface Inputs {
   machine: Machine;
   reference: Reference;
   rules: typeof RULES;
+  exclusions: Exclusions;
 }
 
 const NAMES: Record<string, string> = {
@@ -142,10 +146,11 @@ export function checkAnswers({ runs, fingerprints, reference }: Inputs): { answe
 }
 
 export function buildReport(inputs: Inputs): { page: string; charts: Record<string, string> } {
-  const { runs, fingerprints, machine, reference, rules } = inputs;
+  const { runs, fingerprints, machine, reference, rules, exclusions } = inputs;
   const checked = checkAnswers(inputs);
-  const kept = runs.filter((r) => !r.discarded);
-  const discarded = runs.length - kept.length;
+  const kept = runs.filter((r) => !r.discarded && !r.excluded);
+  const excluded = runs.filter((r) => r.excluded);
+  const discarded = runs.length - kept.length - excluded.length;
   const sizes = [...new Set(kept.map((r) => r.rows))].sort((a, b) => b - a);
   const biggest = sizes[0]!;
 
@@ -357,12 +362,16 @@ memory-mapped file that its questions then read.
 - **Questions and data:** from [duckdblabs/db-benchmark](${reference.source}/tree/${reference.commit})
   at \`${reference.commit.slice(0, 10)}\`. pandas and Polars run its code line for line; DuckDB and Blobsmash run its SQL.
   The data is K = 1e2, no missing values, unsorted.
-- **Runs:** ${kept.length} kept (${list(repeats.map(String))} for each engine, task and size), ${discarded} discarded. Each is a new process that
+- **Runs:** ${kept.length} kept (${list(repeats.map(String))} for each engine, task and size), ${discarded} discarded for noise,
+  ${excluded.length} excluded (see below). Each is a new process that
   asks every question twice, in order. The engine, task and size with the fewest kept runs goes next.
 - **Noise:** a run started only when other programs used under ${percent(rules.idle)} of the CPU for 3 seconds, and was
   discarded if they used over ${percent(rules.foreign)} during it or the host took over ${percent(rules.steal)}. In the kept runs the most
   was ${percent(Math.max(...kept.map((r) => r.foreign_cpu_share)))} and ${percent(Math.max(...kept.map((r) => r.steal_share)))}. The one-minute load average at the start of a run was
   ${Math.min(...kept.map((r) => r.load_average[0]!)).toFixed(2)} to ${Math.max(...kept.map((r) => r.load_average[0]!)).toFixed(2)}; it still counts the run before, which is why the rule uses CPU time instead.
+- **Exclusions:** ${exclusions.why}
+  Times: ${list(exclusions.windows.map((w) => `${w.from.slice(11, 19)} to ${w.to.slice(11, 19)} UTC`))}, widened by ${exclusions.margin_seconds} seconds on both sides. Runs removed:
+${excluded.map((r) => `  - ${NAMES[r.engine]}, ${r.task} ${sci(r.rows)}, started ${r.started.slice(11, 19)}${r.discarded ? ' (also over the noise limit)' : ''}`).join('\n')}
 - **Answers:** all ${checked.answers} answers were compared, ${checked.compared} different questions over both sizes. Row and column counts are equal
   and the reference's checksums agree within ${TOLERANCE} (relative) between all engines, and at 1e7 rows with
   the answers the reference publishes. Separate untimed runs also compared ${checked.prints} fingerprints, in which
@@ -402,6 +411,7 @@ export function readInputs(rules: typeof RULES): Inputs {
     machine: JSON.parse(read('results/machine.json')) as Machine,
     reference: JSON.parse(read('reference.json')) as Reference,
     rules,
+    exclusions: JSON.parse(read('results/exclusions.json')) as Exclusions,
   };
 }
 
