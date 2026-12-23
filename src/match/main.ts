@@ -57,6 +57,14 @@ const EXCEL_PIECE = 25_000;
 const BIG_CSV_BYTES = 1024 ** 3;
 const SIZE_FROM_ROWS = 2_000_000;
 
+/**
+ * How Parquet files are read here: each column of a block in one go, as every
+ * separate read is a slow trip to the browser's file reader, and thousands of
+ * small ones took longer than the work itself. Nothing read is kept, as the
+ * files can be bigger than the memory there is.
+ */
+const PARQUET_READS = 'SET prefetch_all_parquet_files = true; SET enable_external_file_cache = false';
+
 const fmt = new Intl.NumberFormat();
 const money = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -120,6 +128,7 @@ async function openSide(side: Side, file: File, sheet?: number) {
     await closing;
     const started = performance.now();
     const opened = await engines[side].open(file, sheet);
+    if (opened.kind === 'parquet') await engines[side].rows(PARQUET_READS);
     summaries.clear();
     loaded[side] = { file, opened };
     const secs = ((performance.now() - started) / 1000).toFixed(1);
