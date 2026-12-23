@@ -27,7 +27,7 @@ export class Site {
   requests = [];
   version = 1;
   sockets = new Set();
-  /** Paths matching this are answered three seconds late. */
+  /** Paths matching this are answered ten seconds late. */
   slow;
 
   /** `standIn`: a global that DuckDB's worker needs and this browser build lacks (see columns.mjs). */
@@ -63,7 +63,7 @@ export class Site {
   async answer(request, response) {
     const path = decodeURIComponent(new URL(request.url, this.url).pathname);
     this.requests.push(path);
-    if (this.slow?.test(path)) await new Promise((r) => setTimeout(r, 3000));
+    if (this.slow?.test(path)) await new Promise((r) => setTimeout(r, 10_000));
     let file = join(DIST, normalize(path));
     if (path.endsWith('/')) file = join(file, 'index.html');
     if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) {

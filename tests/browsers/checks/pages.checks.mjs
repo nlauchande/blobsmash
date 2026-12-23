@@ -271,14 +271,26 @@ check('filter/next-day', 'Filter: quit the browser, lose the network, start agai
   }
 });
 
-check('filter/first-use-slow-network', 'Filter: a file opened before the site is kept for offline still leaves the engine kept', async ({ page, site }) => {
+check('filter/first-use-slow-network', 'Filter: a file opened while the site is still being kept for offline: the engine is kept too', async ({ page, site }) => {
   // On a slow line the service worker is still fetching its list when the first file is opened.
-  site.slow = /\/pdfjs\/cmaps\//;
+  // One late file is enough; more would use up the browser's connections.
+  site.slow = /\/78-H\.bcmap$/;
   await page.goto('filter.html');
   await filter.open(page, 'orders.csv');
-  site.slow = undefined;
   await offlineReady(page);
+  const engine = () => page.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).filter((r) => /duckdb.*\.wasm$/.test(r.url)).length);
+  await expect.poll(engine, { message: 'the engine is in the offline copy', timeout: 5000 }).toBe(1);
   await site.down();
   await page.reload();
   await filter.open(page, 'orders.csv');
+});
+
+check('filter/engine-out-of-reach', 'Filter: with no network and no engine kept yet, the page says so', async ({ page, site }) => {
+  await page.goto('filter.html');
+  await offlineReady(page);
+  await site.down();
+  // Not context.setOffline(): in WebKit that also cuts off what the service worker would answer.
+  await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false }));
+  await choose(page, '#choose', 'orders.csv');
+  await expect(page.locator('#status')).toContainText('needs to be online once', { timeout: 10_000 });
 });

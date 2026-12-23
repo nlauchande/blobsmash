@@ -1,7 +1,7 @@
 // What every check shares: a site to talk to, a page that records trouble, and the rule for known breaks.
 import { test as base, expect } from '@playwright/test';
 import { COLUMNS } from './columns.mjs';
-import { KNOWN } from './known.mjs';
+import { KNOWN, verdict } from './known.mjs';
 import { Site } from './site.mjs';
 
 export { expect };
@@ -55,7 +55,7 @@ export function check(id, title, run, { limits = {}, timeout } = {}) {
       await run({ page, context, site, trouble, browserName, playwright, note: (text) => record('note', text) });
     } catch (error) {
       const message = String(error?.message ?? error).replace(/\u001b\[[\d;]*m/g, '');
-      if (expected?.error.test(message)) {
+      if (verdict(expected, message) === 'known break') {
         record('known', expected.id);
         record('error', message.slice(0, 600));
         return;
@@ -63,6 +63,6 @@ export function check(id, title, run, { limits = {}, timeout } = {}) {
       if (trouble.length) error.message += `\nPage trouble: ${trouble.join('\n')}`;
       throw error;
     }
-    if (expected) throw new Error(`Known break "${expected.id}" no longer happens in ${COLUMN}. Take it out of lib/known.mjs.`);
+    if (verdict(expected) === 'fixed') throw new Error(`Known break "${expected.id}" no longer happens in ${COLUMN}. Take it out of lib/known.mjs.`);
   });
 }
