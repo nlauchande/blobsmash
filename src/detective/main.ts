@@ -138,12 +138,15 @@ async function readOne(found: Found): Promise<void> {
 }
 
 async function add(found: Found[]): Promise<void> {
+  // Only after whatever is being read now, so the same folder dropped twice is read once.
+  await queue;
   const wanted = found.filter((f) => !isSystemFile(f.path) && !files.some((x) => x.path === f.path || x.path.startsWith(`${f.path} › `)) && !others.some((x) => x.path === f.path));
   if (!wanted.length) {
     say(found.length ? 'Those files are already here.' : 'That folder has no files in it.');
     return;
   }
   await enqueue('Opening the folder…', async () => {
+    reading = true;
     for (const [i, f] of wanted.entries()) {
       say(`Looking at ${f.path} (${i + 1} of ${wanted.length})…`);
       try {
@@ -157,6 +160,7 @@ async function add(found: Found[]): Promise<void> {
       await sql('DROP TABLE IF EXISTS inbox').catch(() => sql('DROP VIEW IF EXISTS inbox')).catch(() => []);
       render();
     }
+    reading = false;
     await rejoin();
     render();
   });
@@ -183,8 +187,10 @@ async function rebuildJoined(): Promise<void> {
 
 const steps = (f: FileCase) => f.steps.filter((s) => s.touched > 0);
 const openQuestions = (f: FileCase) => f.questions.filter((q) => q.answer === undefined && f.steps.find((s) => s.id === q.stepId)?.on);
-/** Which file cards are open; new ones open when there are few. */
+/** File cards the person opened or closed. The rest open by themselves when there are few, or when they hold a question. */
 const opened = new Map<number, boolean>();
+/** A folder is being read; cards stay shut meanwhile so the page doesn't jump about. */
+let reading = false;
 
 function render(): void {
   $('found').hidden = !files.length && !others.length;
@@ -205,9 +211,9 @@ function renderSummary(): void {
   const questions = files.reduce((n, f) => n + openQuestions(f).length, 0);
   const lines: (string | undefined)[] = [
     `${count(files.length, 'table')}${others.length ? `, and ${count(others.length, 'other file')} I left alone` : ''}.`,
-    cells ? `I tidied ${count(cells, 'cell')} in ways that lose nothing. Each step has a switch, so you can undo it.` : files.length ? 'Nothing needed tidying by default.' : undefined,
+    cells ? `I made ${count(cells, 'small change')} that lose nothing. Each step has a switch, so you can undo it.` : files.length ? 'Nothing needed tidying by default.' : undefined,
     questions ? `${count(questions, 'question')} only you can answer; look for the marked files.` : undefined,
-    joins.length ? `${count(joins.length, 'way', 'ways')} to join them, below. Nothing is joined until you accept.` : files.length > 1 && !page.classList.contains('is-busy') ? 'I found no columns that join them.' : undefined,
+    joins.length ? `${count(joins.length, 'way', 'ways')} to join them, below. Nothing is joined until you accept.` : files.length > 1 && !reading ? 'I found no columns that join them.' : undefined,
   ];
   const about = files.map((f) => el('li', {}, el('b', { textContent: short(f.path) }), ` ${f.guess.subject ? `${f.guess.sure ? 'looks like' : 'might be'} ${f.guess.subject}` : 'is something I can’t place'}, ${count(f.rowsNow, 'row')}`));
   $('summary').replaceChildren(el('p', { textContent: lines.filter(Boolean).join(' ') }), el('ul', { className: 'dx__about' }, ...about));
@@ -228,17 +234,14 @@ function fileCard(f: FileCase): HTMLElement {
   const source = sources.get(f.n)!;
   const asking = openQuestions(f).length;
   const done = steps(f).filter((s) => s.on).length;
-  const card = el('details', { className: 'fx__card dx__file', open: opened.get(f.n) ?? files.length <= 2 });
+  const card = el('details', { className: 'fx__card dx__file', open: opened.get(f.n) ?? (!reading && (files.length <= 2 || asking > 0)) });
   card.dataset.file = f.path;
-  card.addEventListener('toggle', () => {
-    opened.set(f.n, card.open);
-    if (card.open) void preview(f, card);
-  });
+  card.addEventListener('toggle', () => card.open && void preview(f, card));
   const badges = el('span', { className: 'dx__badges' });
   if (asking) badges.append(el('span', { className: 'dx__badge dx__badge--ask', textContent: count(asking, 'question') }));
   if (done) badges.append(el('span', { className: 'dx__badge', textContent: `${count(done, 'step')} done` }));
   card.append(
-    el('summary', {},
+    el('summary', { onclick: () => opened.set(f.n, !card.open) },
       el('span', { className: 'dx__head' },
         el('span', { className: 'fx__name', textContent: f.path }),
         el('span', { className: 'fx__meta', textContent: `${f.guess.subject ? `${f.guess.sure ? 'Looks like' : 'Might be'} ${f.guess.subject}` : 'Not sure what this is'} · ${count(f.rowsNow, 'row')} · ${count(f.columns.length, 'column')} · ${formatBytes(source.file.size)}` }),
@@ -326,6 +329,7 @@ async function preview(f: FileCase, card: HTMLElement): Promise<void> {
 /** A switch or an answer: recount this file, then the joins that use it. */
 const change = (f: FileCase, edit: () => void) =>
   enqueue(`Updating ${short(f.path)}…`, async () => {
+    opened.set(f.n, true);
     edit();
     await recount(sql, f);
     await rejoin();
@@ -361,7 +365,7 @@ function renderJoins(): void {
   $('joins-section').hidden = files.length < 2;
   $('joins-note').textContent = joins.length
     ? 'Judged by the values the files share, not only by names. Accept the ones that make sense.'
-    : page.classList.contains('is-busy') ? '' : 'No columns share enough values to join these files. That can be right: not every folder fits together.';
+    : reading ? '' : 'No columns share enough values to join these files. That can be right: not every folder fits together.';
   $('joins').replaceChildren(...joins.map((j) => {
     const text = aboutJoin(j, files, short);
     const button = (value: 'yes' | 'no', label: string) => {
@@ -396,7 +400,7 @@ async function renderJoined(): Promise<void> {
   const inPlay = new Set(joins.filter((j) => j.answer === 'yes').flatMap((j) => [j.a.file, j.b.file]));
   $<HTMLSelectElement>('start').replaceChildren(...files.filter((f) => inPlay.has(f.n)).map((f) => el('option', { value: String(f.n), textContent: short(f.path), selected: f.n === start })));
   $('joined-note').textContent = aboutJoined(joined.steps, joined.rows, files, short);
-  const { header, rows } = await engine.previewOf('(SELECT * EXCLUDE (__r) FROM joined)', PREVIEW_ROWS);
+  const { header, rows } = await engine.previewOf('(SELECT * EXCLUDE (__r) FROM joined ORDER BY __r)', PREVIEW_ROWS).catch(() => ({ header: [], rows: [] }));
   fill($<HTMLTableElement>('joined-preview'), header, rows);
 }
 
@@ -432,7 +436,7 @@ async function cleanedCsv(f: FileCase): Promise<Uint8Array<ArrayBuffer>> {
 }
 
 async function joinedCsv(): Promise<Uint8Array<ArrayBuffer>> {
-  await sql(`CREATE OR REPLACE TEMP VIEW ${JOINED_OUT} AS SELECT * EXCLUDE (${quoteIdent('__r')}) FROM joined`);
+  await sql(`CREATE OR REPLACE TEMP VIEW ${JOINED_OUT} AS SELECT * EXCLUDE (${quoteIdent('__r')}) FROM joined ORDER BY __r`);
   return (await engine.csvOf(JOINED_OUT)) as Uint8Array<ArrayBuffer>;
 }
 
