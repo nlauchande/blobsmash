@@ -102,3 +102,32 @@ it('a file whose first half is all zeros is told, not refused with an error', ()
   const rows = Array.from({ length: 120 }, (_, i) => [iso(2023, 0, 1 + i), i < 62 ? 0 : 100 + (i % 7 === 2 ? 60 : 0)]);
   expect(() => filmOf(csv([['Date', 'Sales'], ...rows]))).not.toThrow();
 });
+
+const line = (values: number[]) => csv([['Month', 'Sales'], ...values.map((v, i) => [iso(2020, i), v])]);
+
+describe('stories the figures on screen contradict', () => {
+  it('never says it falls to a figure that is higher', () => {
+    // The fitted line turns, but the last month is the highest of all.
+    const { film } = filmOf(line([10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 56, 50, 44, 38, 32, 26, 70]));
+    expect(scriptOf(film).join(' ')).not.toMatch(/it falls by/);
+  });
+  it('a turn or a trend goes the way its first and last figures go, in 400 rough lines', () => {
+    const wrong: string[] = [];
+    let told = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const r = rng(seed);
+      const n = 14 + Math.floor(r() * 30);
+      const k = Math.floor(n * (0.25 + r() * 0.5));
+      const wobble = 0.05 + r() * 0.25;
+      const { lead, film, model } = filmOf(line(Array.from({ length: n }, (_, i) => Math.round(1000 * (0.3 + (seed % 2 ? 1 - Math.abs(i - k) / n : i / n) + wobble * r.gauss())))));
+      if ((lead?.kind !== 'turn' && lead?.kind !== 'trend') || model.time!.grain !== 'month' || film.scenes.some((s) => /average month from/.test(JSON.stringify(s.hero)))) continue;
+      told++;
+      const v = film.series as number[];
+      const middle = lead.kind === 'turn' ? (film.scenes.find((s) => s.id === 'check')!.chart as { removed: number[] }).removed[0]! : 0;
+      const [a, b] = [v[middle]! - v[0]!, v.at(-1)! - v[middle]!];
+      if (lead.kind === 'turn' ? a * b >= 0 || a > 0 !== lead.up : b > 0 !== lead.up) wrong.push(`${seed} ${lead.kind} ${v[0]} ${v[middle]} ${v.at(-1)}`);
+    }
+    expect(told).toBeGreaterThan(80);
+    expect(wrong).toEqual([]);
+  });
+});

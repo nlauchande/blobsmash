@@ -7,7 +7,7 @@
  * here may hold no numbers of their own and may never say why (facts.ts throws).
  */
 import { countOf, FactBook, speechOf, toSegments } from './facts';
-import { search, seriesOf, windowOf, type Finding, type Kind, type Search } from './findings';
+import { search, seriesOf, turnAt, windowOf, type Finding, type Kind, type Search } from './findings';
 import type { Model } from './model';
 import type { Chart, Film, FilmGroup, Line, Looked, Scene, Segment } from './types';
 import { cleanLabel, MONTH_NAMES, WEEKDAY_NAMES, fromDay, periodName, prettyName } from './values';
@@ -379,8 +379,6 @@ class Director {
 
 // ── One script per kind of story ────────────────────────────────────────────
 
-const near = (d: Director) => Math.max(1, Math.round(d.n * 0.1));
-
 /** The stretch that stands for a point in time: one period, or a year of them when there is a season. */
 function stretch(d: Director, at: number, side: 'start' | 'around' | 'end'): [number, number] {
   if (!d.seasonal) return [at, at];
@@ -456,8 +454,7 @@ function shapeStory(d: Director, f: Of<'turn'> | Of<'bend'> | Of<'step'> | Of<'t
     ];
   }
   // A real change of direction.
-  const reach = near(d);
-  const peak = d.seasonal ? f.at : d.best(Math.max(1, f.at - reach), Math.min(last - 1, f.at + reach), !up);
+  const peak = d.seasonal ? f.at : turnAt(d.series, f.at, up);
   const [a, m, b] = [stretch(d, 0, 'start'), stretch(d, peak, 'around'), stretch(d, last, 'end')];
   const [va, vm, vb] = [level(d, a), level(d, m), level(d, b)];
   const chg = d.change(vm, vb);

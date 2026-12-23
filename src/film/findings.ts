@@ -203,6 +203,7 @@ export function search(model: Model): Search {
       // Take the season out before judging the shape, or every winter looks like a turn.
       const steady = season && typeof season !== 'string' && season.passed ? calm.map((v, i) => v / season.index[place(model, x[i]!)]!) : calm;
       const shape = findShape(x, steady, model);
+      if (shape && !endsAgree(model, all, shape, steady !== calm)) Object.assign(shape, { passed: false, why: `The line as a whole says so, but its first or last ${time.grain} says otherwise.` });
       if (shape) findings.push(shape);
     }
     const weekday = findWeekday(model);
@@ -368,6 +369,33 @@ function findShape(x: number[], y: number[], model: Model): Finding | undefined 
   if (told.kind === 'trend') return { ...base, kind: 'trend' };
   if (told.kind === 'bend') return { ...base, kind: 'bend', at, flatFirst: told.flatFirst };
   return { ...base, kind: told.kind, at };
+}
+
+/** The highest or lowest period near where a line turns: the one the film points at. */
+export function turnAt(series: (number | null)[], at: number, up: boolean): number {
+  const n = series.length;
+  const reach = Math.max(1, Math.round(n * 0.1));
+  let best = -1;
+  for (let i = Math.max(1, at - reach); i <= Math.min(n - 2, at + reach); i++) {
+    const v = series[i];
+    if (v === null || v === undefined) continue;
+    if (best < 0 || (up ? v > series[best]! : v < series[best]!)) best = i;
+  }
+  return best < 0 ? at : best;
+}
+
+/** The film shows real figures, not the fitted line, so those have to go the way the story goes. */
+function endsAgree(model: Model, series: (number | null)[], f: Finding, seasonal: boolean): boolean {
+  if (f.kind !== 'turn' && f.kind !== 'trend') return true;
+  const last = series.length - 1;
+  const w = windowOf(model, true);
+  const around = (from: number) => mean(real(series.slice(from, from + w)));
+  const [a, b] = seasonal ? [around(0), around(last - w + 1)] : [series[0]!, series[last]!];
+  const least = 0.05 * mean(real(series).map(Math.abs));
+  const up = f.up ? 1 : -1;
+  if (f.kind === 'trend') return (b - a) * up > least;
+  const m = seasonal ? around(Math.max(0, Math.min(last + 1 - w, f.at - (w >> 1)))) : series[turnAt(series, f.at, f.up)]!;
+  return (m - a) * up > least && (m - b) * up > least;
 }
 
 function findWeekday(model: Model): Finding | undefined {
