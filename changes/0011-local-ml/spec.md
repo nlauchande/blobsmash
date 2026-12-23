@@ -15,7 +15,7 @@ data; it is only held in their tab.
 | D1 | Engine | **Our own boosted trees plus straight-line models, in TypeScript, no new dependency** | Same quality as scikit-learn on ten public datasets, at a thousandth of Pyodide's download. See "Engine" |
 | D2 | Which model makes the predictions | **The one that was tested** | What was measured is what is used. Refitting on all rows might be a little better, but then no score describes it |
 | D3 | Test rows | **A fifth, same mix of answers, seeded** | Repeatable, and what people expect |
-| D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps most trainings in seconds; the worst measured took 90 s. See "Timings" |
+| D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps most trainings in seconds; the worst measured took 71 s. See "Timings" |
 | D5 | Page name and address | **"Predict a column.", `learn.html`** | Says what it does without "machine learning" |
 | D6 | Home page | **Not linked yet** | 0006 and 0007's approved tests fix the list at three rows. See open question 1 |
 
@@ -31,7 +31,7 @@ own metrics, which also confirm the page's own accuracy, F1, R² and MAE to nine
 | New dependency | none | Pyodide, NumPy, SciPy, scikit-learn, joblib, threadpoolctl | `ml-random-forest` |
 | Quality | level with scikit-learn | the reference itself | level or worse, on small data only |
 | Speed | 0.6 to 12 s | 0.3 to 1.8 s per model, after starting up | 12 to 40 s on 1,000 to 1,600 rows |
-| Cost to us | about 1,000 lines of model code to own | large upgrades, a second runtime in memory next to DuckDB | too slow |
+| Cost to us | about 1,600 lines of model code to own | large upgrades, a second runtime in memory next to DuckDB | too slow |
 
 TensorFlow.js was not measured: it has no boosted trees to speak of and suits other problems. Two
 small XGBoost ports on npm exist; they were not installed or measured, being little-known binaries.
@@ -72,6 +72,10 @@ two of them scikit-learn is slightly ahead on average; every difference is withi
 | wine-quality-red | Accuracy | 10 | 0.671 | 0.682 | -0.011 ± 0.022 | 4 of 10 |
 | telco-churn | Accuracy | 10 | 0.803 | 0.798 | +0.005 ± 0.007 | 8 of 10 |
 | house-prices | R² | 10 | 0.884 | 0.873 | +0.011 ± 0.010 | 7 of 10 |
+
+A wide table with seven answers (covertype, a 62,337-row sample) shows the cost of our choice: 92 s
+against 1.4 s for one scikit-learn HGB on one thread, on a shared machine. Accuracy was 0.875 against
+0.775, but that is HGB with its defaults and its own early stopping, not a tuned one.
 
 **Time**, one thread each. ml.js was timed in an earlier run that shared the machine; the rest had it to themselves:
 
@@ -161,19 +165,21 @@ itself.
 - Out of memory gives a plain message. Files over 200,000 rows are filled in slices.
 
 ## Timings
-On the built site in Chromium 159, on the machine above. **These three were measured while another
-browser was running on the machine; a clean rerun is queued.** "Stall" is the longest the page's own
+On the built site in Chromium 159, alone on the machine above. "Stall" is the longest the page's own
 thread was held up while training.
 
 | File | Rows used | Read | Train and test | Longest stall |
 |---|---|---|---|---|
-| diamonds, 43,152 rows × 10, numbers | all | 3.2 s, including starting DuckDB | 3.9 s | 4 ms |
-| orders (made up), 300,000 × 13, two answers | 200,000 | 3.6 s | 8.4 s | 22 ms |
-| covertype, 581,012 × 55, seven answers | 62,337 | 5.3 s | **90.5 s** | 18 ms |
-| orders (made up), 2,000,000 × 13, two answers | not run yet | | | |
+| diamonds, 43,152 rows × 10, numbers | all | 2.1 s, including starting DuckDB | 3.9 s | 7 ms |
+| orders (made up), 300,000 × 13, two answers | 200,000 | 3.0 s | 7.4 s | 1 ms |
+| covertype, 581,012 × 55, seven answers | 62,337 | 4.9 s | **70.8 s** | 2 ms |
+| orders (made up), 2,000,000 × 13, two answers | 200,000 | 4.6 s | 12.4 s | 10 ms |
+
+Filling in a second file of 1,000,000 rows (after training on the 2,000,000) took 6.1 s, and its CSV
+download 10.1 s.
 
 Several answers on a wide table is the worst case, as every round grows one tree per answer. The
-limits above were set after a first version took 146 s on the same rows.
+limits above were set after a first version took 146 s on the same rows (in Node, on a shared machine).
 
 ## Acceptance tests
 Each one maps to a test in `tests/acceptance/0011-local-ml/`.
