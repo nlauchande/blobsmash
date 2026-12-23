@@ -42,3 +42,10 @@ describe('adding up what does not add up', () => {
     expect(model.notes.join(' ')).toMatch(/in other currencies/);
   });
 });
+
+it('one stray percent sign does not turn a column of amounts into percentages', () => {
+  const model = modelOf(csv([['Date', 'Sales'], ...Array.from({ length: 400 }, (_, i) => [iso(2023, 0, 1 + i), i === 30 ? '12%' : 100 + (i % 9)])]));
+  expect([model.unit, model.agg]).toEqual(['', 'sum']);
+  expect(model.value).not.toContain(12);
+  expect(model.notes.join(' ')).toMatch(/1 row with a percentage under Sales was left out/);
+});

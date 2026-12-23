@@ -287,6 +287,13 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
         units.set(code, (units.get(code) ?? 0) + 1);
       }
     }
+    // One "12%" among plain amounts is a slip, and can't be added to them.
+    const percents = units.get('%') ?? 0;
+    if (percents && percents * 2 < [...units.values()].reduce((a, b) => a + b, 0)) {
+      for (const r of rows) if (unitOf.get(r) === '%') value[r] = NaN;
+      units.delete('%');
+      notes.push(`${plural(percents, noun)} with a percentage under ${chosen.name} ${percents === 1 ? 'was' : 'were'} left out, as most of the column isn't percentages.`);
+    }
     const byUse = [...units].filter(([u]) => u !== '').sort((a, b) => b[1] - a[1]);
     if (byUse.length > 0) {
       unit = byUse[0]![0];
