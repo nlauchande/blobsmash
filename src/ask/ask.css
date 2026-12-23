@@ -1,6 +1,7 @@
 /* Ask your file: the question, the model, and what was understood. Builds on ../filter/filter.css. */
 
-.ask__form { display: grid; }
+.ask__form { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ask .field__box input[type='text'] { min-height: 0; padding: 0; border: 0; background: none; }
 .ask__form .fx__lead { margin-bottom: 0.4rem; }
 .ask h2.fx__lead { margin: 0 0 0.4rem; font-size: 1rem; }
 
