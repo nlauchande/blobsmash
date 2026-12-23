@@ -212,7 +212,8 @@ describe('messy files', () => {
     const rows = [['When', 'What'], ...Array.from({ length: 200 }, (_, i) => [iso(2023, i % 12, 1 + (i % 27)), ['Leak', 'Noise', 'Light'][i % 3]!])];
     const model = modelOf(csv(rows));
     expect(model.agg).toBe('count');
-    expect(sum(model.value)).toBe(200);
+    expect(model.measures).toEqual([]);
+    expect(new Set(model.value)).toEqual(new Set([1]));
   });
 });
 

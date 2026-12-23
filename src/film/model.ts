@@ -490,8 +490,10 @@ function pickGrain(days: number[], finest: Grain): Grain | undefined {
     return { grain, span, fill: set.size / Math.max(1, span) };
   });
   const fits = options.filter(({ span, fill }) => span >= 6 && span <= 72 && fill >= 0.6);
-  // Months read best when there are enough of them.
-  return fits.find(({ grain, span }) => grain === 'month' && span >= 8)?.grain ?? fits[0]?.grain;
+  // Months read best, but only when there are enough of them to show a shape:
+  // a week that went wrong disappears inside a month.
+  const enough = (g: Grain, least: number) => fits.find(({ grain, span }) => grain === g && span >= least)?.grain;
+  return enough('month', 14) ?? enough('week', 12) ?? fits[0]?.grain;
 }
 
 function periods(rows: number[], dayOf: Int32Array, grain: Grain, noYear: boolean) {

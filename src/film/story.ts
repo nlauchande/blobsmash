@@ -633,30 +633,32 @@ function weekdayStory(d: Director, f: Of<'weekday'>): Beat[] {
   const day = model.day!;
   const wd = (r: number) => (fromDay(day[r]!).getUTCDay() + 6) % 7;
   const seen = f.index.map((v, k) => ({ v, k })).filter(({ v }) => v > 0);
-  const low = seen.reduce((m, x) => (x.v < m.v ? x : m)).k;
+  // The other end of the week, for the scene after the turn.
+  const other = seen.reduce((m, x) => ((f.up ? x.v < m.v : x.v > m.v) ? x : m)).k;
   const typical = (id: string, rows: number[], what: string) => {
     const days = new Set(rows.map((r) => day[r]!)).size;
     return model.agg === 'mean' ? d.book.add(id, { op: 'mean' }, rows, `The average over ${what}.`) : d.book.add(id, { op: 'per', n: days }, rows, `Added up over ${what}, then divided by ${countOf(days, 'day')}.`);
   };
   const on = (k: number) => d.all.filter((r) => wd(r) === k);
   const label = (k: number) => d.label(`w${k}`, WEEKDAY_NAMES[k]!, on(k), `Every ${WEEKDAY_NAMES[k]} in the file.`);
-  const [top, bottom] = [label(f.peak), label(low)];
-  const vTop = typical('top', on(f.peak), `every ${WEEKDAY_NAMES[f.peak]}`);
-  const vRest = typical('rest', d.all.filter((r) => wd(r) !== f.peak), 'every other day');
-  const vLow = typical('low', on(low), `every ${WEEKDAY_NAMES[low]}`);
-  const chg = d.change(vRest, vTop);
+  const [odd, end] = [label(f.day), label(other)];
+  const vOdd = typical('odd', on(f.day), `every ${WEEKDAY_NAMES[f.day]}`);
+  const vRest = typical('rest', d.all.filter((r) => wd(r) !== f.day), 'every other day');
+  const vEnd = typical('end', on(other), `every ${WEEKDAY_NAMES[other]}`);
+  const chg = d.change(vRest, vOdd);
   const days = [...new Set(day)].sort((x, y) => x - y);
   const middle = days[days.length >> 1]!;
-  const parts = [typical('early', on(f.peak).filter((r) => day[r]! < middle), `the ${WEEKDAY_NAMES[f.peak]}s in the first part of the file`), typical('late', on(f.peak).filter((r) => day[r]! >= middle), `the ${WEEKDAY_NAMES[f.peak]}s in the last part of the file`)];
-  const chart: Chart = { type: 'season', peak: f.peak, values: f.index, labels: WEEKDAY_NAMES.map((x) => x.slice(0, 3)), peakFact: top };
+  const parts = [typical('early', on(f.day).filter((r) => day[r]! < middle), `the ${WEEKDAY_NAMES[f.day]}s in the first part of the file`), typical('late', on(f.day).filter((r) => day[r]! >= middle), `the ${WEEKDAY_NAMES[f.day]}s in the last part of the file`)];
+  const chart: Chart = { type: 'season', peak: f.day, values: f.index, labels: WEEKDAY_NAMES.map((x) => x.slice(0, 3)), peakFact: odd };
   const avg = d.average(0, d.n - 1);
-  const count = d.book.add('next', { op: 'count' }, on(f.peak), `Every ${model.noun} dated on a ${WEEKDAY_NAMES[f.peak]}.`);
+  const count = d.book.add('next', { op: 'count' }, on(f.day), `Every ${model.noun} dated on a ${WEEKDAY_NAMES[f.day]}.`);
+  const [word, side] = f.up ? ['above', 'busiest'] : ['below', 'quietest'];
   return [
     { id: 'pattern', hero: { fact: avg, note: `an average ${d.grain}` }, lines: [`${d.grain === 'day' ? 'Day by day' : `Seen ${d.grain} by ${d.grain}`}, it looks like noise.`, `An average ${d.grain} comes to {${avg}}.`], chart: { type: 'time', marks: [], levels: [{ from: 0, to: d.n - 1, y: d.value(avg), fact: avg }], drawOn: true } },
-    { id: 'turn', flood: true, hero: { fact: top, note: `{${chg}} above the other days` }, lines: [`Now stack the days of the week.`, `{${top}} stands above the rest.`, `It averages {${vTop}}. The other days average {${vRest}}.`], chart },
-    { id: 'who', hero: { fact: bottom, note: `the quiet one, at {${vLow}}` }, lines: [`There is a quiet day too.`, `{${bottom}} averages {${vLow}}.`], chart: { ...chart, peak: low, peakFact: bottom } },
-    { id: 'check', hero: { text: 'Does it hold?', note: `early and late in the file` }, lines: [`Could it be a few good days?`, `Early in the file, an average {${top}} comes to {${parts[0]}}. Late in the file, {${parts[1]}}.`, `It is the top day both times.`], chart },
-    { id: 'next', hero: { text: 'Look here next', note: `{${top}}, {${count}} ${model.noun}s` }, lines: [`Look next at {${top}} on its own: {${count}} ${model.noun}s to read.`, `Then ask what the other days are missing.`, LAST], chart },
+    { id: 'turn', flood: true, hero: { fact: odd, note: `{${chg}} ${word} the other days` }, lines: [`Now stack the days of the week.`, `{${odd}} ${f.up ? 'stands above' : 'sits below'} the rest.`, `It averages {${vOdd}}. The other days average {${vRest}}.`], chart },
+    { id: 'who', hero: { fact: end, note: `at {${vEnd}}` }, lines: [`At the other end of the scale is {${end}}.`, `It averages {${vEnd}}.`], chart: { ...chart, peak: other, peakFact: end } },
+    { id: 'check', hero: { text: 'Does it hold?', note: `early and late in the file` }, lines: [`Could it be a few odd days?`, `Early in the file, an average {${odd}} comes to {${parts[0]}}. Late in the file, {${parts[1]}}.`, `It is the ${side} day both times.`], chart },
+    { id: 'next', hero: { text: 'Look here next', note: `{${odd}}, {${count}} ${model.noun}s` }, lines: [`Look next at {${odd}} on its own: {${count}} ${model.noun}s to read.`, `Then ask what the other days ${f.up ? 'are missing' : 'have that it lacks'}.`, LAST], chart },
   ];
 }
 

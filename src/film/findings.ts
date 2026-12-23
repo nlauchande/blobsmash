@@ -18,9 +18,9 @@ export type Finding = Verdict &
     | { kind: 'spike'; at: number; up: boolean; topRow?: number }
     | { kind: 'driver'; split: number; group: number; up: boolean; window: number; restOpposite: boolean }
     | { kind: 'offset'; split: number; riser: number; faller: number; window: number }
-    | { kind: 'crossover'; split: number; riser: number; leader: number; at: number; held: number[]; led: boolean; window: number }
+    | { kind: 'crossover'; split: number; riser: number; leader: number; at: number; held: number[]; led: boolean; both: boolean; window: number }
     | { kind: 'season'; peak: number; index: number[]; years: number[]; heldYears: number[] }
-    | { kind: 'weekday'; peak: number; index: number[] }
+    | { kind: 'weekday'; day: number; up: boolean; index: number[] }
     | { kind: 'dominant'; split: number; group: number }
     | { kind: 'gap'; split: number; group: number; up: boolean }
   );
@@ -223,6 +223,12 @@ export function search(model: Model): Search {
     if (level) findings.push(level);
   });
 
+  // One group passing another that stood still is really the story of the one that moved.
+  for (const f of findings) {
+    if (f.kind !== 'crossover' || f.both) continue;
+    const mover = findings.find((o) => o.kind === 'driver' && o.passed && o.split === f.split && (o.group === f.riser || o.group === f.leader));
+    if (mover) f.score = Math.min(f.score, mover.score - 0.01);
+  }
   findings.sort((a, b) => Number(b.passed) - Number(a.passed) || b.score - a.score);
   return { findings, impossible };
 }
@@ -348,7 +354,8 @@ function findShape(x: number[], y: number[], model: Model): Finding | undefined 
   const weight = told.kind === 'trend' ? 0.62 : told.kind === 'bend' ? 0.9 : 1;
   const base = {
     passed,
-    score: weight * sized(told.effect, 0.35),
+    // A price that moves by a tenth is news; a monthly total that does is not.
+    score: weight * sized(told.effect, model.agg === 'mean' ? 0.18 : 0.35),
     held,
     up: told.up,
     why: passed
@@ -386,8 +393,13 @@ function findWeekday(model: Model): Finding | undefined {
     return sum.map((s, k) => (n[k]! >= 2 ? s / n[k]! / total : 0));
   };
   const index = indexOf(days, slots);
-  const peak = index.indexOf(Math.max(...index));
-  const second = Math.max(...index.filter((_, k) => k !== peak));
+  const known = index.map((v, k) => ({ v, k })).filter(({ v }) => v > 0).sort((a, b) => b.v - a.v);
+  if (known.length < 5) return undefined;
+  // The day furthest from the others, whether it is the busy one or the quiet one.
+  const usual = median(known.map(({ v }) => v));
+  const up = known[0]!.v - usual >= usual - known[known.length - 1]!.v;
+  const [odd, next] = up ? [known[0]!, known[1]!] : [known[known.length - 1]!, known[known.length - 2]!];
+  const off = Math.abs(odd.v - usual) / usual;
   const roll = dice(7);
   let luckier = 0;
   for (let t = 0; t < 300; t++) {
@@ -396,17 +408,18 @@ function findWeekday(model: Model): Finding | undefined {
       const j = Math.floor(roll() * (i + 1));
       [order[i], order[j]] = [order[j]!, order[i]!];
     }
-    if (Math.max(...indexOf(days, order)) >= index[peak]!) luckier++;
+    const shuffled = indexOf(days, order).filter((v) => v > 0);
+    if (Math.max(...shuffled.map((v) => Math.abs(v - usual) / usual)) >= off) luckier++;
   }
   const half = days.length >> 1;
   const halves = [days.slice(0, half), days.slice(half)].every((part) => {
-    const own = indexOf(part, part.map((d) => d.w));
-    return own.indexOf(Math.max(...own)) === peak;
+    const own = indexOf(part, part.map((d) => d.w)).map((v, k) => ({ v, k })).filter(({ v }) => v > 0);
+    return own.reduce((m, x) => ((up ? x.v > m.v : x.v < m.v) ? x : m)).k === odd.k;
   });
-  const base = { kind: 'weekday' as const, peak, index, score: 0.85 * sized(index[peak]! - 1, 0.4) };
-  if (index[peak]! < 1.25 || luckier > 1) return index[peak]! >= 1.15 ? { ...base, passed: false, why: 'No day of the week stands out by more than luck would give.' } : undefined;
-  if (!halves || index[peak]! < second * 1.08) return { ...base, passed: false, why: 'The busiest day of the week is not the same in both halves of the file.' };
-  return { ...base, passed: true, why: 'The same day comes out on top in both halves of the file.' };
+  const base = { kind: 'weekday' as const, day: odd.k, up, index, score: 0.85 * sized(off, 0.35) };
+  if (off < 0.2 || luckier > 1) return off >= 0.12 ? { ...base, passed: false, why: 'No day of the week stands out by more than luck would give.' } : undefined;
+  if (!halves || Math.abs(odd.v - next.v) < 0.08 * usual) return { ...base, passed: false, why: 'The odd day of the week is not the same in both halves of the file.' };
+  return { ...base, passed: true, why: 'The same day stands out in both halves of the file.' };
 }
 
 // ── Groups ──────────────────────────────────────────────────────────────────
@@ -531,15 +544,15 @@ function findCrossover(model: Model, split: number, seasonal: boolean): Finding 
       // Small groups trading places near the bottom is not a story.
       const weightOf = model.agg === 'mean' ? 1 : Math.min(1, (pair * 2) / total / 0.35);
       const passed = clear && enough && isLead && weightOf > 0.5;
-      // When the old leader didn't slip, the story is the riser's growth (see findDriver).
-      const slipped = final[b]! < 0.93 * first[b]! || model.agg === 'mean';
-      const score = (isLead ? (slipped ? 1.05 : 0.8) : 0.5) * sized(before + after, 0.4) * weightOf;
+      // Trading places takes two. When only one of them moved, the story is that one (see findDriver).
+      const both = model.agg === 'mean' || (final[b]! < 0.93 * first[b]! && final[a]! > 1.07 * first[a]!);
+      const score = (isLead ? (both ? 1.05 : 0.9) : 0.5) * sized(before + after, 0.4) * weightOf;
       const why = passed
         ? 'The early leader is passed, the gap is wide at both ends, and the new leader stays ahead.'
         : !isLead
           ? 'Two groups trade places, but not at the top.'
           : 'Two groups trade places at the top, but the gap is too small or keeps swapping.';
-      if (!best || Number(passed) > Number(best.passed) || (passed === best.passed && score > best.score)) best = { kind: 'crossover', split, riser: a, leader: b, at, held, led: isLead, window: w, passed, score, why };
+      if (!best || Number(passed) > Number(best.passed) || (passed === best.passed && score > best.score)) best = { kind: 'crossover', split, riser: a, leader: b, at, held, led: isLead, both, window: w, passed, score, why };
     }
   }
   return best;
