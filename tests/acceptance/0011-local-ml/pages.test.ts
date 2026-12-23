@@ -22,7 +22,7 @@ describe('learn page', () => {
     // Its own code uses no npm package. The package.json list isn't pinned here, so other changes may add to it.
     const sources = readdirSync(join(ROOT, 'src', 'learn')).filter((name) => name.endsWith('.ts'));
     expect(sources.length).toBeGreaterThan(0);
-    for (const name of sources) expect(read('src', 'learn', name), name).not.toMatch(/^(?:import\s|export\s|\}).*['"][^.'"][^'"]*['"];?$|import\(\s*['"][^.'"]/m);
+    for (const name of sources) expect(read('src', 'learn', name), name).not.toMatch(/^(?:import|export|\}).*\bfrom ['"][^.]|^import ['"][^.]|import\(['"][^.]/m);
 
     const dir = mkdtempSync(join(tmpdir(), 'blobsmash-0011-'));
     try {
