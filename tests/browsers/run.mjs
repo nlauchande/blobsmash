@@ -3,6 +3,7 @@
 //   node run.mjs                            everything, three times each
 //   node run.mjs --install                  get the browser builds first
 //   node run.mjs --columns=webkit --only=filter --repeat=1 --no-report
+//   node run.mjs --pass=2 --repeat=1        add these runs to earlier ones under another number
 //   node run.mjs --report-only              rebuild the report from the last runs
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -20,13 +21,15 @@ const files = readdirSync(join(HERE, 'checks')).map((f) => f.replace('.checks.mj
 const columns = list(flag('columns'), Object.keys(COLUMNS));
 const only = list(flag('only'), files);
 const repeat = Number(flag('repeat') || 3);
+const pass = flag('pass') || '1';
 
 const run = (command, args, options) => spawnSync(command, args, { stdio: 'inherit', ...options }).status ?? 1;
 
 /** The folder to run a column from. An older Playwright gets a copy of this one with that release in it. */
-function folderFor({ playwright }) {
+function folderFor(name) {
+  const { playwright } = COLUMNS[name];
   if (playwright === CURRENT) return HERE;
-  const root = join(OUT, `playwright-${playwright}`);
+  const root = join(OUT, `${name}-${pass}`);
   const folder = join(root, 'tests', 'browsers');
   const modules = join(folder, 'node_modules');
   mkdirSync(folder, { recursive: true });
@@ -50,7 +53,7 @@ function browsersFor({ engine, playwright }, folder) {
 
 const environment = (name) => {
   const column = COLUMNS[name];
-  const folder = folderFor(column);
+  const folder = folderFor(name);
   return { folder, env: { ...process.env, LC_ALL: 'C.UTF-8', CHECKS_COLUMN: name, PLAYWRIGHT_BROWSERS_PATH: browsersFor(column, folder) } };
 };
 
@@ -70,12 +73,12 @@ if (!process.argv.includes('--report-only')) {
   for (const name of columns) {
     const { folder, env } = environment(name);
     for (const file of only) {
-      const results = join(OUT, 'results', `${name}.${file}.json`);
+      const results = join(OUT, 'results', `${name}.${file}.${pass}.json`);
       rmSync(results, { force: true });
       console.log(`\n${COLUMNS[name].label}: ${file}`);
       run('npx', ['playwright', 'test', `checks/${file}.checks.mjs`, `--project=${COLUMNS[name].engine}`, `--repeat-each=${repeat}`], {
         cwd: folder,
-        env: { ...env, CHECKS_RESULTS: results, CHECKS_OUT: join(OUT, 'artifacts', name) },
+        env: { ...env, CHECKS_RESULTS: results, CHECKS_OUT: join(OUT, 'artifacts', `${name}-${pass}`) },
       });
     }
   }

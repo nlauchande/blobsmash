@@ -1,8 +1,7 @@
 import { check, expect } from '../lib/check.mjs';
 import { download, drop, match, number } from '../lib/app.mjs';
-import { BANK, CUSTOMERS, customerOf, dataPath, LEDGER, MEDIUM_ROWS, order, ORDERS, RECONCILED, SMALL, toCsv } from '../lib/data.mjs';
+import { BANK, CUSTOMERS, customerOf, LEDGER, MEDIUM_ROWS, order, ORDERS, RECONCILED } from '../lib/data.mjs';
 import { readCsv, readXlsx } from '../lib/read.mjs';
-import { writeFileSync } from 'node:fs';
 
 const found = ORDERS.filter(customerOf);
 const HEADER = ['order_no', 'customer_id', 'total', 'full_name', 'town'];
@@ -139,7 +138,6 @@ check(
   'match/medium',
   'Match: 1,000,000 rows of Parquet against 700 rows of CSV, downloaded',
   async ({ page, trouble, note }) => {
-    writeFileSync(dataPath('labels.csv'), toCsv(SMALL.map((r) => ({ id: r.id * 1000, label: `L${r.id}` }))));
     await page.goto('match.html');
     await match.open(page, 'medium.parquet', 'labels.csv', 120_000);
     await match.keys(page, 'id', 'id');

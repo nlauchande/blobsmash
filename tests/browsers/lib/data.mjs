@@ -1,6 +1,6 @@
 // The files the checks open, written from one list of rows per table, so the right answer to every
 // question is worked out here in plain JavaScript and never by the site or by DuckDB.
-import { createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
@@ -117,7 +117,12 @@ async function pdf(label, pages) {
 /** Writes every file once. The medium ones take a few seconds. */
 export async function writeData() {
   mkdirSync(DATA, { recursive: true });
-  const put = (name, bytes) => writeFileSync(dataPath(name), bytes);
+  // Written beside and moved into place, so another run using the same folder never sees half a file.
+  const put = (name, bytes) => {
+    const partial = dataPath(`${name}.${process.pid}`);
+    writeFileSync(partial, bytes);
+    renameSync(partial, dataPath(name));
+  };
   put('orders.csv', toCsv(SMALL));
   put('orders.json', JSON.stringify(SMALL));
   put('orders.jsonl', SMALL.map((r) => JSON.stringify(r)).join('\n'));
@@ -132,6 +137,7 @@ export async function writeData() {
   put('customers.csv', toCsv(CUSTOMERS));
   put('customers.xlsx', workbook([{ name: 'Customers', rows: sheetOf(CUSTOMERS, Object.keys(CUSTOMERS[0])) }]));
   writeParquet(dataPath('customers.parquet'), CUSTOMERS, { id: 'STRING', full_name: 'STRING', town: 'STRING' });
+  put('labels.csv', toCsv(SMALL.map((r) => ({ id: r.id * 1000, label: `L${r.id}` }))));
   put('ledger.csv', toCsv(LEDGER));
   put('bank.csv', toCsv(BANK));
 

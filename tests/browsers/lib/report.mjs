@@ -17,14 +17,16 @@ export function statusOf(runs) {
   return 'mixed';
 }
 
-/** Files from the reporter, one per column and checks file, as one table. */
+/** Files from the reporter, one per column, checks file and pass, as one table. */
 export function merge(parts, meta) {
   const columns = Object.keys(COLUMNS).filter((c) => parts.some((p) => p.column === c));
   const checks = new Map();
   for (const { column, checks: list } of parts) {
     for (const { id, title, runs } of list) {
       if (!checks.has(id)) checks.set(id, { id, title, cells: {} });
-      checks.get(id).cells[column] = { status: statusOf(runs), runs };
+      const cell = (checks.get(id).cells[column] ??= { status: '', runs: [] });
+      cell.runs.push(...runs);
+      cell.status = statusOf(cell.runs);
     }
   }
   const versions = Object.fromEntries(columns.map((c) => [c, parts.find((p) => p.column === c && p.version).version]));
