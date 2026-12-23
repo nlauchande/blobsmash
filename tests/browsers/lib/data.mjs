@@ -1,8 +1,9 @@
 // The files the checks open, written from one list of rows per table, so the right answer to every
 // question is worked out here in plain JavaScript and never by the site or by DuckDB.
+import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { parquetWriteFile } from 'hyparquet-writer';
 
@@ -117,10 +118,12 @@ async function pdf(label, pages) {
 /** Writes every file once. The medium ones take a few seconds. */
 export async function writeData() {
   mkdirSync(DATA, { recursive: true });
-  // Left alone when it is already right: WebKit can't read a chosen file that was replaced since, even
-  // by the same bytes. Otherwise moved into place, so another run never sees half a file.
+  // Made once: WebKit can't read a chosen file that was replaced since, even by the same bytes, so a
+  // second run must leave a first one's files alone. The stamp changes when this file does.
+  const stamp = dataPath(`made-${createHash('sha256').update(readFileSync(import.meta.filename)).digest('hex').slice(0, 12)}`);
+  if (existsSync(stamp)) return;
+  // Written beside and moved into place, so nothing ever sees half a file.
   const put = (name, bytes) => {
-    if (existsSync(dataPath(name)) && readFileSync(dataPath(name)).equals(Buffer.from(bytes))) return;
     const partial = dataPath(`${name}.${process.pid}`);
     writeFileSync(partial, bytes);
     renameSync(partial, dataPath(name));
@@ -164,6 +167,7 @@ export async function writeData() {
     await once(out, 'finish');
     writeParquet(dataPath('medium.parquet'), Array.from({ length: MEDIUM_ROWS }, (_, i) => order(i)), TYPE_OF);
   }
+  put(basename(stamp), '');
 }
 
 if (process.argv[1] === import.meta.filename) await writeData();

@@ -41,6 +41,8 @@ Listed so nobody finds them again and takes them for bugs.
   stop the server instead.
 - Older Playwright's own `reload()` makes Firefox forget the form, which hid bug 2 in Firefox 128. The check uses the page's reload.
 - Older Playwright's `waitForFunction` needs `eval`, which the site's CSP blocks, as it should. The checks poll another way.
+- Runs side by side rewrote each other's test files, and WebKit can't read a chosen file that was replaced since. Two WebKit
+  checks failed that way (`NotFoundError`) until the files were made only once.
 - Shares of dark pixels expected in thumbnails, and "5.0" where the workbook rightly holds the number 5.
 
 ## How the fixes were tried
