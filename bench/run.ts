@@ -134,6 +134,7 @@ async function one({ engine, task, rows }: Job, options: Options): Promise<boole
     rows,
     started,
     boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').slice(0, 8),
+    cpu: machine().cpu,
     load_average,
     foreign_cpu_share: Number(foreign.toFixed(4)),
     steal_share: Number(steal.toFixed(4)),

@@ -58,7 +58,7 @@ export function chart({ title, questions, cell, names }: Input): string {
     parts.push(`<line class="grid" x1="${at(x(10 ** e))}" x2="${at(x(10 ** e))}" y1="${top}" y2="${bottom}"/>`);
     parts.push(`<text x="${at(x(10 ** e))}" y="${bottom + 18}" text-anchor="middle">${10 ** e < 1 ? (10 ** e).toFixed(-e) : 10 ** e} s</text>`);
   }
-  parts.push(`<text x="${left}" y="${height - 10}">Seconds, log scale: each line is 10 times the one before. Left is faster.</text>`);
+  parts.push(`<text x="16" y="${height - 10}">Seconds, log scale: each grid line is 10 times the one before. Dot: median of the runs; line: lowest to highest. Left is faster.</text>`);
   questions.forEach((question, i) => {
     MARKS.forEach(({ engine, colour, hollow }, m) => {
       const y = top + i * row + 12 + m * lane;

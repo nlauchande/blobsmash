@@ -19,6 +19,7 @@ export interface Run {
   started: string;
   /** Which start of the machine it ran in. */
   boot: string;
+  cpu: string;
   load_average: number[];
   foreign_cpu_share: number;
   steal_share: number;
@@ -204,7 +205,7 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
     const lines = ['pandas', 'polars-1t', 'polars', 'duckdb-1t'].map((e) => `  - ${compare(e, task, biggest)}`);
     return failed === asked
       ? `- **${task}, ${sci(biggest)} rows:** ${finished}. There is nothing to compare.`
-      : `- **${task}, ${sci(biggest)} rows:** ${finished}. On the ones it finished, it:\n${lines.join('\n')}`;
+      : `- **${task}, ${sci(biggest)} rows:** ${finished}. ${failed ? 'On the ones it finished, it' : 'It'}:\n${lines.join('\n')}`;
   });
 
   const show = (engine: string, task: Task, rows: number, question: string, run: number) => {
@@ -278,6 +279,7 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
     `![${task} at ${sci(biggest)} rows, on a log scale. The same numbers are in the tables below.](results/${task}-${sci(biggest)}.svg)`;
   const days = [...new Set(kept.map((r) => r.started.slice(0, 10)))].sort();
 
+  if (only(kept.map((r) => r.cpu)) !== machine.cpu) throw new Error('machine.json describes another machine');
   const boots = new Set(kept.map((r) => r.boot)).size;
 
   const page = `<!-- Written by bench/report.ts from bench/results/. Don't edit it by hand. -->
@@ -297,7 +299,7 @@ ${headline.join('\n')}
 
 Blobsmash runs on one thread. "Polars" is Polars as people get it, with ${threads('polars')} threads on this machine.
 "DuckDB, 1 thread" is the same version of the engine Blobsmash uses, running natively, so that
-line is roughly what the browser costs.
+line compares the engine with itself, in a browser tab and out of it.
 
 ${figure('groupby')}
 
