@@ -2,13 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi, afterEach, beforeEach, describe, expect, it } from 'vitest';
-
-// Starting DuckDB takes a few seconds on a busy machine.
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { buildJoined, investigateJoins, shortName, startFile } from '../../../src/detective/investigate';
 import { reportHtml } from '../../../src/detective/report';
 import { aboutFile, aboutJoin } from '../../../src/detective/words';
 import { openBench, type Bench } from './node';
+
+// Starting DuckDB takes a few seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let bench: Bench;
 beforeEach(async () => {

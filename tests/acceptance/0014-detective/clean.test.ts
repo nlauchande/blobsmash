@@ -1,12 +1,12 @@
 // Acceptance tests for change 0014: what columns hold, and cleaning as suggestions that can be undone.
 import { vi, afterAll, beforeAll, describe, expect, it } from 'vitest';
-
-// Starting DuckDB takes a few seconds on a busy machine.
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { answer, recount, type FileCase } from '../../../src/detective/investigate';
 import { judgeColumn } from '../../../src/detective/kinds';
 import { oneSlip, spellingMaps } from '../../../src/detective/clean';
 import { openBench, type Bench } from './node';
+
+// Starting DuckDB takes a few seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 let bench: Bench;
 beforeAll(async () => {

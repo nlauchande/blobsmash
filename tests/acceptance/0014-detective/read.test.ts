@@ -1,12 +1,12 @@
 // Acceptance tests for change 0014: reading files as plain text, and what is done with files that aren't tables.
 import { vi, describe, expect, it } from 'vitest';
-
-// Starting DuckDB takes a few seconds on a busy machine.
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { describeOther, isSystemFile, trimRoot } from '../../../src/detective/files';
 import { isProse, columnNames, eachRow, layoutOf, readTable, ReadError, toText } from '../../../src/detective/read';
 import { parseCsv } from '../../../src/table/csv';
 import { openBench } from './node';
+
+// Starting DuckDB takes a few seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 
 describe('text files', () => {
   it('tells a letter from a table', () => {
