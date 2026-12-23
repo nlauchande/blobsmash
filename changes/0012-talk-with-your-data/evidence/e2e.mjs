@@ -13,8 +13,8 @@ import { createRequire } from 'node:module';
 import { extname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const { values: a } = parseArgs({ options: { out: { type: 'string' }, gguf: { type: 'string' }, port: { type: 'string', default: '5212' }, only: { type: 'string', default: 'hosted,offline,update,own' } } });
-const DIST = resolve(import.meta.dirname, '..', '..', '..', 'dist');
+const { values: a } = parseArgs({ options: { out: { type: 'string' }, gguf: { type: 'string' }, dist: { type: 'string' }, port: { type: 'string', default: '5212' }, only: { type: 'string', default: 'hosted,offline,update,own' } } });
+const DIST = resolve(a.dist ?? join(import.meta.dirname, '..', '..', '..', 'dist'));
 const out = resolve(a.out);
 mkdirSync(out, { recursive: true });
 const { chromium } = createRequire(join(process.env.NODE_PATH, 'x.js'))('playwright');
@@ -91,9 +91,10 @@ const watch = (context) =>
     requests.set(key, (requests.get(key) ?? 0) + 1);
   });
 const errors = [];
+const warnings = [];
 const listen = (page) => {
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('console', (m) => (m.type() === 'error' && errors.push(m.text()), m.type() === 'warning' && warnings.push(m.text())));
 };
 
 const openFile = async (page) => {
@@ -188,7 +189,8 @@ try {
       r.waiting.postMessage('skip-waiting');
       await changed;
     });
-    await page.waitForTimeout(500);
+    // The old copy is cleared just after the new worker takes over.
+    await page.waitForFunction(async () => (await caches.keys()).length === 2, null, { timeout: 10_000 }).catch(() => {});
     const keys = await page.evaluate(() => caches.keys());
     note(keys.length === 2 && keys.some((k) => k.endsWith('ff')) && keys.includes('ask-your-data-model'), 'a new version of the site clears its old copy and keeps the model', keys);
     await page.reload();
@@ -233,5 +235,6 @@ const outside = all.filter((r) => !r.split(' ')[1].startsWith(base));
 writeFileSync(join(out, 'requests.txt'), all.sort().join('\n'));
 note(outside.length === 0, `${all.length} different requests, none to another server`, outside);
 note(all.every((r) => r.startsWith('GET ') && !r.includes('WITH BODY')), 'every request is a plain GET with no body');
-note('info', 'console errors', errors);
+note('info', 'console errors (a 404 is the page asking whether this site has a model)', errors);
+note('info', 'console warnings', warnings);
 process.exit(log.some((l) => l.ok === false) ? 1 : 0);

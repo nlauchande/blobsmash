@@ -203,7 +203,7 @@ export function buildGrammar(columns: AskColumn[], offer: Offer): string {
     rules.push(`${name}cmp ::= ${values.map((v) => `${jsonAnyOf(v.ops)} "," ${lit(v.text)}`).join(' | ')}`);
     return values.length;
   };
-  const numbers = shared('n', offer.numbers.map((n) => ({ text: String(n.value), ops: n.ops })));
+  const numbers = shared('n', offer.numbers.filter((n) => n.ops.length > 0).map((n) => ({ text: String(n.value), ops: n.ops })));
   const dates = shared('d', offer.dates.map((d) => ({ text: quoted(d.text), ops: offer.dateOps.get(d) ?? DATE_OPS })));
   const ops = textOps(offer);
   const orNone = (options: string[], none: string[]) => [...options, ...(offer.blanks ? none.map((n) => lit(quoted(n))) : [])];

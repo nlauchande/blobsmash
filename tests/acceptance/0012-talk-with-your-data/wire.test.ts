@@ -159,7 +159,9 @@ describe('what code settles without the model', () => {
     const top = buildGrammar(columns, await offer('top 5 city by total amount'));
     expect(top).toContain('group ::= ("\\"city\\"")');
     expect(top).toMatch(/limit ::= .*\("5"\)$/m);
-    expect(top).not.toMatch(/ncmp ::= \("/);
+    // It is not also a number to compare with.
+    expect(top).not.toContain('ncmp');
+    expect(top).not.toContain('()');
   });
 
   it('adds nothing when the "not" could be about something else', async () => {

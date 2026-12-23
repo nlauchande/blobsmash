@@ -50,6 +50,8 @@ export async function hostedModels(): Promise<ModelInfo[]> {
 }
 
 export async function stored(): Promise<Stored | undefined> {
+  // Opening a cache makes it, so look first.
+  if (!(await caches.has(CACHE))) return undefined;
   const hit = await (await cache()).match(META());
   if (!hit) return undefined;
   return (await hit.json()) as Stored;
