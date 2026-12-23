@@ -131,3 +131,12 @@ describe('stories the figures on screen contradict', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+it('an odd month is odd against the whole file, not only against its neighbours', () => {
+  // A loss that shrinks into a profit: the first month is the end of a line, not a month apart.
+  const text = csv([['Date', 'Net'], ...[-1211, -700, -737, -617, -550, -495, -318, -234, -180, -51, 53, 192, 239, 311, 467, 426, 704, 644, 900].map((v, i) => [iso(2021, 0, 1 + i), v])]);
+  expect(said(text)).not.toMatch(/Most days look alike/);
+  // A jump next to quiet months, in a file where later months are higher still.
+  const { looked } = filmOf(csv([['Month', 'Sales'], ...months(24, (i) => [[i === 4 ? 40 : i < 9 ? 10 + (i % 2) : 100 + (i % 3)]])]));
+  expect(looked.find((l) => l.kind === 'spike')?.verdict).not.toMatch(/lead|held/);
+});

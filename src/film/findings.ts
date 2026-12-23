@@ -263,6 +263,12 @@ function findSpike(model: Model, x: number[], y: number[]): Extract<Finding, { k
   const score = sized(size, 0.45);
   if (z < (edge ? 8 : 6) || size < 0.35) return { ...base, passed: false, score, why: `The furthest ${model.time!.grain} is not far enough outside the usual ups and downs.` };
   if (!back) return { ...base, passed: false, score, why: `The furthest ${model.time!.grain} is part of a longer move, not on its own.` };
+  // Odd beside its neighbours is not odd in the file: it has to stand further from a typical period than any other does.
+  const rest = y.filter((_, i) => i !== at);
+  const typical = median(rest);
+  const reach = Math.max(...rest.map((v) => (base.up ? v - typical : typical - v)));
+  const own = base.up ? y[at]! - typical : typical - y[at]!;
+  if (own <= reach * 1.05 || (edge && own <= 1.5 * Math.max(...rest.map((v) => Math.abs(v - typical))))) return { ...base, passed: false, score, why: `The furthest ${model.time!.grain} stands out from the ones beside it, but not from the whole file.` };
   // A low point where some cells are blank may only be missing data.
   if (base.up === false && model.agg === 'sum' && model.blanks?.[x[at]!]) return { ...base, passed: false, score, why: `Some rows in that ${model.time!.grain} have no number, so the drop may only be a gap in the file.` };
   // The same calendar month standing out in another year is a season, not a surprise.
