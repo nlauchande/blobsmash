@@ -161,7 +161,8 @@ itself.
 - Out of memory gives a plain message. Files over 200,000 rows are filled in slices.
 
 ## Timings
-On the built site in Chromium 159, alone on the machine above. "Stall" is the longest the page's own
+On the built site in Chromium 159, on the machine above. **These three were measured while another
+browser was running on the machine; a clean rerun is queued.** "Stall" is the longest the page's own
 thread was held up while training.
 
 | File | Rows used | Read | Train and test | Longest stall |
