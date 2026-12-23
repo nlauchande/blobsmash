@@ -9,7 +9,8 @@ const real = [raw('real-seen.json'), raw('real-unseen.json')];
 const after = raw('heldout-after.json');
 
 const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
-const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : 'none');
+/** Never rounded up to 100%. */
+const pct = (a, b) => (b ? (a < b && (100 * a) / b > 99.9 ? 'over 99.9%' : `${((100 * a) / b).toFixed(1)}%`) : 'none');
 const of = (a, b) => `${pct(a, b)} (${a.toLocaleString('en')} of ${b.toLocaleString('en')})`;
 const row = (cells) => `| ${cells.join(' | ')} |`;
 const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
@@ -117,7 +118,7 @@ if (after) {
 }
 
 add('## Public folders I did not make');
-add('The answers were typed in by the same agent before running any rule on them. Cleaning isn’t scored, because no clean copy exists; what it did is listed.');
+add('The answers were typed in by the same agent before running any rule on them. Cleaning isn’t scored, because no clean copy exists; what it did is listed. Two caveats on Northwind: one held-out layout imitates it, so it isn’t wholly new to the author; and the first attempt stopped before any result, because rows of `customers.csv` hold unquoted commas that the scoring script didn’t expect. Only the script was changed. Those rows are shifted one column to the right in the source file; the page says so but can’t repair them.');
 for (const [i, r] of real.entries()) {
   if (!r) continue;
   for (const f of r.folders) {

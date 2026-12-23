@@ -20,7 +20,7 @@ export function readNotes(read: Pick<ReadTable, 'preamble' | 'headerRow' | 'blan
   if (read.headerRow === -1) notes.push('The first row already holds data, so the columns are called Column 1, Column 2 and so on.');
   if (read.blankLines) notes.push(`${count(read.blankLines, 'empty line was', 'empty lines were')} left out.`);
   if (read.shortRows) notes.push(`${count(read.shortRows, 'row has', 'rows have')} fewer cells than the header; the missing ones are empty.`);
-  if (read.longRows) notes.push(`${count(read.longRows, 'row has', 'rows have')} more cells than the header; the extra ones are kept in columns of their own.`);
+  if (read.longRows) notes.push(`${count(read.longRows, 'row has', 'rows have')} more cells than the header, often from a comma inside a value that isn’t in quotes. From that value on, those rows sit one column too far right; check them. The extra cells are kept in columns of their own.`);
   return notes;
 }
 

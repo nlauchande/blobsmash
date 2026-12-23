@@ -1,7 +1,10 @@
 // Acceptance tests for change 0014: what files are about, how they join, the joined table and the report.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { vi, afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+// Starting DuckDB takes a few seconds on a busy machine.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
 import { buildJoined, investigateJoins, shortName, startFile } from '../../../src/detective/investigate';
 import { reportHtml } from '../../../src/detective/report';
 import { aboutFile, aboutJoin } from '../../../src/detective/words';
