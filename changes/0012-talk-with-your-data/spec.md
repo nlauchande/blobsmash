@@ -89,7 +89,29 @@ out (`held-out.ts`). Each expected plan is run in DuckDB and the rows are compar
 tables are **synthetic and by the same author as the code**, so they show how this does on questions its
 author can think of, not on real people's.
 
-**Results.** To be filled in from the final run.
+**Results.** Final version (commit 3fc41d4), Chromium 159, one processor thread, common values not shown.
+Full replies are in `evidence/eval-*.json`.
+
+| Questions | Qwen2.5-Coder 1.5B (1,117 MB) | Qwen3.5 0.8B (533 MB) |
+|---|---|---|
+| **Held out, all 126: right** | **92 (73.0%)** | **68 (54.0%)** |
+| Answerable ones: same rows as expected | 83 of 106 (78.3%) | 59 of 106 (55.7%) |
+| Answerable ones: exactly the expected plan | 82 of 106 (77.4%) | 44 of 106 (41.5%) |
+| Answerable ones: model's own plan gives the right rows | 71 of 106 (67.0%) | 40 of 106 (37.7%) |
+| Unanswerable ones: turned down | 9 of 20, 3 of them by our rules | 9 of 20, 3 of them by our rules |
+| Answerable ones: wrongly turned down | 0 of 106 | 2 of 106 |
+| Gave a valid plan or a refusal | 126 (100%) | 126 (100%) |
+| Development questions: right | 59 of the 64 run (92.2%) | 63 of the 83 run (75.9%) |
+
+**Both models miss the 90% bar.** The gap to the development scores shows how far the tuning fitted
+those questions. The main weaknesses are turning down questions the file can't answer (9 of 20) and, for
+the smaller model, "top" questions (0 of 11). The held-out answers have now been read, so any later
+tuning needs a fresh held-out set, ideally written by someone else.
+
+**Speed**, one browser alone on 4 vCPU Intel Xeon 2.30 GHz with no graphics card, one thread: the
+smaller model read 18.5 tokens/s and wrote 6.8, so about 46 s for the first question and 8 s (median)
+over the run. The larger read 8.7 and wrote 3.3, about 102 s for its first question; only that one
+question fitted in the run. WebGPU was not measured.
 
 **Tuning on the development questions.** The model saw them in four rounds (v1, v3, v4, v5; v2 was
 started and killed before it gave results). Code and prompt changed after v1, v3 and v4, each time from
@@ -131,12 +153,13 @@ The real model in a real browser is checked by `evidence/e2e.mjs`, which is not 
 1. **Where do the weights live?** (a) On Pages: Qwen3.5 0.8B adds 533 MB to a site that may hold about
    1 GB, and `deploy.yml` would have to fetch it. (b) On another origin: any size, but `connect-src`
    must name it, which is higher risk and weakens the promise. (c) Bring your own file: nothing to host,
-   but few people will. Recommendation: ship with (c) and decide on (a) after the eval. Avoid (b).
+   but few people will. Recommendation: (c) for now. The model that
+   fits on Pages is right only 54% of the time, and the better one doesn't fit. Avoid (b).
 2. **A row on the home page.** The tests of 0006 and 0007 ask for exactly three links, so this page is
    reachable by address only. Recommendation: add the row when the owner is happy with the numbers.
 3. **Safari and Firefox.** wllama's main build needs newer WebAssembly features than some browsers
    have. The compat build (16.8 MB unpacked) isn't included. Recommendation: test first, then decide.
-4. **If the score is under about 90%,** issue #16 suggests fine-tuning. Recommendation: decide from the
-   held-out numbers.
+4. **Both models score under 90%.** Issue #16 suggests fine-tuning. Recommendation: do that on a small
+   model that fits on Pages, with a fresh held-out set, before linking the page from home.
 5. **Looking up the question's words in the file** (see Behaviour). Recommendation: keep it; the page
    should say so.

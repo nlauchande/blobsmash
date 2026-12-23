@@ -29,7 +29,7 @@ export const MODELS: ModelInfo[] = [
   {
     id: 'qwen3.5-0.8b',
     name: 'Qwen3.5 0.8B',
-    note: 'The smaller one.',
+    note: 'Read 68 of our 126 test questions correctly.',
     repo: 'unsloth/Qwen3.5-0.8B-GGUF',
     revision: '6ab461498e2023f6e3c1baea90a8f0fe38ab64d0',
     file: 'Qwen3.5-0.8B-Q4_K_M.gguf',
@@ -48,7 +48,7 @@ export const MODELS: ModelInfo[] = [
   {
     id: 'qwen2.5-coder-1.5b',
     name: 'Qwen2.5-Coder 1.5B',
-    note: 'Twice the download.',
+    note: 'Read 92 of our 126 test questions correctly. Twice the download.',
     repo: 'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF',
     revision: 'f86cb2c1fa58255f8052cc32aeede1b7482d4361',
     file: 'qwen2.5-coder-1.5b-instruct-q4_k_m.gguf',
