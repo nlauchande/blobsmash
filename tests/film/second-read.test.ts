@@ -55,3 +55,11 @@ it('1e999 is not a number to add up', () => {
   expect(said(text)).not.toMatch(/∞/);
   expect(modelOf(text).notes.join(' ')).toMatch(/something other than a number/);
 });
+
+it('a file with a column per month and a bottom line with no name is not counted twice', () => {
+  const header = ['Branch', ...Array.from({ length: 12 }, (_, i) => iso(2023, i).slice(0, 7))];
+  const line = (k: number) => Array.from({ length: 12 }, (_, i) => k * (100 + 10 * i));
+  const model = modelOf(csv([header, ['North', ...line(1)], ['South', ...line(1)], ['East', ...line(1)], ['', ...line(3)]]));
+  expect(Array.from(model.value).reduce((a, b) => a + b, 0)).toBe(line(3).reduce((a, b) => a + b, 0));
+  expect(model.notes.join(' ')).toMatch(/12 values already hold totals/);
+});

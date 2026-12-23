@@ -168,8 +168,9 @@ function unpivot(grid: Grid, at: number, header: string[], columns: Column[]) {
   const keep = columns.filter((c) => !wide.includes(c) && c.kind === 'text');
   const out: Grid = [[...keep.map((c) => c.raw), 'Period', 'Value']];
   const line = [at];
+  const bottom = bottomTotal(grid, at, keep, wide);
   for (let r = at + 1; r < grid.length; r++) {
-    const row = grid[r]!;
+    const row = r === bottom ? grid[r]!.map((cell, i) => (i === keep[0]!.i ? 'Total' : cell)) : grid[r]!;
     for (const c of wide) {
       if (isMissing(row[c.i])) continue;
       out.push([...keep.map((k) => row[k.i] ?? ''), header[c.i]!, row[c.i]!]);
@@ -177,6 +178,20 @@ function unpivot(grid: Grid, at: number, header: string[], columns: Column[]) {
     }
   }
   return { grid: out, line };
+}
+
+/** A last line with no names that holds the sum of each column above it. */
+function bottomTotal(grid: Grid, at: number, keep: Column[], wide: Column[]): number | undefined {
+  let last = grid.length - 1;
+  while (last > at && grid[last]!.every((cell) => cell.trim() === '')) last--;
+  if (keep.length === 0 || last < at + 3 || !keep.every((k) => isMissing(grid[last]![k.i]))) return undefined;
+  const sums = wide.map((c) => {
+    const cells = grid.slice(at + 1, last + 1).map((row) => row[c.i] ?? '');
+    const comma = usesDecimalComma(cells);
+    const values = cells.map((cell) => parseNumber(cell, comma)?.value ?? 0);
+    return close(values.pop()!, values.reduce((a, b) => a + b, 0));
+  });
+  return sums.filter(Boolean).length >= wide.length * 0.9 ? last : undefined;
 }
 
 const plural = (n: number, word: string) => `${n.toLocaleString('en')} ${word}${n === 1 ? '' : 's'}`;
