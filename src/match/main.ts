@@ -443,7 +443,7 @@ async function run() {
       if (/^(Pairing|Adding|Reading the first)/.test(status.textContent ?? '')) say('');
       return;
     }
-    console.error(error);
+    if (!(error instanceof TooManyRows)) console.error(error);
     clearResult();
     const message = error instanceof Error ? error.message.split('\n')[0]! : String(error);
     say(
@@ -620,7 +620,18 @@ function renderTable({ header, rows }: Rows) {
 
 // ── Downloads ────────────────────────────────────────────────────────────────
 
-function save(blob: Blob, extension: string) {
+/**
+ * Saves a file, unless the browser couldn't hold it: it only notices when the
+ * file is read, and would then cancel the download without a word.
+ */
+async function save(blob: Blob, extension: string) {
+  try {
+    await blob.slice(-1).arrayBuffer();
+  } catch {
+    throw new Error(
+      `the browser has no room for a file of about ${formatBytes(blob.size)}. A private window can only keep files in memory, so try a normal one, or free some disk space${goal() === 'lookup' ? '' : ', or download one group at a time'}.`,
+    );
+  }
   const url = URL.createObjectURL(blob);
   el('a', { href: url, download: toFilename(filenameInput.value, extension) }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
@@ -717,7 +728,7 @@ $<HTMLButtonElement>('dl-xlsx').onclick = (e) =>
   busy(e.currentTarget as HTMLButtonElement, async (from, progress) => {
     if (goal() !== 'reconcile') {
       const sheet = { name: goal() === 'lookup' ? 'Matched' : 'Compared', rows: { view: viewOf(shown), count: viewRows } };
-      save(await writeReport(from, [sheet], progress), 'xlsx');
+      await save(await writeReport(from, [sheet], progress), 'xlsx');
       return;
     }
     const views = [];
@@ -739,7 +750,7 @@ $<HTMLButtonElement>('dl-xlsx').onclick = (e) =>
     ];
     const sheets: ReportSheet[] = [{ name: 'Summary', rows: summary }];
     for (const { label, view, count } of views) sheets.push({ name: label.replace(/^./, (c) => c.toUpperCase()), rows: { view, count } });
-    save(await writeReport(from, sheets, progress), 'xlsx');
+    await save(await writeReport(from, sheets, progress), 'xlsx');
   });
 
 // ── Wiring ───────────────────────────────────────────────────────────────────
