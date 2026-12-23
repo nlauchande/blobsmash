@@ -65,7 +65,9 @@ export function judgeColumn(name: string, s: ColumnSample): Judged {
   if (phoneName && phone + share((v) => /^\d{7,15}$/.test(v)) >= 0.6) return { kind: 'phone', why: `${called} and the values are shaped like phone numbers` };
   if (phone >= 0.85 && number < 0.8 && !idName) return { kind: 'phone', why: `${ofValues(phone)} ${phone === 1 ? 'is' : 'are'} shaped like a phone number` };
 
-  if (number >= 0.8) {
+  // R101 and MT5 are rooms and models as often as rand and meticais, so only a money name makes them amounts.
+  const stuck = share((v) => /^[a-z]+\d+$/i.test(v)) >= 0.8 && !has(words, MONEY_WORDS);
+  if (number >= 0.8 && !stuck) {
     const whole = share((v) => /^\d+$/.test(v));
     const zeros = share((v) => /^0\d/.test(v));
     if (zeros > 0.02 && whole > 0.95) return { kind: 'id', why: 'the numbers have leading zeros, which only codes do' };
@@ -95,6 +97,8 @@ export function judgeColumn(name: string, s: ColumnSample): Judged {
   if (code >= 0.8 && (idName || unique > 0.5 || distinct > 12)) return { kind: 'id', why: unique > 0.99 ? 'the values are codes and none repeats' : 'the values are codes, not words' };
   const tight = share((v) => !/\s/.test(v) && v.length <= 24);
   if (idName && !has(words, NAME_WORDS) && tight >= 0.95 && !has(words, CATEGORY_WORDS)) return { kind: 'id', why: `${called} and the values are single words or codes` };
+
+  if (unique > 0.99 && filled >= 5 && share((v) => /^[A-Z\d]{2,6}$/.test(v)) === 1) return { kind: 'id', why: 'the values are short codes and none repeats' };
 
   const spaces = pool.reduce((sum, x) => sum + (x.v.split(/\s+/).length - 1) * x.n, 0) / total;
   const length = pool.reduce((sum, x) => sum + x.v.length * x.n, 0) / total;

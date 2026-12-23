@@ -34,6 +34,11 @@ describe('what a column holds', () => {
     expect(judge('a', many((i) => `The parcel number ${i} came late and the box was wet`)).kind).toBe('text');
   });
 
+  it('does not take room or model codes for amounts of rand', () => {
+    expect(judge('room', many((i) => `R${100 + i}`)).kind).toBe('id');
+    expect(judge('price', many((i) => `R${100 + i}`)).kind).toBe('money');
+  });
+
   it('is not fooled by a name the values contradict', () => {
     expect(judge('email', many((i) => ['Sent', 'Not sent'][i % 2]!)).kind).toBe('category');
     expect(judge('date', many((i) => String(i * 3 + 7))).kind).toBe('number');
@@ -75,6 +80,11 @@ describe('cleaning', () => {
     expect(await column(f, 1)).toEqual(['2025-01-31', '2025-01-31', '2025-04-03', '2025-02-05', '2025-02-06', '2025-03-07', '2025-03-08', '31/02/2025', '2024-12-25 14:30']);
     const us = await one('date', ['2025-01-31', '01/31/2025', '03/04/2025']);
     expect(await column(us, 1)).toEqual(['2025-01-31', '2025-01-31', '2025-03-04']);
+  });
+
+  it('reads times with am and pm', async () => {
+    const f = await one('when', ['1/31/2025 3:45 PM', '2/28/2025 12:00:00 AM', '2025-03-01 09:05', '3/4/2025 12:10 a.m.']);
+    expect(await column(f, 1)).toEqual(['2025-01-31 15:45', '2025-02-28', '2025-03-01 09:05', '2025-03-04 00:10']);
   });
 
   it('asks about a day and month it can’t tell apart, and leaves those cells alone until answered', async () => {

@@ -68,11 +68,11 @@ export const rawTable = (n: number) => `f${n}_raw`;
 export const cleanTable = (n: number) => `f${n}`;
 
 /** Copies a table that was just read (wrapped cells, or typed columns) into `f<n>_raw`: `r` and plain text `c0…`. */
-export function rawSql(n: number, from: string, columns: { wrapped: number } | { typed: string[] }): string {
+export function rawSql(n: number, from: string, columns: { wrapped: number } | { typed: { name: string; type: string }[] }): string {
   const select =
     'wrapped' in columns
       ? `r::BIGINT AS r, ${Array.from({ length: columns.wrapped }, (_, i) => `nullif(${unwrapSql(`c${i}`)}, '') AS c${i}`).join(', ')}`
-      : `row_number() OVER ()::BIGINT AS r, ${columns.typed.map((name, i) => `nullif(${quoteIdent(name)}::VARCHAR, '') AS c${i}`).join(', ')}`;
+      : `row_number() OVER ()::BIGINT AS r, ${columns.typed.map(({ name, type }, i) => `nullif(${type === 'JSON' ? `${quoteIdent(name)} ->> '$'` : `${quoteIdent(name)}::VARCHAR`}, '') AS c${i}`).join(', ')}`;
   return `CREATE OR REPLACE TABLE ${rawTable(n)} AS SELECT ${select} FROM ${from}`;
 }
 
@@ -228,7 +228,6 @@ async function addDates(sql: Sql, file: FileCase, j: number, sample: ColumnSampl
           ? `${plural(day, 'date')} can only start with the day and ${month.toLocaleString('en')} only with the month, so the file mixes both. ${plural(unclear, 'date')} could be either.`
           : `${plural(unclear, 'date')} could be either, and nothing in the column settles it.`,
         options: [{ value: 'day', label: 'Day first' }, { value: 'month', label: 'Month first' }, { value: 'leave', label: 'Leave them as they are' }],
-        answer: 'leave',
       });
     }
   });
@@ -246,7 +245,7 @@ async function addDates(sql: Sql, file: FileCase, j: number, sample: ColumnSampl
 /** Another date column in the same file that settles day or month is a hint, never an answer. */
 function hintDates(file: FileCase): void {
   for (const q of file.questions) {
-    const [, , sep] = q.id.split(/-(?=\d+-)|-(?=[/.-]$)/) as [string, string, Separator];
+    const sep = q.id.slice(-1) as Separator;
     const other = file.steps.find((s) => s.kind === 'date' && s.column !== q.column && s.dates?.order[sep] && s.dates.order[sep] !== 'leave');
     if (other) q.detail += ` In ${file.columns[other.column!]!.name}, they start with the ${other.dates!.order[sep]}.`;
   }
@@ -278,7 +277,6 @@ async function addNumbers(sql: Sql, file: FileCase, j: number): Promise<void> {
       text: `In ${name}, is ${str(e!.sample)} a big number or one with decimals?`,
       detail: `${plural(n('comma_unclear'), 'number')} could be either, and the rest of the column doesn’t settle it.`,
       options: [{ value: 'thousands', label: 'The comma marks thousands' }, { value: 'decimal', label: 'The comma is a decimal comma' }, { value: 'leave', label: 'Leave them as they are' }],
-      answer: 'leave',
     });
   }
 }

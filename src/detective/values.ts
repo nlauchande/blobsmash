@@ -28,7 +28,7 @@ export const isBlankLike = (v: string) => SURE.has(v.toLowerCase()) || MAYBE.has
 // ── Dates ────────────────────────────────────────────────────────────────────
 
 const MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
-const TIME = '([T ]+\\d{1,2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:?\\d{2})?)?';
+const TIME = '([T ]+\\d{1,2}:\\d{2}(:\\d{2}(\\.\\d+)?)?( ?[ap]\\.?m\\.?)?(Z|[+-]\\d{2}:?\\d{2})?)?';
 const WEEKDAY = '((mon|tue|wed|thu|fri|sat|sun)[a-z]*,? +)?';
 
 /** Every way of writing a date that is recognised. `y`, `m`, `d` are regex group numbers. */
@@ -49,8 +49,8 @@ export type DateForm = keyof typeof DATE_FORMS | `num${Separator}` | `yy${Separa
 
 const compiled = Object.entries(DATE_FORMS).map(([form, f]) => [form as DateForm, new RegExp(f.re, 'i')] as const);
 const numeric = SEPARATORS.flatMap((sep) => [
-  [`num${sep}` as DateForm, new RegExp(numericDate(sep, 4))] as const,
-  [`yy${sep}` as DateForm, new RegExp(numericDate(sep, 2))] as const,
+  [`num${sep}` as DateForm, new RegExp(numericDate(sep, 4), 'i')] as const,
+  [`yy${sep}` as DateForm, new RegExp(numericDate(sep, 2), 'i')] as const,
 ]);
 
 /** Which date form a value has, if it could be a real date. */

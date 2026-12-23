@@ -44,7 +44,8 @@ export interface Question {
   text: string;
   detail: string;
   options: { value: string; label: string }[];
-  answer: string;
+  /** Undefined until the person has answered; the cells stay as they are meanwhile. */
+  answer?: string;
 }
 
 export interface DateSettings {
@@ -76,8 +77,18 @@ export function blankSql(x: string, list: string[]): string {
   return `CASE WHEN ${inList(x, list)} THEN NULL ELSE ${x} END`;
 }
 
-const isoOf = (y: string, m: string, d: string, time = "''") =>
-  `TRY_CAST(${y} || '-' || lpad(${m}, 2, '0') || '-' || lpad(${d}, 2, '0') AS DATE)::VARCHAR || CASE WHEN regexp_full_match(${time}, '[T ]+0?0:00(:00(\\.0+)?)?(Z|\\+00:?00)?') THEN '' WHEN ${time} = '' THEN '' ELSE ' ' || regexp_replace(ltrim(${time}, 'T '), '^(\\d):', '0\\1:') END`;
+/** The time after a date as " 14:30", nothing for midnight, and NULL if it makes no sense. */
+const timeOf = (t: string) =>
+  `CASE WHEN ${t} = '' THEN '' ELSE ${bind(
+    `CASE WHEN regexp_matches(${t}, '(?i)[ap]\\.?m') THEN ${bind(
+      `replace(upper(trim(${t})), '.', '')`, 'p',
+      `CASE WHEN regexp_matches(p, ':\\d\\d:') THEN strftime(try_strptime(p, ['%I:%M:%S %p', '%I:%M:%S%p']), '%H:%M:%S') ELSE strftime(try_strptime(p, ['%I:%M %p', '%I:%M%p']), '%H:%M') END`,
+    )} ELSE regexp_replace(ltrim(${t}, 'T '), '^(\\d):', '0\\1:') END`,
+    'h',
+    `CASE WHEN regexp_full_match(h, '00:00(:00(\\.0+)?)?(Z|\\+00:?00)?') THEN '' ELSE ' ' || h END`,
+  )} END`;
+const isoOf = (y: string, m: string, d: string, time?: string) =>
+  `TRY_CAST(${y} || '-' || lpad(${m}, 2, '0') || '-' || lpad(${d}, 2, '0') AS DATE)::VARCHAR${time ? ` || ${timeOf(time)}` : ''}`;
 const monthOf = (name: string) => `(((strpos('janfebmaraprmayjunjulaugsepoctnovdec', lower(left(${name}, 3))) + 2) // 3)::INTEGER)::VARCHAR`;
 
 export function dateSql(x: string, s: DateSettings): string {
@@ -120,7 +131,7 @@ export function dateSql(x: string, s: DateSettings): string {
 export function dateEvidenceSql(x: string, from: string): string {
   const parts = SEPARATORS.flatMap((sep, i) => {
     const pattern = numericDate(sep, 4).replace('\\d{4}', '\\d{2}|\\d{4}');
-    const part = (n: number) => `TRY_CAST(regexp_extract(v, ${re(pattern)}, ${n}) AS INTEGER)`;
+    const part = (n: number) => `TRY_CAST(regexp_extract(v, ${re(`(?i)${pattern}`)}, ${n}) AS INTEGER)`;
     return [
       `count(*) FILTER (WHERE ${part(1)} > 12)::BIGINT AS day${i}`,
       `count(*) FILTER (WHERE ${part(2)} > 12)::BIGINT AS month${i}`,
@@ -200,9 +211,9 @@ export function stepSql(step: Step, x: string, kind: Kind): string {
   }
 }
 
-/** In a column of dates, amounts, codes… a word such as "none" can't be a real answer, so all of them go. */
+/** In a column of dates, amounts or addresses, a word such as "none" can't be a real answer, so all of them go. */
 export const sureBlanks = (kind: Kind) =>
-  kind === 'date' || kind === 'money' || kind === 'number' || kind === 'phone' || kind === 'email' || kind === 'id' ? [...BLANK_SURE, ...BLANK_MAYBE] : BLANK_SURE;
+  kind === 'date' || kind === 'money' || kind === 'number' || kind === 'phone' || kind === 'email' ? [...BLANK_SURE, ...BLANK_MAYBE] : BLANK_SURE;
 
 /** Words that may be a real answer: "none" for medical aid, and NA, which is also Namibia's code. */
 export const maybeBlanks = (kind: Kind) => (sureBlanks(kind) !== BLANK_SURE ? [] : kind === 'country' ? BLANK_MAYBE.filter((v) => v !== 'na') : BLANK_MAYBE);
@@ -275,7 +286,7 @@ export function spellingMaps(values: { v: string; n: number }[], isCountry: bool
   const cases = { mixed: 0.5, upper: 0, lower: 0 };
   for (const x of values) cases[caseOf(x.v)] += x.n;
   const usual = (Object.keys(cases) as (keyof typeof cases)[]).sort((a, b) => cases[b] - cases[a])[0];
-  const weight = (x: { v: string; n: number }) => x.n * (caseOf(x.v) === usual ? 1.5 : 1) * (/[._]$|_/.test(x.v) ? 0.9 : 1);
+  const weight = (x: { v: string; n: number }) => x.n * (caseOf(x.v) === usual ? 1.5 : caseOf(x.v) === 'lower' ? 0.95 : 1) * (/[._]$|_/.test(x.v) ? 0.9 : 1);
   for (const [key, list] of groups) {
     const best = [...list].sort((a, b) => weight(b) - weight(a) || a.v.localeCompare(b.v))[0]!;
     for (const x of list) if (x.v !== best.v) out.spelling[x.v] = best.v;

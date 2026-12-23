@@ -118,7 +118,7 @@ async function readOne(found: Found): Promise<void> {
     if (file.size === 0) throw new OpenError('This file is empty.');
     const opened = await engine.open(file);
     const n = nextFile++;
-    await sql(rawSql(n, 'inbox', { typed: opened.columns.map((c) => c.name) }));
+    await sql(rawSql(n, 'inbox', { typed: opened.columns }));
     sources.set(n, { file, excel: false, preamble: [], keepPreamble: false });
     files.push(await investigateFile(sql, n, path, opened.columns.map((c) => c.name), opened.note ? [`${opened.note}.`] : []));
     return;
@@ -153,6 +153,7 @@ async function add(found: Found[]): Promise<void> {
         console.error(f.path, error);
         others.push({ path: f.path, why: error instanceof OpenError ? plainError(error) : /out of memory/i.test(String(error)) ? 'Too big for this tab’s memory.' : 'It could not be read. It may be damaged, or not what its name says.' });
       }
+      if (!files.some((x) => x.n === nextFile - 1)) await sql(`DROP TABLE IF EXISTS ${rawTable(nextFile - 1)}; DROP TABLE IF EXISTS ${cleanTable(nextFile - 1)}`).catch(() => []);
       await sql('DROP TABLE IF EXISTS inbox').catch(() => sql('DROP VIEW IF EXISTS inbox')).catch(() => []);
       render();
     }
@@ -181,7 +182,7 @@ async function rebuildJoined(): Promise<void> {
 // ── Drawing ──────────────────────────────────────────────────────────────────
 
 const steps = (f: FileCase) => f.steps.filter((s) => s.touched > 0);
-const openQuestions = (f: FileCase) => f.questions.filter((q) => q.answer === 'leave' && f.steps.find((s) => s.id === q.stepId)?.on);
+const openQuestions = (f: FileCase) => f.questions.filter((q) => q.answer === undefined && f.steps.find((s) => s.id === q.stepId)?.on);
 /** Which file cards are open; new ones open when there are few. */
 const opened = new Map<number, boolean>();
 

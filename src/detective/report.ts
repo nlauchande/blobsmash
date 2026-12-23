@@ -38,7 +38,7 @@ export function reportHtml(input: ReportInput): string {
       `<h3>Columns</h3><table><tr><th>Column</th><th>Holds</th><th>Because</th></tr>${f.columns.map((c) => `<tr><td>${esc(c.name)}</td><td>${KIND_LABEL[c.kind]}</td><td>${esc(c.why)}</td></tr>`).join('')}</table>`,
       `<h3>Cleaning</h3>`,
       f.steps.some((s) => s.touched) ? `<table><tr><th></th><th>Step</th><th>Changes</th><th>Examples</th></tr>${f.steps.filter((s) => s.touched).map(stepRow).join('')}</table>` : '<p>Nothing to clean was found.</p>',
-      ...f.questions.map((q) => `<p><b>Question:</b> ${esc(q.text)} ${esc(q.detail)}<br><b>Answer:</b> ${q.answer === 'leave' ? 'Not answered, so these were left as they are.' : esc(q.options.find((o) => o.value === q.answer)!.label)}</p>`),
+      ...f.questions.map((q) => `<p><b>Question:</b> ${esc(q.text)} ${esc(q.detail)}<br><b>Answer:</b> ${q.answer === undefined ? 'Not answered, so these were left as they are.' : esc(q.options.find((o) => o.value === q.answer)!.label)}</p>`),
       '</section>',
     );
   }

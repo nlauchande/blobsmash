@@ -101,7 +101,7 @@ const RULES: Rule[] = [
   ] },
   { subject: 'payments', entity: 'payment', marks: [
     { re: /\bpaid (on|date|at)\b|payment date|date paid/, kind: ['date'], points: 1.5, say: 'a payment date' },
-    { re: /method|tender|payment type|\bcard\b/, points: 1, say: 'how it was paid' },
+    { re: /method|tender|payment type|\bcard\b|paid by/, kind: ['category'], points: 1, say: 'how it was paid' },
     { re: /amount|paid|value/, kind: ['money'], points: 0.8, say: 'an amount' },
     { re: /refund/, points: 0.8, say: 'refunds' },
     { re: /receipt/, points: 1, say: 'receipt numbers' },

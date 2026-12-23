@@ -180,7 +180,12 @@ export function readTable(text: string, keepPreamble = false): ReadTable {
   let buffer: string[] = [];
   const headWidth = width;
   // The widest row decides the number of columns, so nothing past the header is lost.
+  let above = skip;
   eachRow(text, layout.delimiter, (row) => {
+    if (above > 0) {
+      if (filled(row) > 0) above--;
+      return;
+    }
     let w = row.length;
     while (w > width && row[w - 1]!.trim() === '') w--;
     if (w > width) width = w;
