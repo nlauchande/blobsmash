@@ -8,7 +8,7 @@ import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { SheetInfo } from './excel';
 import type { ExcelRequest, ExcelResponse } from './excel-worker';
 import type { Extension } from './extensions';
-import { copySql, familyOf, flattenSelect, quoteIdent, type Column, type ExportFormat } from './query';
+import { copySql, familyOf, flattenSelect, quoteIdent, quoteText, type Column, type ExportFormat } from './query';
 
 export type SourceKind = 'csv' | 'parquet' | 'excel' | 'json';
 
@@ -247,6 +247,33 @@ export class Engine {
     const bytes = await this.db!.copyFileToBuffer(target);
     await this.db!.dropFile(target);
     return bytes;
+  }
+
+  /**
+   * Where the open file's rows can be read from by number: SQL for the source
+   * and for a row's number, counting from 0 in file order. Parquet rows are
+   * numbered by the reader and other files by their table, so a range of rows
+   * is found without reading the rest.
+   */
+  numberedRows(columns: string[]): { from: string; row: string } {
+    const t = this.table;
+    const from = this.registered ? `read_parquet(${quoteText(this.registered)})` : t;
+    const row = this.registered ? 'file_row_number' : 'rowid';
+    // A file with a column of that name hides the number, so its rows are counted instead.
+    if (columns.some((c) => c.toLowerCase() === row)) return { from: t, row: '(row_number() OVER () - 1)' };
+    return { from, row: `${t}.${row}` };
+  }
+
+  /** The rows of any SELECT as a CSV file, with or without the header line. */
+  async csvFrom(select: string, header = true): Promise<Uint8Array> {
+    const target = `${this.table}-rows.csv`;
+    await this.db!.registerEmptyFileBuffer(target);
+    try {
+      await this.conn!.query(`COPY (${select}) TO '${target}' (FORMAT csv, HEADER ${header})`);
+      return await this.db!.copyFileToBuffer(target);
+    } finally {
+      await this.db!.dropFile(target);
+    }
   }
 
   private async describe(table: string): Promise<{ name: string; type: string }[]> {
