@@ -52,7 +52,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
   const cards = await page.locator('.dx__file').evaluateAll((els) => els.map((e) => ({ path: e.dataset.file, meta: e.querySelector('.fx__meta').textContent })));
   console.log(`folder read in ${took} s`);
   for (const c of cards) console.log('  ', c.path, '|', c.meta);
-  check('six tables read: CSV, two sheets, JSON, Parquet, UTF-16 CSV', cards.length === 6, String(cards.length));
+  check('seven tables read: CSV, two sheets, JSON, two Parquet, UTF-16 CSV', cards.length === 7, String(cards.length));
   const others = await page.locator('#others li').allTextContents();
   for (const o of others) console.log('   left alone:', o);
   check('seven files left alone, each with a reason; .DS_Store ignored', others.length === 7 && !others.some((o) => o.includes('DS_Store')), String(others.length));
@@ -63,6 +63,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
   const found = await joins();
   for (const j of found) console.log('   join:', j);
   check('no join on payment_id, a tempting 1..n', !found.some((j) => /payment_id/.test(j)));
+  check('the two Parquet files join on sku, though one is read right after the other and after a damaged one', found.some((j) => /products · sku/.test(j) && /stock · sku/.test(j)));
   check('one question asked, about the meetings', (await page.locator('.dx__badge--ask').count()) === 1 && (await page.locator('.dx__question legend').textContent()).includes('held on'));
 
   // A switch undoes a step, and switching back redoes it.

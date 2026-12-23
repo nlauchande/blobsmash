@@ -53,6 +53,17 @@ let joined: { steps: JoinedStep[]; rows: number } | undefined;
 let start: number | undefined;
 let nextFile = 1;
 
+/**
+ * Every file goes through DuckDB under the same name, and DuckDB 1.5 keeps the last file's bytes for
+ * a name: a second Parquet file was read with the first one's footer. So that cache is turned off,
+ * which needs an open connection, hence the tiny table.
+ */
+let started: Promise<unknown> | undefined;
+const ready = () => (started ??= engine.open(new File(['a\n1\n'], 'inbox.csv')).then(() => sql('SET enable_external_file_cache = false')).catch((error) => {
+  started = undefined;
+  throw error;
+}));
+
 function say(message: string, error = false) {
   status.textContent = message;
   status.classList.toggle('is-error', error);
@@ -116,6 +127,7 @@ async function readOne(found: Found): Promise<void> {
   if (kind === 'json' || kind === 'parquet') {
     // These carry their own types and column names, so DuckDB reads them directly.
     if (file.size === 0) throw new OpenError('This file is empty.');
+    await ready();
     const opened = await engine.open(file);
     const n = nextFile++;
     await sql(rawSql(n, 'inbox', { typed: opened.columns }));
@@ -127,6 +139,7 @@ async function readOne(found: Found): Promise<void> {
   const answered = await ask({ type: 'read', file, excel });
   if (!answered.ok) throw new OpenError(answered.problem);
   if (!('tables' in answered)) return;
+  await ready();
   for (const problem of answered.problems) others.push({ path, why: problem });
   for (const { table, sheet } of answered.tables) {
     const n = nextFile++;
@@ -280,7 +293,7 @@ function fileCard(f: FileCase): HTMLElement {
   const items: HTMLElement[] = [];
   if (source.preamble.length) items.push(preambleItem(f, source));
   items.push(...steps(f).map((s) => stepItem(f, s)));
-  card.append(items.length ? el('ul', { className: 'dx__steps' }, ...items) : el('p', { className: 'fx__fine', textContent: 'Nothing to clean here.' }));
+  card.append(items.length ? el('ul', { className: 'dx__steps' }, ...items) : el('p', { className: 'fx__fine', textContent: asking ? 'Waiting for your answer above.' : 'Nothing to clean here.' }));
 
   card.append(
     el('h3', { textContent: 'Columns' }),

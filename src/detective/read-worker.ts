@@ -2,7 +2,7 @@
 /** Reads one CSV or Excel file as plain text off the main thread, and packs downloads into a zip. */
 import { zipSync } from 'fflate';
 import { ExcelError, listSheets, sheetToCsv } from '../filter/excel';
-import { ReadError, readTable, toText, type ReadTable } from './read';
+import { isProse, ReadError, readTable, toText, type ReadTable } from './read';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -20,7 +20,7 @@ const MAX_BYTES = 400 * 1024 * 1024;
 function read({ file, excel, sheet, keepPreamble }: Extract<WorkerRequest, { type: 'read' }>, bytes: Uint8Array): WorkerResponse {
   if (!excel) {
     const table = readTable(toText(bytes), keepPreamble);
-    if (table.names.length === 1 && /\.txt$/i.test(file.name) && table.rows < 2000 && /\S+\s+\S+\s+\S+\s+\S+/.test(table.names[0]!)) throw new ReadError('This is a text document, not a table.');
+    if (/\.txt$/i.test(file.name) && isProse(table)) throw new ReadError('This is a text document, not a table.');
     return { ok: true, tables: [{ table }], problems: [] };
   }
   const sheets = listSheets(bytes);

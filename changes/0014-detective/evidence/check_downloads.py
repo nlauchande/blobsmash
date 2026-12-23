@@ -33,10 +33,15 @@ joined = rows(z.read("joined.csv"))
 head, body = joined[0], [dict(zip(joined[0], r)) for r in joined[1:]]
 by_id = {c["id"]: c for c in t["customers"]}
 right = all(r["Full name"] == by_id.get(r["Customer ID"], {}).get("name", "") and r["Email"] == by_id.get(r["Customer ID"], {}).get("email", "") for r in body)
-check("joined: one row per payment, with the right order and customer on each", len(body) == len(t["payments"]) and right, f"{len(body)} rows, columns {head}")
-orders = {str(o["no"]): o for o in t["orders"]}
-check("joined: order totals and dates belong to the payment's order", all(orders[r["order_no"]]["total"] == r["Total"] and orders[r["order_no"]]["date"] == r["Order date"] for r in body))
-check("joined: sum of amounts not inflated by the join", abs(sum(float(r["amount"]) for r in body) - sum(p["amount"] for p in t["payments"])) < 0.005)
+check("joined: one row per order, with the right customer on each", [r["Order no"] for r in body] == [str(o["no"]) for o in t["orders"]] and right, f"{len(body)} rows, columns {head}")
+paid = {str(p["order_no"]): p for p in t["payments"]}
+check("joined: each payment is on its own order, and orders without one are empty", all((r["payment_id"], r["paid_on"], r["method"]) == ((str(paid[r["Order no"]]["payment_id"]), paid[r["Order no"]]["paid_on"], paid[r["Order no"]]["method"]) if r["Order no"] in paid else ("", "", "")) for r in body))
+check("joined: sum of amounts not inflated by the join", abs(sum(float(r["amount"] or 0) for r in body) - sum(p["amount"] for p in t["payments"])) < 0.005)
+
+got = rows(z.read("cleaned/products.csv"))
+check("products.parquet: 30 rows", len(got) == 31 and got[0] == ["sku", "product_name", "price"] and got[1][:2] == ["SKU10000", "Lamp model 0"])
+got = rows(z.read("cleaned/stock.csv"))
+check("stock.parquet: its own 15 rows, not the other file's", len(got) == 16 and got[0] == ["sku", "counted_on", "shelf", "in_stock"] and got[15] == ["SKU10196", "2025-05-31", "Row 2", "42"], str(got[-1]))
 
 report = z.read("detective-report.html").decode()
 for text in ["customers list.csv", "Customer list – head office", "Accepted", "Rejected", "broken.xlsx", "Not answered"]:

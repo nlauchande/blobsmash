@@ -167,6 +167,10 @@ export function columnNames(raw: string[], width: number): string[] {
 }
 
 /** Reads the whole text. `keepPreamble` treats the first line as the header, whatever it looks like. */
+/** A letter or a note saved as .txt: sentences whose commas don't line up in columns. */
+export const isProse = (t: Pick<ReadTable, 'names' | 'rows' | 'shortRows' | 'longRows'>) =>
+  t.rows < 2000 && (t.names.length === 1 || t.shortRows + t.longRows > 0) && t.names.some((n) => n.split(/\s+/).length >= 4);
+
 export function readTable(text: string, keepPreamble = false): ReadTable {
   const layout = layoutOf(text, keepPreamble);
   const skip = layout.headerRow === -1 ? layout.preamble.length : layout.headerRow + 1;

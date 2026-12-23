@@ -1,9 +1,16 @@
 // Acceptance tests for change 0014: reading files as plain text, and what is done with files that aren't tables.
 import { describe, expect, it } from 'vitest';
 import { describeOther, isSystemFile, trimRoot } from '../../../src/detective/files';
-import { columnNames, eachRow, layoutOf, readTable, ReadError, toText } from '../../../src/detective/read';
+import { isProse, columnNames, eachRow, layoutOf, readTable, ReadError, toText } from '../../../src/detective/read';
 import { parseCsv } from '../../../src/table/csv';
 import { openBench } from './node';
+
+describe('text files', () => {
+  it('tells a letter from a table', () => {
+    expect(isProse(readTable('Hello, here are the files you asked for\nThe orders are in the workbook\nRegards\n'))).toBe(true);
+    expect(isProse(readTable('name,amount\nAna,3\nZola,4\n'))).toBe(false);
+  });
+});
 
 describe('reading', () => {
   it('keeps every cell exactly as written, whatever is in it', async () => {

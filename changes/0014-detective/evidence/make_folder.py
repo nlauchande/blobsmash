@@ -61,6 +61,10 @@ json.dump({"exported": "2025-06-01", "data": payments}, open(os.path.join(folder
 pq.write_table(pa.table({"sku": [f"SKU{10000 + k * 7}" for k in range(30)], "product_name": [f"Lamp model {k}" for k in range(30)],
                          "price": [round(r.uniform(5, 900), 2) for _ in range(30)]}), os.path.join(folder, "old stuff", "deeper", "products.parquet"))
 
+# stock.parquet: a second Parquet file, read after products.parquet and damaged.parquet
+pq.write_table(pa.table({"sku": [f"SKU{10000 + k * 7}" for k in range(0, 30, 2)], "counted_on": ["2025-05-31"] * 15, "shelf": [f"Row {k % 4}" for k in range(15)],
+                         "in_stock": [k * 3 for k in range(15)]}), os.path.join(folder, "old stuff", "stock.parquet"))
+
 # meetings.csv: dates nobody can place, because every day is 12 or less
 with open(os.path.join(folder, "old stuff", "meetings.csv"), "w", encoding="utf-16") as f:
     f.write("meeting;held on;notes\n")
