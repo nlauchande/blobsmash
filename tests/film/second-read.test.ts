@@ -33,3 +33,12 @@ describe('cells read wrong', () => {
     expect(modelOf(csv([['Date', 'Rate'], ...Array.from({ length: 60 }, (_, i) => [iso(2023, 0, 1 + 7 * i), i === 9 ? '0,325' : '0.51'])])).value).not.toContain(325);
   });
 });
+
+describe('adding up what does not add up', () => {
+  it.each([['ZMW', 'USD'], ['EUR', 'XYZ']])('%s and %s in a column of their own are never added together', (most, few) => {
+    const rows = Array.from({ length: 400 }, (_, i) => [iso(2023, 0, 1 + i), i >= 60 && i % 4 === 0 ? few : most, i >= 60 && i % 4 === 0 ? 65_000 : 100]);
+    const model = modelOf(csv([['Date', 'Currency', 'Amount'], ...rows]));
+    expect(new Set(model.value)).toEqual(new Set([100]));
+    expect(model.notes.join(' ')).toMatch(/in other currencies/);
+  });
+});

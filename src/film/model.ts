@@ -274,12 +274,15 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
     }
     // Money in two currencies can't be added up. A currency can sit in the cell
     // or in a column of its own.
-    const codes = columns.find((c) => c.kind === 'text' && c.distinct <= 12 && rows.slice(0, 50).every((r) => isMissing(cell(r, c.i)) || currencyOf(cell(r, c.i)) !== undefined));
+    const named = (c: Column) => c.distinct <= 40 && /\b(?:currency|currencies|ccy|curr)\b/i.test(words(c.raw));
+    const codes = columns.find((c) => c.kind === 'text' && named(c)) ?? columns.find((c) => c.kind === 'text' && c.distinct <= 12 && rows.slice(0, 50).every((r) => isMissing(cell(r, c.i)) || currencyOf(cell(r, c.i)) !== undefined));
     if (codes) {
       units.clear();
       for (const r of rows) {
-        const code = currencyOf(cell(r, codes.i));
-        if (code === undefined || Number.isNaN(value[r]!)) continue;
+        const raw = cell(r, codes.i);
+        if (isMissing(raw) || Number.isNaN(value[r]!)) continue;
+        // A code this page doesn't know is still another currency.
+        const code = currencyOf(raw) ?? cleanLabel(raw, 12).toUpperCase();
         unitOf.set(r, code);
         units.set(code, (units.get(code) ?? 0) + 1);
       }
@@ -297,8 +300,8 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
       if (foreign) notes.push(`${plural(foreign, 'row')} in other currencies (${byUse.slice(1).map(([u]) => u).join(', ')}) ${foreign === 1 ? 'was' : 'were'} left out, as they can't be added to ${unit}.`);
     }
     if (!unit) {
-      const named = /[([]\s*([A-Za-z]{3}|[$€£¥R])\s*[)\]]|\b(ZAR|USD|EUR|GBP|MZN)\b/.exec(chosen.raw);
-      const code = named?.[1] ?? named?.[2];
+      const inName = /[([]\s*([A-Za-z]{3}|[$€£¥R])\s*[)\]]|\b(ZAR|USD|EUR|GBP|MZN)\b/.exec(chosen.raw);
+      const code = inName?.[1] ?? inName?.[2];
       if (code) unit = currencyOf(code) ?? (code.length === 1 ? code : '');
     }
     agg = isMean(chosen) || unit === '%' ? 'mean' : 'sum';
