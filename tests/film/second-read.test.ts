@@ -91,3 +91,9 @@ it('from nothing, or from a loss, the change is an amount and not a percentage',
   const loss = said(csv([['Month', 'Profit'], ...months(18, (i) => [[-100 + 15 * i]])]));
   expect(loss).toMatch(/at 155 in June 2024: 255 more/);
 });
+
+it('a percentage moves by points, not by a percentage', () => {
+  const { film } = filmOf(csv([['Month', 'Team', 'Pass rate'], ...months(18, (i) => [['A', `${40 + i}%`], ['B', `${58 - i}%`]])]));
+  expect(film.story).toBe('crossover');
+  expect(scriptOf(film).join(' ')).toMatch(/A gained 12 points in an average month, and ends at 54.5%/);
+});

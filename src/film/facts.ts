@@ -120,8 +120,12 @@ export class FactBook {
         return showShare(value);
       case 'change':
         return showShare(Math.abs(value));
-      case 'diff':
-        return showNumber(Math.abs(value), this.model.unit);
+      case 'diff': {
+        // From 40% to 45% is 5 points, not 5%.
+        if (this.model.unit !== '%') return showNumber(Math.abs(value), this.model.unit);
+        const { text, exact } = showNumber(Math.abs(value));
+        return { text: `${text} points`, say: `${text} points`, ...(exact && { exact: `${exact} points` }) };
+      }
       default:
         return showNumber(value, this.model.unit);
     }
