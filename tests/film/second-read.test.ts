@@ -72,3 +72,14 @@ it('a brand called Total is a brand, and real total rows still go', () => {
   const totals = (i: number): (string | number)[][] => [['North', 'Tea', 10 + i], ['North', 'Rusks', 5], ['North', 'Total', 15 + i], ['South', 'Tea', 7], ['South', 'Rusks', 3], ['South', 'Total', 10], ['Total', '', 25 + i]];
   expect(modelOf(csv([['Month', 'Region', 'Product', 'Sales'], ...months(14, totals)])).value).toHaveLength(56);
 });
+
+it('months without a year that run from July to June stay in that order', () => {
+  const names = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  for (const order of [names, [...names].reverse()]) {
+    const { model, film } = filmOf(csv([['Month', 'Sales'], ...order.map((m) => [m, 100 + 10 * names.indexOf(m)])]));
+    expect([model.time!.labels[0], model.time!.labels.at(-1)]).toEqual(['July', 'June']);
+    expect(film.story).toBe('trend');
+  }
+  const jumbled = ['Mar', 'Jan', 'Feb', 'Dec', 'Jun', 'Apr', 'May', 'Aug'];
+  expect(modelOf(csv([['Month', 'Sales'], ...jumbled.map((m, i) => [m, 100 + i])])).time!.labels[0]).toBe('January');
+});

@@ -389,6 +389,10 @@ export function buildModel(input: Grid, wantedMeasure?: number): Model | ModelPr
       forms.set(kind, (forms.get(kind) ?? 0) + 1);
     }
     const dated = rows.filter((r) => dayOf[r] !== NO_DAY);
+    if (forms.size === 1 && forms.has('month-only')) {
+      const start = yearStart(dated.map((r) => fromDay(dayOf[r]!).getUTCMonth()));
+      if (start) for (const r of dated) if (fromDay(dayOf[r]!).getUTCMonth() < start) dayOf[r] = toDay(2002, fromDay(dayOf[r]!).getUTCMonth(), 1);
+    }
     // A year typed as 2204 would stretch the film over two centuries.
     const sorted = Int32Array.from(dated.map((r) => dayOf[r]!)).sort();
     let stray = 0;
@@ -525,6 +529,14 @@ const isTimeText = (cells: string[]) => {
   const real = cells.filter((c) => !isMissing(c));
   return real.length > 0 && real.every((c) => parseDate(c) !== undefined || /^(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?$/i.test(c.trim()));
 };
+
+/** The month a year without a number starts in, when the file runs past December: July to June starts in July. */
+function yearStart(months: number[]): number {
+  const seen = [...new Set(months)];
+  const follows = (list: number[]) => list.every((m, i) => i === 0 || m === (list[i - 1]! + 1) % 12);
+  const order = follows(seen) ? seen : seen.reverse();
+  return follows(order) ? order[0]! : 0;
+}
 
 /** The finest grain that gives between 6 and 72 periods with few holes. */
 function pickGrain(days: number[], finest: Grain): Grain | undefined {
