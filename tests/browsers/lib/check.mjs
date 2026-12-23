@@ -1,15 +1,18 @@
 // What every check shares: a site to talk to, a page that records trouble, and the rule for known breaks.
 import { test as base, expect } from '@playwright/test';
+import { COLUMNS } from './columns.mjs';
 import { KNOWN } from './known.mjs';
 import { Site } from './site.mjs';
 
 export { expect };
 
 const PORT = Number(process.env.CHECKS_PORT ?? 5213);
+const COLUMN = process.env.CHECKS_COLUMN ?? '';
+const known = KNOWN.filter((k) => k.columns.includes(COLUMN));
 
-export const test = base.extend({
+const test = base.extend({
   site: async ({}, use, info) => {
-    const site = new Site(PORT + info.parallelIndex);
+    const site = new Site(PORT + info.parallelIndex, COLUMNS[COLUMN]?.standIn);
     await site.up();
     await use(site);
     await site.down();
@@ -18,17 +21,16 @@ export const test = base.extend({
   /** Everything that went wrong on the page: console errors, uncaught errors, CSP reports, other sites. */
   trouble: async ({ context, site }, use) => {
     const trouble = [];
+    const add = (line) => {
+      if (!known.some((k) => k.trouble?.test(line))) trouble.push(line);
+    };
     await context.addInitScript(() => {
-      document.addEventListener('securitypolicyviolation', (e) =>
-        console.error(`CSP blocked ${e.violatedDirective}: ${e.blockedURI}`),
-      );
+      document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP blocked ${e.violatedDirective}: ${e.blockedURI}`));
     });
-    context.on('console', (message) => {
-      if (message.type() === 'error') trouble.push(`console: ${message.text()}`);
-    });
-    context.on('weberror', (error) => trouble.push(`uncaught: ${error.error()}`));
+    context.on('console', (message) => message.type() === 'error' && add(`console: ${message.text()}`));
+    context.on('weberror', (error) => add(`uncaught: ${error.error()}`));
     context.on('request', (request) => {
-      if (/^(https?|wss?):/.test(request.url()) && !request.url().startsWith(site.url)) trouble.push(`other site: ${request.url()}`);
+      if (/^(https?|wss?):/.test(request.url()) && !request.url().startsWith(site.url)) add(`other site: ${request.url()}`);
     });
     await use(trouble);
   },
@@ -37,32 +39,30 @@ export const test = base.extend({
 /**
  * One line of the report. `id` is `tool/name` and must be unique.
  *
- * - `limits`: browsers whose Playwright build can't do this at all, with the reason. Those cells are
+ * - `limits`: columns whose Playwright build can't do this at all, with the reason. Those cells are
  *   reported as "not testable", never as a pass.
- * - A break listed in known.mjs must fail, and with the error recorded there. If it passes the check
- *   turns red, so the entry gets removed; if it fails some other way that is red too.
+ * - A break listed in known.mjs must fail, and with the error recorded there. If it passes, the check
+ *   turns red so the entry gets removed; if it fails some other way, that is red too.
  */
 export function check(id, title, run, { limits = {}, timeout } = {}) {
-  test(title, { annotation: { type: 'id', description: id } }, async ({ page, context, site, trouble, browserName, browser }, info) => {
+  test(title, { annotation: { type: 'id', description: id } }, async ({ page, context, site, trouble, browserName, browser, playwright }, info) => {
     if (timeout) test.setTimeout(timeout);
-    const limit = limits[browserName];
-    if (limit) {
-      info.annotations.push({ type: 'limit', description: limit });
-      return;
-    }
-    const known = KNOWN.find((k) => k.check === id && k.browsers.includes(browserName));
-    const note = (text) => info.annotations.push({ type: 'note', description: text });
+    const record = (type, description) => info.annotations.push({ type, description });
+    record('version', browser.version());
+    if (limits[COLUMN]) return record('limit', limits[COLUMN]);
+    const expected = known.find((k) => k.checks.includes(id));
     try {
-      await run({ page, context, site, trouble, browserName, browser, note });
+      await run({ page, context, site, trouble, browserName, playwright, note: (text) => record('note', text) });
     } catch (error) {
       const message = String(error?.message ?? error).replace(/\u001b\[[\d;]*m/g, '');
-      if (known && known.error.test(message)) {
-        info.annotations.push({ type: 'known', description: known.id }, { type: 'error', description: message.slice(0, 600) });
+      if (expected?.error.test(message)) {
+        record('known', expected.id);
+        record('error', message.slice(0, 600));
         return;
       }
       if (trouble.length) error.message += `\nPage trouble: ${trouble.join('\n')}`;
       throw error;
     }
-    if (known) throw new Error(`Known break "${known.id}" no longer happens in ${browserName}. Remove it from lib/known.mjs.`);
+    if (expected) throw new Error(`Known break "${expected.id}" no longer happens in ${COLUMN}. Take it out of lib/known.mjs.`);
   });
 }

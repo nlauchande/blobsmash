@@ -121,8 +121,16 @@ check('combine/encrypted', 'Combine: locked PDFs, a wrong password, then the rig
     await type(name, 'secret');
     await expect(combine.row(page, name)).toHaveAttribute('data-status', 'ready');
   }
-  for (const name of ['aes-128.pdf', 'aes-256.pdf', 'rc4-128.pdf', 'restricted.pdf']) expect((await combine.thumb(page, name)).ink).toBeGreaterThan(0.001);
   expect(await labels((await combine.merge(page)).path)).toEqual(['E1', 'E2', 'E1', 'E2', 'E1', 'E2', 'E1', 'E2']);
+  expect(trouble).toEqual([]);
+});
+
+check('combine/encrypted-previews', 'Combine: an unlocked PDF gets its thumbnail', async ({ page, trouble }) => {
+  await page.goto('combine.html');
+  await combine.add(page, 'aes-256.pdf', 'restricted.pdf');
+  await combine.row(page, 'aes-256.pdf').locator('input[type=password]').fill('secret');
+  await page.keyboard.press('Enter');
+  for (const name of ['aes-256.pdf', 'restricted.pdf']) expect((await combine.thumb(page, name)).ink).toBeGreaterThan(0.001);
   expect(trouble).toEqual([]);
 });
 

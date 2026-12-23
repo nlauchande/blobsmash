@@ -1,13 +1,11 @@
 import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
-const out = process.env.CHECKS_OUT ?? join(import.meta.dirname, '.out');
-
 export default defineConfig({
   testDir: 'checks',
   // Not *.test.* or *.spec.*, and not TypeScript, so the repo's Vitest and tsc runs never pick these up.
   testMatch: '**/*.checks.mjs',
-  outputDir: join(out, 'artifacts'),
+  outputDir: process.env.CHECKS_OUT ?? join(import.meta.dirname, '.out', 'artifacts'),
   fullyParallel: false,
   workers: 1,
   retries: 0,

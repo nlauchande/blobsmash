@@ -27,8 +27,12 @@ export class Site {
   requests = [];
   version = 1;
   sockets = new Set();
+  /** Paths matching this are answered three seconds late. */
+  slow;
 
-  constructor(port) {
+  /** `standIn`: a global that DuckDB's worker needs and this browser build lacks (see columns.mjs). */
+  constructor(port, standIn) {
+    this.standIn = standIn;
     this.port = port;
     this.url = `http://localhost:${port}/`;
   }
@@ -56,9 +60,10 @@ export class Site {
     await closed;
   }
 
-  answer(request, response) {
+  async answer(request, response) {
     const path = decodeURIComponent(new URL(request.url, this.url).pathname);
     this.requests.push(path);
+    if (this.slow?.test(path)) await new Promise((r) => setTimeout(r, 3000));
     let file = join(DIST, normalize(path));
     if (path.endsWith('/')) file = join(file, 'index.html');
     if (!file.startsWith(DIST) || !existsSync(file) || !statSync(file).isFile()) {
@@ -73,6 +78,10 @@ export class Site {
       // A later deploy: a different list version is a new worker with a new cache.
       const body = readFileSync(file, 'utf8').replace(/"version":"(\w+)"/, (_, v) => `"version":"${v}-${this.version}"`);
       response.writeHead(200, headers).end(body);
+      return;
+    }
+    if (this.standIn && /\/duckdb-browser-eh\.worker-[^/]+\.js$/.test(path) && statSync(file).size > 10_000) {
+      response.writeHead(200, headers).end(`globalThis.${this.standIn} ??= class {};\n${readFileSync(file, 'utf8')}`);
       return;
     }
     const { size } = statSync(file);

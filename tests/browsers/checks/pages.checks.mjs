@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { check, expect } from '../lib/check.mjs';
 import { choose, combine, download, filter, match, offlineReady } from '../lib/app.mjs';
 import { ORDERS, customerOf } from '../lib/data.mjs';
@@ -34,8 +37,7 @@ for (const [name, path] of Object.entries(PAGES)) {
       await match.run(page);
     }
     if (name === 'combine') {
-      await combine.add(page, 'a.pdf', 'b.pdf', 'aes-256.pdf');
-      await combine.thumb(page, 'a.pdf');
+      await combine.add(page, 'a.pdf', 'small.png', 'aes-256.pdf');
     }
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme });
@@ -46,7 +48,7 @@ for (const [name, path] of Object.entries(PAGES)) {
       }));
       expect(wide, `page is ${wide}px wide in ${colorScheme}`).toBeLessThanOrEqual(390);
       expect(body).not.toBe(ink);
-      if (process.env.CHECKS_SHOTS) await page.screenshot({ path: `${process.env.CHECKS_SHOTS}/${name}-phone-${colorScheme}-${page.context().browser().browserType().name()}.png`, fullPage: true });
+      if (process.env.CHECKS_SHOTS) await page.screenshot({ path: `${process.env.CHECKS_SHOTS}/${name}-${colorScheme}-${process.env.CHECKS_COLUMN}.png`, fullPage: true });
     }
     expect(trouble).toEqual([]);
   });
@@ -80,14 +82,23 @@ check('match/offline', 'Match: after one use online, matches CSV files with no n
   expect((await match.groups(page)).matched).toBe(ORDERS.filter(customerOf).length);
 });
 
-check('combine/offline', 'Combine: after one visit, previews and combines PDFs with no network', async ({ page, site, trouble }) => {
+check('combine/offline', 'Combine: after one visit, combines PDFs with no network', async ({ page, site, trouble }) => {
   await page.goto('combine.html');
   await offlineReady(page);
   await site.down();
   await page.reload();
   await combine.add(page, 'a.pdf', 'b.pdf');
-  await combine.thumb(page, 'a.pdf');
   expect((await readPdf((await combine.merge(page)).path)).length).toBe(5);
+  expect(trouble).toEqual([]);
+});
+
+check('combine/offline-previews', 'Combine: after one visit, draws PDF previews with no network', async ({ page, site, trouble }) => {
+  await page.goto('combine.html');
+  await offlineReady(page);
+  await site.down();
+  await page.reload();
+  await combine.add(page, 'a.pdf');
+  expect((await combine.thumb(page, 'a.pdf')).ink).toBeGreaterThan(0.01);
   expect(trouble).toEqual([]);
 });
 
@@ -218,4 +229,56 @@ check('combine/reload-kind', 'Combine: a reload keeps the kind that was chosen',
   await page.reload();
   await expect(page.locator('#kind input[value=pdf]')).toBeChecked();
   await expect(page.locator('#choose')).toHaveText('Choose files');
+});
+
+check('filter/back', 'Filter: go home, come back with the Back button, open another file', async ({ page, trouble }) => {
+  await page.goto('filter.html');
+  await filter.open(page, 'orders.csv');
+  await filter.count(page, 700);
+  await page.locator('.back').click();
+  await expect(page.locator('h1')).toContainText('What do you need');
+  await page.goBack();
+  await expect(page.locator('h1')).toContainText('Find the rows');
+  await filter.open(page, 'orders.parquet');
+  await filter.rule(page, 0, 'active', 'is yes');
+  await filter.count(page, 234);
+  expect(trouble).toEqual([]);
+});
+
+check('filter/next-day', 'Filter: quit the browser, lose the network, start again: CSV, JSON and Parquet still open', async ({ site, playwright, browserName }) => {
+  // A real profile on disk and a new browser process, so nothing left in memory can help.
+  const profile = mkdtempSync(join(tmpdir(), 'blobsmash-profile-'));
+  const start = () => playwright[browserName].launchPersistentContext(profile, { baseURL: site.url, locale: 'en-US' });
+  try {
+    let context = await start();
+    let page = await context.newPage();
+    await page.goto('filter.html');
+    await offlineReady(page);
+    for (const type of ['csv', 'json', 'parquet']) await filter.open(page, `orders.${type}`);
+    await context.close();
+    await site.down();
+    context = await start();
+    page = await context.newPage();
+    await page.goto('filter.html');
+    for (const type of ['csv', 'json', 'parquet']) {
+      await filter.open(page, `orders.${type}`);
+      await filter.rule(page, 0, 'active', 'is yes');
+      await filter.count(page, 234);
+    }
+    await context.close();
+  } finally {
+    rmSync(profile, { recursive: true, force: true });
+  }
+});
+
+check('filter/first-use-slow-network', 'Filter: a file opened before the site is kept for offline still leaves the engine kept', async ({ page, site }) => {
+  // On a slow line the service worker is still fetching its list when the first file is opened.
+  site.slow = /\/pdfjs\/cmaps\//;
+  await page.goto('filter.html');
+  await filter.open(page, 'orders.csv');
+  site.slow = undefined;
+  await offlineReady(page);
+  await site.down();
+  await page.reload();
+  await filter.open(page, 'orders.csv');
 });
