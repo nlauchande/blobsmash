@@ -20,7 +20,7 @@ These were fixed and committed before the published runs were made.
 | D6 | Repeats | 3 full runs, each a new process that asks every question twice, in order | The reference asks twice; the spread needs more |
 | D7 | Which number is quoted | The median over the 3 runs, with the lowest and highest beside it. First and second time are always both shown. Ratios between engines are given for both | One rule, chosen in advance |
 | D8 | Noise | A run starts only when other programs use under 3% of the CPU. It is discarded if they used over 5% during it, or the host took over 2%. Discarded runs stay in the raw file, marked, and are made again | The rule never looks at a timing |
-| D9 | Failures | A question that fails is reported as failed with its message, and leaves every average. The next one starts in a new browser | A gap must not look like a result |
+| D9 | Failures | A question that fails is reported as failed with its message, and leaves every average. It is asked once more, alone in a new browser, untimed. The next one starts in a new browser | A gap must not look like a result |
 | D10 | Right answers first | A timing counts only if its row count is equal and its checksums agree within 1e-6 (relative) in every engine, and at 1e7 with the reference's published ones | Polars holds the join values as 32-bit floats, as the reference loads them, so exact equality is not possible |
 
 ## Behaviour

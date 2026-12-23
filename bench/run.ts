@@ -35,7 +35,7 @@ export const RULES = {
   timeout_seconds: 480,
 };
 /** Lets others have the lock once this many seconds of runs are done, for this long. */
-const HOLD_SECONDS = 270;
+const HOLD_SECONDS = 390;
 const GAP_SECONDS = 90;
 
 type Task = 'groupby' | 'join';
@@ -133,6 +133,7 @@ async function one({ engine, task, rows }: Job, options: Options): Promise<boole
     task,
     rows,
     started,
+    boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').slice(0, 8),
     load_average,
     foreign_cpu_share: Number(foreign.toFixed(4)),
     steal_share: Number(steal.toFixed(4)),

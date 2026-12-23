@@ -56,7 +56,7 @@ if engine == "pandas":
     import pandas as pd
 
     version = pd.__version__
-    threads = 1
+    threads = None  # pandas has no such setting
     x = None
     if task == "groupby":
         x = pd.read_csv(tables["x"], engine="pyarrow")

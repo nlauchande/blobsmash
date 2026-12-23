@@ -7,6 +7,7 @@
  * A browser tab can run out of memory where a native process would not. When a
  * question fails, that is recorded, and the next question starts in a new browser
  * with the files opened again, so one failure doesn't hide the answers after it.
+ * The failed one is also asked once more, first thing in a new browser.
  */
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -79,6 +80,13 @@ try {
         say({ event: 'answer', question: q.question, run, ...answer });
       } catch (error) {
         say({ event: 'failed', question: q.question, run, error: message(error) });
+        // Would it have worked in a new browser, with nothing asked before it? Reported, never timed.
+        await start(false);
+        const alone = await ask(q.sql, q.check_sql).then(
+          () => ({ worked: true }),
+          (e) => ({ worked: false, error: message(e) }),
+        );
+        say({ event: 'alone', question: q.question, ...alone });
         ready = false;
         break;
       }

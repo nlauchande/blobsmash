@@ -17,6 +17,8 @@ export interface Run {
   task: Task;
   rows: number;
   started: string;
+  /** Which start of the machine it ran in. */
+  boot: string;
   load_average: number[];
   foreign_cpu_share: number;
   steal_share: number;
@@ -37,6 +39,7 @@ export interface Line {
   check?: number[];
   fingerprint?: number[];
   error?: string;
+  worked?: boolean;
   version?: string;
   threads?: number;
   browser?: string;
@@ -253,7 +256,9 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
         reference.questions[task].flatMap(({ question }) => {
           const all = failures(engine, task, rows, question);
           const messages = [...new Set(all.map((l) => l.error))].join('; ').replace(/\|/g, '\\|');
-          return all.length ? [[`${NAMES[engine]}, ${task} ${sci(rows)}, ${question}`, `${all.length} of ${of(engine, task, rows).length}`, messages]] : [];
+          const alone = of(engine, task, rows).flatMap((r) => r.lines.filter((l) => l.event === 'alone' && l.question === question));
+          const retried = alone.length ? `${alone.filter((l) => l.worked).length} of ${alone.length}` : '–';
+          return all.length ? [[`${NAMES[engine]}, ${task} ${sci(rows)}, ${question}`, `${all.length} of ${of(engine, task, rows).length}`, retried, messages]] : [];
         }),
       ),
     ),
@@ -272,6 +277,8 @@ export function buildReport(inputs: Inputs): { page: string; charts: Record<stri
   const figure = (task: Task) =>
     `![${task} at ${sci(biggest)} rows, on a log scale. The same numbers are in the tables below.](results/${task}-${sci(biggest)}.svg)`;
   const days = [...new Set(kept.map((r) => r.started.slice(0, 10)))].sort();
+
+  const boots = new Set(kept.map((r) => r.boot)).size;
 
   const page = `<!-- Written by bench/report.ts from bench/results/. Don't edit it by hand. -->
 # Blobsmash's engine on the H2O.ai db-benchmark
@@ -320,9 +327,10 @@ ${sizes
 
 ## Failures
 
-${failed.length ? table(['Where', 'Runs', 'Message'], failed).replace('| --: | --: |', '| ---: | --- |') : 'None: every engine finished every question in every run.'}
+${failed.length ? table(['Where', 'Runs it failed in', 'Worked when asked alone', 'Message'], failed) : 'None: every engine finished every question in every run.'}
 
-After a failure in Blobsmash the next question starts in a new browser with the files opened
+After a failure in Blobsmash the question is asked once more, alone in a new browser, to see if the
+questions before it were to blame; that try is never timed. The next question starts in a new browser with the files opened
 again. The reference would have lost every later question instead.
 
 ## Loading the files
@@ -340,7 +348,8 @@ memory-mapped file that its questions then read.
 ## How it was run
 
 - **Machine:** ${machine.cpu}, ${machine.cores} cores, ${machine.memory_gb} GB of memory, no swap, Linux ${machine.kernel}. A cloud
-  virtual machine, not dedicated hardware. Run on ${list(days)}.
+  virtual machine, not dedicated hardware. Run on ${list(days)},
+  ${boots === 1 ? 'all without a restart of the machine in between' : `over ${boots} starts of the machine (the "boot" of each run is in the raw file)`}.
 - **Versions:** ${only(loaded('blobsmash').map((l) => l.browser))} (headless) with DuckDB-WASM's DuckDB ${version('blobsmash')}
   (memory limit ${only(loaded('blobsmash').map((l) => l.memory_limit))}); pandas ${version('pandas')}; Polars ${version('polars')}; native DuckDB ${version('duckdb')}.
 - **Questions and data:** from [duckdblabs/db-benchmark](${reference.source}/tree/${reference.commit})
