@@ -22,7 +22,7 @@ node run.mjs --columns=webkit --only=filter --repeat=1 --no-report
 | `--install` | Downloads the browsers first, with the system libraries they need (asks for root on Linux) |
 | `--build` | Builds the site again; otherwise an existing `dist/` is used |
 | `--columns=` | Some of `chromium,firefox,webkit,firefox-128,webkit-18` |
-| `--only=` | Some of `filter,match,combine,pages,platform` |
+| `--only=` | Some of `filter,match,combine,pages,offline,platform` |
 | `--repeat=` | Times to run each check (3) |
 | `--report-only` / `--no-report` | Only rebuild the report from the last runs / leave the report alone |
 
