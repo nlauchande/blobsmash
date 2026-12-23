@@ -49,3 +49,9 @@ it('one stray percent sign does not turn a column of amounts into percentages', 
   expect(model.value).not.toContain(12);
   expect(model.notes.join(' ')).toMatch(/1 row with a percentage under Sales was left out/);
 });
+
+it('1e999 is not a number to add up', () => {
+  const text = csv([['Date', 'Sales'], ...Array.from({ length: 30 }, (_, i) => [iso(2023, 0, 2 + 14 * i), i === 5 ? '1e999' : 100])]);
+  expect(said(text)).not.toMatch(/∞/);
+  expect(modelOf(text).notes.join(' ')).toMatch(/something other than a number/);
+});

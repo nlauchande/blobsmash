@@ -65,7 +65,7 @@ export function usesDecimalComma(cells: string[]): boolean {
 export function parseNumber(raw: string, decimalComma = false): ParsedNumber | undefined {
   let text = raw.trim().replace(/[\u00a0\u202f\s'’]/g, '').replace(/−/g, '-');
   if (text === '') return undefined;
-  if (/^[+-]?\d+(?:\.\d+)?e[+-]?\d+$/i.test(text)) return { value: Number(text), unit: '' };
+  if (/^[+-]?\d+(?:\.\d+)?e[+-]?\d+$/i.test(text)) return Number.isFinite(Number(text)) ? { value: Number(text), unit: '' } : undefined;
   let sign = 1;
   if (/^\(.*\)$/.test(text)) {
     sign = -1;
