@@ -51,6 +51,11 @@ offers a reload instead of interrupting you.
 usage credits. Nothing is sent to a third party to be processed, so there is
 nothing to meter, bill or leak.
 
+That stays true of every file tool. The one page with a language model in it,
+[Ask your file](ask.html), runs that model on your own device, and only if you
+choose to add one: it reads your question and the column names, never your rows,
+and DuckDB works out the answer. No tokens are bought there either.
+
 You don't have to take that on trust:
 
 - The built page ships a strict
@@ -113,6 +118,11 @@ The fonts, character maps and image decoders pdf.js needs are copied from
 `node_modules` into `public/pdfjs/` by a small Vite plugin when you run `dev`
 or `build`, so they are self-hosted rather than fetched from a CDN. That
 folder is generated and git-ignored.
+
+To offer a language model for download on Ask your file, run
+`npm run model` for the list and `npm run model -- <id>` before building. It
+fetches a pinned, hash-checked file into `public/models/`, which is
+git-ignored. Without one, people can still pick a model file of their own.
 
 `npm run build` also writes `dist/sw.js`, the service worker, with a list of
 every built file and a version hash baked in by
