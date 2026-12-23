@@ -11,12 +11,15 @@
  */
 import type { Column, Criterion, Op } from '../filter/query';
 import type { DatePhrase } from './dates';
+import type { Fits } from './link';
 import type { Mentions } from './mentions';
 import { canCalc, GRAINS, type Calc, type Group, type Plan } from './plan';
 
 export interface AskColumn extends Column {
   /** Common values, only when the person allowed it. */
   samples?: string[];
+  /** Every row has its own value (an order number), so grouping by it says nothing. */
+  unique?: boolean;
 }
 
 export interface ChatMessage {
@@ -49,9 +52,10 @@ function calcs(columns: Column[]): Map<string, Calc> {
 }
 
 /** Dates are grouped by a period; everything else by its value. */
-function groups(columns: Column[]): Map<string, Group> {
+function groups(columns: AskColumn[]): Map<string, Group> {
   const out = new Map<string, Group>();
   for (const c of columns) {
+    if (c.unique) continue;
     if (c.family === 'date') for (const grain of GRAINS) out.set(`${grain}(${c.name})`, { column: c.name, grain });
     else out.set(c.name, { column: c.name });
   }
@@ -137,68 +141,76 @@ const lit = (text: string) => `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"
 const anyOf = (items: Iterable<string>) => `(${[...new Set(items)].map((i) => lit(i)).join(' | ')})`;
 const jsonAnyOf = (items: Iterable<string>) => anyOf([...items].map(quoted));
 
-/** Values a text condition may use: the question's own words, plus the samples the person allowed. */
-function textValues(columns: AskColumn[], mentions: Mentions): string[] {
-  return [...new Set([...mentions.spans, ...columns.flatMap((c) => (c.family === 'text' ? (c.samples ?? []) : []))])];
+/** What a question's words allow: see fitWords in link.ts. */
+export interface Offer extends Mentions {
+  fits: Fits;
+}
+
+/** Values a condition on this text column may use. Whole values can also be compared with "contains", never the other way round. */
+function textValues(column: AskColumn, offer: Offer): { whole: string[]; some: string[] } {
+  const { exact = [], part = [], free = [] } = offer.fits.get(column.name) ?? {};
+  const whole = [...new Set([...exact, ...(column.samples ?? [])])];
+  return { whole: [...new Set([...whole, ...part])], some: [...new Set([...whole, ...part, ...free])] };
 }
 
 /** Limits: small whole numbers from the question, and 1 for "which … most". */
-const limits = (mentions: Mentions) => [
-  ...new Set([1, ...mentions.numbers.map((n) => n.value).filter((n) => Number.isInteger(n) && n > 0 && n <= 1000)]),
+const limits = (offer: Offer) => [
+  ...new Set([...(offer.single ? [1] : []), ...offer.numbers.map((n) => n.value).filter((n) => Number.isInteger(n) && n > 0 && n <= 1000)]),
 ];
 
-export function buildGrammar(columns: AskColumn[], mentions: Mentions): string {
-  const names = (family: Column['family']) => columns.filter((c) => c.family === family).map((c) => c.name);
+export function buildGrammar(columns: AskColumn[], offer: Offer): string {
   const rules: string[] = [];
   const conditions: string[] = [];
-  const condition = (name: string, body: string) => {
-    conditions.push(name);
-    rules.push(`${name} ::= ${body}`);
+  const shared = (name: string, values: string[]) => {
+    if (values.length > 0) rules.push(`${name} ::= ${anyOf(values)}`);
+    return values.length;
   };
-  const empty = '("\\"empty\\"" | "\\"not empty\\"")';
+  const numbers = shared('nval', offer.numbers.map((n) => String(n.value)));
+  const dates = shared('dval', offer.dates.map((d) => quoted(d.text)));
+  const orNone = (options: string[], none: string[]) => [...options, ...(offer.blanks ? none.map((n) => lit(quoted(n))) : [])];
 
-  if (names('text').length > 0) {
-    const values = textValues(columns, mentions);
-    if (values.length > 0) {
-      rules.push(`tval ::= ${jsonAnyOf(values)}`);
-      const ops = `${jsonAnyOf(Object.keys(TEXT_OPS))} "," tval | "\\"in\\",[" tval ("," tval){1,${MAX_LIST - 1}} "]"`;
-      condition('tcond', `"[" ${jsonAnyOf(names('text'))} "," (${ops} | ${empty}) "]"`);
-    } else condition('tcond', `"[" ${jsonAnyOf(names('text'))} "," ${empty} "]"`);
-  }
-  if (names('number').length > 0) {
-    const values = mentions.numbers.map((n) => String(n.value));
-    if (values.length > 0) {
-      rules.push(`nval ::= ${anyOf(values)}`);
-      condition(
-        'ncond',
-        `"[" ${jsonAnyOf(names('number'))} "," (${jsonAnyOf(Object.keys(NUMBER_OPS))} "," nval | "\\"between\\",[" nval "," nval "]" | ${empty}) "]"`,
-      );
-    } else condition('ncond', `"[" ${jsonAnyOf(names('number'))} "," ${empty} "]"`);
-  }
-  if (names('date').length > 0) {
-    const values = mentions.dates.map((d) => d.text);
-    if (values.length > 0) {
-      rules.push(`dval ::= ${jsonAnyOf(values)}`);
-      condition(
-        'dcond',
-        `"[" ${jsonAnyOf(names('date'))} "," (${jsonAnyOf(DATE_OPS)} "," dval | "\\"between\\",[" dval "," dval "]" | ${empty}) "]"`,
-      );
-    } else condition('dcond', `"[" ${jsonAnyOf(names('date'))} "," ${empty} "]"`);
-  }
-  if (names('boolean').length > 0) {
-    condition('bcond', `"[" ${jsonAnyOf(names('boolean'))} "," ("\\"=\\"," ("true" | "false") | "\\"empty\\"") "]"`);
-  }
+  columns.forEach((c, i) => {
+    let options: string[] = [];
+    switch (c.family) {
+      case 'text': {
+        const { whole, some } = textValues(c, offer);
+        if (whole.length > 0) options.push(`("\\"=\\"," | "\\"!=\\",") ${jsonAnyOf(whole)}`);
+        if (whole.length > 1) options.push(`"\\"in\\",[" w${i} ("," w${i}){1,${MAX_LIST - 1}} "]"`);
+        if (whole.length > 1) rules.push(`w${i} ::= ${jsonAnyOf(whole)}`);
+        if (some.length > 0) options.push(`${jsonAnyOf(Object.keys(TEXT_OPS).slice(2))} "," ${jsonAnyOf(some)}`);
+        options = orNone(options, ['empty', 'not empty']);
+        break;
+      }
+      case 'number':
+        if (numbers > 0) options.push(`${jsonAnyOf(Object.keys(NUMBER_OPS))} "," nval`);
+        if (numbers > 1) options.push('"\\"between\\",[" nval "," nval "]"');
+        options = orNone(options, ['empty', 'not empty']);
+        break;
+      case 'date':
+        if (dates > 0) options.push(`${jsonAnyOf(DATE_OPS)} "," dval`);
+        if (dates > 1) options.push('"\\"between\\",[" dval "," dval "]"');
+        options = orNone(options, ['empty', 'not empty']);
+        break;
+      case 'boolean':
+        options = orNone(['"\\"=\\"," ("true" | "false")'], ['empty']);
+    }
+    if (options.length > 0) conditions.push(`${lit(`[${quoted(c.name)},`)} (${options.join(' | ')}) "]"`);
+  });
+  if (conditions.length > 0) rules.push(`cond ::= ${conditions.join(' | ')}`);
 
   const orders = columns.flatMap((c) => [`${c.name} desc`, `${c.name} asc`]);
+  const cuts = limits(offer).map(String);
+  const by = [...groups(columns).keys()];
   return [
     'root ::= "{\\"show\\":" (cannot | rows | calc)',
     'cannot ::= "\\"cannot\\"}"',
     `rows ::= "\\"rows\\"" where ",\\"sort\\":" ("null" | ${jsonAnyOf(orders)}) limit "}"`,
-    `calc ::= ${jsonAnyOf(calcs(columns).keys())} ",\\"by\\":[" (group ("," group)?)? "]" where ",\\"sort\\":" ("null" | "\\"desc\\"" | "\\"asc\\"") limit "}"`,
-    `group ::= ${jsonAnyOf(groups(columns).keys())}`,
-    `where ::= ",\\"where\\":[" ("]" | cond "]" | cond ("," cond){1,${MAX_CONDITIONS - 1}} "],\\"match\\":" ("\\"all\\"" | "\\"any\\""))`,
-    `cond ::= ${conditions.join(' | ')}`,
-    `limit ::= ",\\"limit\\":" ("null" | ${anyOf(limits(mentions).map(String))})`,
+    `calc ::= ${jsonAnyOf(calcs(columns).keys())} ",\\"by\\":[" ${by.length > 0 ? '(group ("," group)?)? ' : ''}"]" where ",\\"sort\\":" ("null" | "\\"desc\\"" | "\\"asc\\"") limit "}"`,
+    ...(by.length > 0 ? [`group ::= ${jsonAnyOf(by)}`] : []),
+    conditions.length > 0
+      ? `where ::= ",\\"where\\":[" ("]" | cond "]" | cond ("," cond){1,${MAX_CONDITIONS - 1}} "],\\"match\\":" ("\\"all\\"" | "\\"any\\""))`
+      : 'where ::= ",\\"where\\":[]"',
+    `limit ::= ",\\"limit\\":" ("null"${cuts.length > 0 ? ` | ${anyOf(cuts)}` : ''})`,
     ...rules,
   ].join('\n');
 }
@@ -232,7 +244,7 @@ export function dateCriterion(column: Column, op: (typeof DATE_OPS)[number] | 'b
   }
 }
 
-function readCondition(raw: unknown, columns: AskColumn[], mentions: Mentions, used: Set<DatePhrase>): Criterion {
+function readCondition(raw: unknown, columns: AskColumn[], mentions: Offer, used: Set<DatePhrase>): Criterion {
   if (!Array.isArray(raw)) throw new Unreadable('A condition is not a list.');
   const [name, op, value] = raw as [unknown, unknown, unknown];
   const column = columns.find((c) => c.name === name);
@@ -275,13 +287,14 @@ function readCondition(raw: unknown, columns: AskColumn[], mentions: Mentions, u
       return dateCriterion(column, known, from, to);
     }
     case 'text': {
-      const allowed = textValues(columns, mentions);
+      const { whole, some } = textValues(column, mentions);
       const typed = (v: unknown) => {
-        if (typeof v !== 'string' || !allowed.includes(v)) throw bad();
+        if (typeof v !== 'string' || !(op === '=' || op === '!=' || op === 'in' ? whole : some).includes(v)) throw bad();
         return v;
       };
       if (op === 'in' && Array.isArray(value) && value.length > 0) {
-        return { column: column.name, op: 'in', value: [...new Set(value.map(typed))].join(', ') };
+        const values = [...new Set(value.map(typed))];
+        return { column: column.name, op: values.length === 1 ? 'eq' : 'in', value: values.join(', ') };
       }
       const known = TEXT_OPS[String(op)];
       if (!known) throw bad();
@@ -291,7 +304,7 @@ function readCondition(raw: unknown, columns: AskColumn[], mentions: Mentions, u
 }
 
 /** Turns the model's line into a plan, or says why it can't be one. Trusts nothing. */
-export function readPlan(reply: string, columns: AskColumn[], mentions: Mentions): Reading {
+export function readPlan(reply: string, columns: AskColumn[], mentions: Offer): Reading {
   try {
     let raw: Record<string, unknown>;
     try {

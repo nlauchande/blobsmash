@@ -92,7 +92,7 @@ export const DEV: Table[] = [
       ask('what was my lowest balance?', 'plain', calc('min Balance'), rows([], { sort: 'Balance asc', limit: 1 })),
       ask('uncategorised transactions', 'empty', rows([['Category', 'empty']])),
       ask('netflix or amazon payments', 'or', rows([['Description', 'contains', 'netflix'], ['Description', 'contains', 'amazon']], { any: true })),
-      ask('transactions on 14 March 2026', 'date', rows([['Date', 'eq', '2026-03-14']])),
+      ask('transactions on 17 March 2026', 'date', rows([['Date', 'eq', '2026-03-17']])),
       ask('total of all debits in Q4 2025', 'date', calc('sum Amt', [], [['Type', 'eq', 'Debit'], ['Date', 'between', '2025-10-01', '2025-12-31']])),
       ask('days when the balance went below zero', 'plain', rows([['Balance', 'lt', 0]]), calc('count', ['day of Date'], [['Balance', 'lt', 0]])),
       ask('should I cancel netflix?', 'refuse', no),
@@ -125,7 +125,7 @@ export const DEV: Table[] = [
     fields: [
       pick('Contact Name', ['Olga Petrova', 'Jean Dupont', 'Raj Patel', 'Emma Jones', 'Luis Garcia']), pick('Company', ['Acme Corp', 'Globex', 'Initech', 'Umbrella Ltd', 'Stark Industries']),
       pick('Country', ['Portugal', 'Spain', 'France', 'Germany', 'South Africa', 'United States']), pick('Lead Source', ['Web', 'Referral', 'Event', 'Cold call']),
-      pick('Stage', ['New', 'Qualified', 'Proposal', 'Won', 'Lost']), money('Deal Value', 500, 90000, 0.1), day('Last Contacted', '2024-06-01', '2026-05-14', 0.1), yes('Opted Out', 0.2),
+      pick('Stage', ['New', 'Qualified', 'Proposal', 'Won', 'Lost']), money('Deal Value', 500, 90000, 0.1), day('Last Contacted', '2023-06-01', '2026-05-14', 0.1), yes('Opted Out', 0.2),
     ],
     cases: [
       ask('how many customers per country?', 'group', calc('count', ['Country']), calc('unique Contact Name', ['Country']), calc('unique Company', ['Country'])),
@@ -167,10 +167,10 @@ export const DEV: Table[] = [
     id: 'inventory-messy',
     fields: [
       code('SKU#', 'SK-', 300), pick('prod_desc', ['Steel bolt M8', 'Copper pipe 15mm', 'Steel bracket', 'PVC pipe 40mm', 'Wood screw 50mm']), pick('WHSE', ['A1', 'B2', 'C3']),
-      int('QTY_ON_HAND', 0, 500), int('reorder_lvl', 10, 100), money('unit_cost_usd', 0.05, 45), pick('supplier_nm', ['BoltCo', 'PipeWorks', 'FixIt Supplies'], 0.08), day('last_cnt_dt', '2025-10-01', '2026-05-10'), yes('discontinued', 0.1),
+      int('QTY_ON_HAND', 0, 60), int('reorder_lvl', 10, 100), money('unit_cost_usd', 0.05, 45), pick('supplier_nm', ['BoltCo', 'PipeWorks', 'FixIt Supplies'], 0.08), day('last_cnt_dt', '2025-10-01', '2026-05-10'), yes('discontinued', 0.1),
     ],
     cases: [
-      ask('items out of stock', 'messy', rows([['QTY_ON_HAND', 'eq', 0]]), rows([['QTY_ON_HAND', 'empty']]), no),
+      ask('items out of stock', 'messy', rows([['QTY_ON_HAND', 'eq', 0]]), no),
       ask('less than 20 on hand in warehouse B2', 'messy', rows([['QTY_ON_HAND', 'lt', 20], ['WHSE', 'eq', 'B2']])),
       ask('all the pipe products', 'plain', rows([['prod_desc', 'contains', 'pipe']])),
       ask('how much stock do we have per warehouse', ['group', 'messy'], calc('sum QTY_ON_HAND', ['WHSE'])),

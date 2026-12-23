@@ -8,8 +8,11 @@
 import type { Column, Criterion } from '../filter/query';
 import type { Plan } from './plan';
 
-/** Every different value of a text column, or undefined when there are too many to compare. */
-export type ValuesOf = (column: string) => Promise<string[] | undefined>;
+/**
+ * The different values of a text column. When there are too many to compare,
+ * `all` is false and only those equal to one of `words` (any case) are given.
+ */
+export type ValuesOf = (column: string, words: string[]) => Promise<{ values: string[]; all: boolean }>;
 
 export interface Linked {
   plan: Plan;
@@ -78,17 +81,55 @@ export function findValue(typed: string, values: string[]): { value: string; how
 
 const contains = (typed: string, values: string[]) => values.some((v) => v.toLowerCase().includes(typed.trim().toLowerCase()));
 
+/** The start of a word in some value: "login" in "Slow login page", but not "man" in "Germany". */
+const startsWordIn = (typed: string, values: string[]) => {
+  const t = plain(typed);
+  return t.length >= 3 && values.some((v) => ` ${plain(v)}`.includes(` ${t}`));
+};
+
+/** Which of the question's words can be used on which text column. */
+export type Fits = Map<string, { exact: string[]; part: string[]; free: string[] }>;
+
+/**
+ * Looks the question's words up in the file, so the model is only offered
+ * "Lisbon" for a column that has it. Words found nowhere stay on offer for
+ * "contains", so a filter on something that isn't there is shown, not lost.
+ * This decides what the model may write, never what it is told.
+ */
+export async function fitWords(spans: string[], columns: Column[], valuesOf: ValuesOf): Promise<Fits> {
+  const fits: Fits = new Map();
+  const found = new Set<string>();
+  for (const c of columns) {
+    if (c.family !== 'text') continue;
+    const { values } = await valuesOf(c.name, spans);
+    const exact = spans.filter((s) => findValue(s, values));
+    const part = spans.filter((s) => !exact.includes(s) && startsWordIn(s, values));
+    for (const s of [...exact, ...part]) found.add(s);
+    fits.set(c.name, { exact, part, free: [] });
+  }
+  // "orders from Lisbon" is no use once "Lisbon" is known, nor is "city" when that is a column's name.
+  const names = new Set(columns.flatMap((c) => plain(c.name.replace(/([a-z])([A-Z])/g, '$1 $2')).split(' ').map(stem)));
+  const known = [...found].map((s) => ` ${plain(s)} `);
+  const free = spans.filter((s) => {
+    const words = ` ${plain(s)} `;
+    if (found.has(s) || words.trim() === '') return false;
+    if (known.some((k) => words.includes(k) || k.includes(words))) return false;
+    return !words.trim().split(' ').every((w) => names.has(stem(w)));
+  });
+  for (const fit of fits.values()) fit.free = free;
+  return fits;
+}
+
 export async function linkValues(plan: Plan, columns: Column[], valuesOf: ValuesOf): Promise<Linked> {
   const notes: string[] = [];
   const text = columns.filter((c) => c.family === 'text').map((c) => c.name);
 
   const linkOne = async (c: Criterion): Promise<Criterion> => {
     if (!text.includes(c.column) || !['eq', 'neq', 'in', 'contains', 'not_contains', 'starts'].includes(c.op)) return c;
-    const own = await valuesOf(c.column);
-    if (!own) return c;
+    const typed = c.op === 'in' ? c.value.split(',').map((v) => v.trim()).filter(Boolean) : [c.value];
+    const { values: own, all } = await valuesOf(c.column, typed);
     const partial = c.op === 'contains' || c.op === 'not_contains' || c.op === 'starts';
     if (partial && contains(c.value, own)) return c;
-    const typed = c.op === 'in' ? c.value.split(',').map((v) => v.trim()).filter(Boolean) : [c.value];
 
     const fit = typed.map((t) => findValue(t, own));
     if (fit.every((f) => f)) {
@@ -106,9 +147,9 @@ export async function linkValues(plan: Plan, columns: Column[], valuesOf: Values
       const homes: { column: string; values: string[]; close: boolean }[] = [];
       for (const column of text) {
         if (column === c.column) continue;
-        const values = await valuesOf(column);
-        const there = values && typed.map((t) => findValue(t, values));
-        if (there?.every((f) => f)) homes.push({ column, values: there.map((f) => f!.value), close: there.some((f) => f!.how === 'close') });
+        const { values } = await valuesOf(column, typed);
+        const there = typed.map((t) => findValue(t, values));
+        if (there.every((f) => f)) homes.push({ column, values: there.map((f) => f!.value), close: there.some((f) => f!.how === 'close') });
       }
       const sure = homes.filter((h) => !h.close);
       const home = sure.length > 0 ? (sure.length === 1 ? sure[0] : undefined) : homes.length === 1 && !contains(typed[0]!, own) ? homes[0] : undefined;
@@ -123,6 +164,8 @@ export async function linkValues(plan: Plan, columns: Column[], valuesOf: Values
         return { ...c, op: c.op === 'eq' ? 'contains' : 'not_contains' };
       }
     }
+    // Not every value was looked at, so don't claim it isn't there.
+    if (!all) return c;
     const missing = typed.filter((_, i) => !fit[i]);
     notes.push(`No row has “${missing.join('” or “')}” in ${c.column}.`);
     return c;

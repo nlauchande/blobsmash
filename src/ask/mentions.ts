@@ -18,7 +18,15 @@ export interface Mentions {
   numbers: NumberMention[];
   /** Runs of up to five words that could be a value, longest runs last. */
   spans: string[];
+  /** The question may be about blank cells: "no assignee", "not filled in", "still open". */
+  blanks: boolean;
+  /** The question may want just one: "biggest", "which … most". */
+  single: boolean;
 }
+
+const BLANKS =
+  /\b(no|not|never|none|without|missing|empty|blank|null|lacks?|lacking|yet|still|open|has|have|had|with|filled|un[a-z]{4,})\b|n['’]?t\b/i;
+const SINGLE = /\b(most|least|top|best|worst|first|last|max(imum)?|min(imum)?|fewest|latest|one|single|[a-z]{3,}est|1)\b/i;
 
 const NUMBER_WORDS: Record<string, number> = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
@@ -40,7 +48,7 @@ export function findNumbers(question: string, dates: DatePhrase[] = []): NumberM
   // "14 March 2025" is a date, not three numbers. A bare year can be either.
   const inDate = (start: number, end: number) =>
     dates.some((d) => start < d.end && end > d.start && !/^\d{4}$/.test(d.text));
-  const digits = /(?<![\w.])(-?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?: ?(k|m|mn|mil|b|bn)\b| (thousand|million|billion)\b)?(?![\w-]|\.\d)/g;
+  const digits = /(?<![\w.-])(-?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?: ?(k|m|mn|mil|b|bn)\b| (thousand|million|billion)\b)?(?![\w-]|\.\d)/g;
   for (const m of text.matchAll(digits)) {
     const start = m.index;
     if (inDate(start, start + m[0].length)) continue;
@@ -48,7 +56,7 @@ export function findNumbers(question: string, dates: DatePhrase[] = []): NumberM
     const value = Number(`${m[1]}${m[2]!.replace(/,/g, '')}${m[3] ?? ''}`) * scale;
     add(m[0], Number(value.toPrecision(15)), true);
   }
-  for (const m of text.matchAll(/[a-z]+/g)) {
+  for (const m of text.matchAll(/(?<!\d ?)\b[a-z]+/g)) {
     const value = NUMBER_WORDS[m[0]];
     if (value !== undefined && !inDate(m.index, m.index + m[0].length)) add(m[0], value, false);
   }
@@ -94,5 +102,5 @@ export function findSpans(question: string): string[] {
 
 export function findMentions(question: string, today: string): Mentions {
   const dates = findDates(question, today);
-  return { dates, numbers: findNumbers(question, dates), spans: findSpans(question) };
+  return { dates, numbers: findNumbers(question, dates), spans: findSpans(question), blanks: BLANKS.test(question), single: SINGLE.test(question) };
 }

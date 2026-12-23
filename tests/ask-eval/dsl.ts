@@ -74,7 +74,7 @@ export const code = (name: string, prefix: string, from = 1000): Field => ({ nam
 
 export const columnsOf = (t: Table): Column[] => t.fields.map((f) => ({ name: f.name, type: f.type, family: familyOf(f.type) }));
 
-const ROWS = 400;
+const ROWS = 1200;
 export function createSql(t: Table, table = 'data'): string {
   const q = (n: string) => `"${n.replace(/"/g, '""')}"`;
   const random = seeded([...t.id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) | 0, 7));

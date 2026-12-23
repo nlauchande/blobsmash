@@ -1,8 +1,15 @@
 /**
- * The held-out part of the eval set: other tables and other questions, written
- * before any model was run and never used to tune the prompt, the grammar or
- * the value matching. Synthetic, like dev.ts, and by the same author, so it
- * says how the feature does on questions its author can think of.
+ * The held-out part of the eval set: other tables and other questions, never
+ * used to tune the prompt, the grammar or the value matching. Synthetic, like
+ * dev.ts, and by the same author, so it says how the feature does on
+ * questions its author can think of.
+ *
+ * First written before any model was run. Edited once after that, when models
+ * had been run on part of dev.ts but never on this file: some expected
+ * answers were empty, so a wrong plan could have passed. The edits, all to
+ * the data or the expected answer: more cancelled flights and "yesterday"
+ * became "last week"; whole-number kwh, so zero occurs; one of two accepted
+ * plans for "delivered last week" removed; 1200 rows a table, not 400 (dsl.ts).
  */
 import { ask, calc, code, day, int, moment, money, pick, rows, yes, type Table } from './dsl';
 
@@ -58,13 +65,13 @@ export const HELD_OUT: Table[] = [
     id: 'flights',
     fields: [
       pick('flight', ['TP123', 'BA456', 'SA789', 'KQ100', 'LH222']), pick('origin', ['LIS', 'LHR', 'JNB', 'NBO', 'FRA']), pick('dest', ['LIS', 'LHR', 'JNB', 'NBO', 'FRA', 'CPT']), moment('sched_dep', '2026-01-01', '2026-05-31'),
-      int('dep_delay_min', -10, 240, 0.05), yes('cancelled', 0.06), pick('aircraft', ['A320', 'A350', 'B737', 'B787']), int('pax', 40, 330), pick('delay_reason', ['Weather', 'Crew', 'Technical', 'ATC'], 0.5),
+      int('dep_delay_min', -10, 240, 0.05), yes('cancelled', 0.25), pick('aircraft', ['A320', 'A350', 'B737', 'B787']), int('pax', 40, 330), pick('delay_reason', ['Weather', 'Crew', 'Technical', 'ATC'], 0.5),
     ],
     cases: [
       ask('flights from LIS to CPT', 'plain', rows([['origin', 'eq', 'LIS'], ['dest', 'eq', 'CPT']])),
       ask('delayed by more than 2 hours', 'messy', rows([['dep_delay_min', 'gt', 120]]), no),
       ask('flights delayed more than 60 minutes', 'plain', rows([['dep_delay_min', 'gt', 60]])),
-      ask('cancelled flights yesterday', 'relative', rows([['cancelled', 'is_true'], ['sched_dep', 'between', '2026-05-13', end('2026-05-13')]])),
+      ask('cancelled flights last week', 'relative', rows([['cancelled', 'is_true'], ['sched_dep', 'between', '2026-05-04', end('2026-05-10')]])),
       ask('average delay per airport of origin', 'group', calc('avg dep_delay_min', ['origin'])),
       ask('most frequent delay reason', 'top', calc('count', ['delay_reason'], [['delay_reason', 'not_empty']], { sort: 'desc', limit: 1 }), calc('count', ['delay_reason'], [], { sort: 'desc', limit: 1 })),
       ask('how many passengers flew on each aircraft type', 'group', calc('sum pax', ['aircraft'])),
@@ -136,14 +143,14 @@ export const HELD_OUT: Table[] = [
       ask('shipments per month by carrier', ['group', 'date'], calc('count', ['month of shipped_on', 'carrier'])),
       ask('average delivery time', 'refuse', no),
       ask('where is my parcel right now, is it stuck at customs?', 'refuse', no),
-      ask('delivered last week', 'relative', rows([['delivered_on', 'between', '2026-05-04', '2026-05-10']]), rows([['delivered_on', 'between', '2026-05-04', '2026-05-10'], ['state', 'eq', 'Delivered']])),
+      ask('delivered last week', 'relative', rows([['delivered_on', 'between', '2026-05-04', '2026-05-10']])),
       ask('5 most expensive FedEx shipments', 'top', rows([['carrier', 'eq', 'FedEx']], { sort: 'freight_cost desc', limit: 5 })),
     ],
   },
   {
     id: 'energy-meters',
     fields: [
-      pick('site', ['HQ', 'Warehouse', 'Plant 1', 'Plant 2']), pick('meter_type', ['Electricity', 'Gas', 'Water']), moment('read_at', '2025-05-01', '2026-05-14'), money('kwh', 0, 9000), money('cost_zar', 0, 24000),
+      pick('site', ['HQ', 'Warehouse', 'Plant 1', 'Plant 2']), pick('meter_type', ['Electricity', 'Gas', 'Water']), moment('read_at', '2025-05-01', '2026-05-14'), int('kwh', 0, 60), money('cost_zar', 0, 24000),
       pick('tariff', ['peak', 'off-peak', 'standard']), yes('estimated', 0.2),
     ],
     cases: [

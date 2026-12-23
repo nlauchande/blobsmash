@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask your file — blobsmash</title>
+    <meta name="description" content="Open a CSV, Excel, Parquet or JSON file and ask about it in plain words. A small language model in your browser works out what you mean; nothing is uploaded." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="blobsmash home">
+        <svg class="brand__mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle class="brand__a" cx="12" cy="13" r="10" />
+          <circle class="brand__b" cx="20" cy="19" r="10" />
+        </svg>
+        <span>blobsmash</span>
+      </a>
+      <a class="top__link" href="https://github.com/nlauchande/blobsmash" rel="noopener" aria-label="Source on GitHub" title="Source on GitHub">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" class="gh-icon">
+          <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+        </svg>
+      </a>
+    </header>
+
+    <main class="fx ask">
+      <a class="back" href="./">← All tasks</a>
+
+      <section class="intro">
+        <h1>Ask your file.</h1>
+        <p>
+          Open a file and ask in plain words. A small language model on this device works out what you mean,
+          you check it, and blobsmash works out the answer: <strong>nothing is uploaded</strong>, not even the question.
+        </p>
+      </section>
+
+      <section class="drop" id="drop" aria-label="Open a file">
+        <input id="picker" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,.json,.jsonl,.ndjson,text/csv,application/json" hidden />
+        <button class="btn btn--primary" id="choose" type="button">Choose a file</button>
+        <p class="drop__hint">or drop it anywhere on this page · CSV, Excel, Parquet or JSON</p>
+      </section>
+
+      <p class="status" id="status" role="status"></p>
+
+      <section class="fx__work" id="work" hidden>
+        <!-- 1. The file and its columns -->
+        <div class="fx__card fx__file">
+          <div class="fx__file-head">
+            <div>
+              <p class="fx__name" id="file-name"></p>
+              <p class="fx__meta" id="file-meta"></p>
+              <label class="fx__sheet" id="sheet-field" hidden>Sheet <select id="sheet"></select></label>
+            </div>
+            <button class="btn btn--quiet" id="another" type="button">Open another file</button>
+          </div>
+          <ul class="fx__chips" id="chips" aria-label="Columns"></ul>
+        </div>
+
+        <!-- 2. The question, and the model that reads it -->
+        <div class="fx__card">
+          <form class="ask__form" id="ask-form">
+            <label class="fx__lead" for="question">Your question</label>
+            <div class="ask__line">
+              <input id="question" type="text" autocomplete="off" maxlength="300" placeholder="how many rows per…" />
+              <button class="btn btn--primary" id="ask" type="submit">Ask</button>
+            </div>
+          </form>
+          <ul class="ask__tries" id="tries" aria-label="Questions to try"></ul>
+          <p class="ask__thinking" id="thinking" role="status" hidden></p>
+          <p class="ask__reply" id="reply" role="status" hidden></p>
+
+          <div class="ask__model" id="model">
+            <p id="model-text"></p>
+            <div class="ask__model-buttons">
+              <button class="btn btn--small btn--quiet" id="use-file" type="button">Use a model file</button>
+              <button class="btn btn--small btn--quiet" id="stop" type="button" hidden>Stop</button>
+              <button class="btn btn--small btn--quiet" id="remove" type="button" hidden>Remove the model</button>
+            </div>
+            <ul class="ask__models" id="models"></ul>
+            <progress id="progress" max="1" value="0" hidden aria-label="Model progress"></progress>
+            <label class="fx__toggle" id="samples-field" hidden>
+              <input type="checkbox" id="samples" /> Let the model also see common values, such as city names. They stay on this device.
+            </label>
+            <input id="model-picker" type="file" accept=".gguf" hidden />
+          </div>
+        </div>
+
+        <!-- 3. What was understood, open to correction -->
+        <div class="fx__card" id="plan" aria-labelledby="plan-title">
+          <h2 class="fx__lead" id="plan-title">Build it yourself</h2>
+          <p class="ask__sentence" id="sentence" aria-live="polite"></p>
+          <ul class="ask__notes" id="notes"></ul>
+          <div class="ask__what" id="what"></div>
+          <p class="fx__lead ask__where">
+            Only rows that match
+            <select id="match" aria-label="Match all or any">
+              <option value="all">all</option>
+              <option value="any">any</option>
+            </select>
+            of these:
+          </p>
+          <ol class="fx__rules" id="rules"></ol>
+          <div class="fx__rules-foot">
+            <button class="btn btn--quiet" id="add" type="button">+ Add condition</button>
+            <label class="fx__toggle"><input type="checkbox" id="show-sql" /> Show query</label>
+          </div>
+          <div class="fx__sql" id="sql-box" hidden><pre id="sql"></pre></div>
+          <div class="ask__go">
+            <button class="btn btn--primary" id="run" type="button">Show the answer</button>
+            <p class="fx__fine" id="plan-problem" role="status"></p>
+          </div>
+        </div>
+
+        <!-- 4. The answer, worked out by DuckDB -->
+        <div class="fx__card fx__result" id="answer" hidden>
+          <p class="fx__count" id="headline" aria-live="polite"></p>
+          <p class="fx__fine" id="answer-of"></p>
+          <div class="fx__table-wrap" id="table-wrap"><table class="fx__table" id="table"></table></div>
+          <p class="fx__fine fx__preview-note" id="table-note"></p>
+          <form class="actions fx__actions" id="actions">
+            <label class="field">
+              <span class="field__label">Save as</span>
+              <span class="field__box"><input id="filename" type="text" value="answer" autocomplete="off" spellcheck="false" maxlength="120" /></span>
+            </label>
+            <button class="btn btn--primary" id="dl-csv" type="button">Download CSV</button>
+            <button class="btn btn--quiet" id="dl-xlsx" type="button">Download Excel</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Free and open source under the MIT license.
+        <a class="foot__code" href="https://github.com/nlauchande/blobsmash" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="gh-icon">
+            <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
+          </svg>Read the code</a>.
+      </p>
+      <p class="foot__note">
+        <span>Built with love by Natu Lauchande</span>
+        <span class="foot__icons">
+          <a href="https://nlauchande.github.io/" rel="me noopener" aria-label="Natu Lauchande's homepage" title="Homepage">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon foot__icon--line">
+              <path d="M3.5 10.5 12 3.5l8.5 7" />
+              <path d="M5.5 9v11h5v-6h3v6h5V9" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/natu-lauchande-0955714/" rel="me noopener" aria-label="Natu Lauchande on LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+            </svg>
+          </a>
+          <a href="https://x.com/nlauchande" rel="me noopener" aria-label="Natu Lauchande on X" title="X">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" class="foot__icon">
+              <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z" />
+            </svg>
+          </a>
+        </span>
+      </p>
+    </footer>
+
+    <div class="overlay" id="overlay" hidden><p>Drop to open</p></div>
+
+    <script type="module" src="/src/ask/main.ts"></script>
+  </body>
+</html>
