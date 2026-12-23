@@ -41,6 +41,8 @@ Listed so nobody finds them again and takes them for bugs.
   stop the server instead.
 - Older Playwright's own `reload()` makes Firefox forget the form, which hid bug 2 in Firefox 128. The check uses the page's reload.
 - Older Playwright's `waitForFunction` needs `eval`, which the site's CSP blocks, as it should. The checks poll another way.
+- Dragging a PDF did nothing in WebKit 18.0, three runs in three. The handle was below the 720-pixel window, so the mouse never
+  touched it; a probe showed the press landing on the page itself. The check now uses a taller window.
 - Runs side by side rewrote each other's test files. A browser may refuse a chosen file that was replaced since: a probe got the
   same `NotFoundError` in WebKit 26.6 (1 try in 3) and `NotReadableError` in Chromium (3 in 3). Two WebKit checks failed that way
   until the files were made only once.

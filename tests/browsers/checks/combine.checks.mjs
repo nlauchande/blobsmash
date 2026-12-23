@@ -6,6 +6,8 @@ const labels = async (path) => (await readPdf(path)).map((p) => p.text);
 const near = (colour, [r, g, b]) => Math.abs(colour[0] - r) + Math.abs(colour[1] - g) + Math.abs(colour[2] - b) < 60;
 
 check('combine/pdf-order', 'Combine: PDFs reordered by dragging, by buttons and by keyboard', async ({ page, trouble }) => {
+  // Tall enough for every row: the mouse can't press what is below the window.
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto('combine.html');
   await combine.add(page, 'c.pdf', 'a.pdf', 'b.pdf');
   expect(await combine.names(page)).toEqual(['a.pdf', 'b.pdf', 'c.pdf']); // name order

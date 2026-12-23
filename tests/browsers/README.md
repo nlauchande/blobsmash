@@ -11,7 +11,7 @@ node run.mjs --install       # get the browsers, build the site if needed, run e
 ```
 
 After the first time, `node run.mjs` is enough. Everything three times over in five browsers takes
-about an hour and a quarter on four cores. For a quick look while working:
+well over an hour, by a rough count, on four cores. For a quick look while working:
 
 ```bash
 node run.mjs --columns=webkit --only=filter --repeat=1 --no-report

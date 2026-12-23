@@ -2,7 +2,7 @@
 
 <!-- Written by run.mjs from results.json, lib/known.mjs and NOTES.md. Edit those, not this file. -->
 
-Run on 2026-12-23 against the built site at commit `db86f27`, on Linux 6.18.44, 4 CPU cores, 16 GB RAM. The checks behind a break ran at least 1 times in every browser, Chromium included; every other check at least 1. Each cell says how many runs it stands on.
+Run on 2026-12-23 against the built site at commit `db86f27`, on Linux 6.18.44, 4 CPU cores, 16 GB RAM. The checks behind a break ran at least 3 times in every browser, Chromium included; every other check at least 1. Each cell says how many runs it stands on.
 
 **In short.** Filter, Match and Combine all work in current Firefox and in current WebKit, Safari's
 engine: every file type, every goal, every download, 1,000,000 rows, offline. The breaks are at the
@@ -22,7 +22,7 @@ engine runs the site correctly; it doesn't mean that an iPhone does. See the lis
 | Firefox | 155.0 | 1.63.0 | 60 | 3 | 0 | 0 |
 | WebKit | 26.6 | 1.63.0 | 61 | 2 | 0 | 0 |
 | Firefox, older | 128.0 | 1.46.1 | 57 | 6 | 0 | 0 |
-| WebKit, older | 18.0 | 1.46.1 | 56 | 4 | 1 | 2 |
+| WebKit, older | 18.0 | 1.46.1 | 57 | 4 | 1 | 1 |
 
 ## Every check in every browser
 
@@ -48,11 +48,11 @@ engine runs the site correctly; it doesn't mean that an iPhone does. See the lis
 | after opening one .json online, opens .json files with no network | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | after opening one .parquet online, opens .parquet files with no network | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | quit the browser, lose the network, start again: CSV, JSON and Parquet still open | works 1/1 | works 1/1 | works 1/1 | works 1/1 | not testable |
-| a file opened while the site is still being kept for offline: the engine is kept too | **known break** 1/1 | **known break** 1/1 | **known break** 1/1 | **known break** 2/2 | **mixed** (works 0/2) |
-| with no network and no engine kept yet, the page says so | **known break** 1/1 | **known break** 1/1 | **known break** 1/1 | **known break** 2/2 | **known break** 2/2 |
+| a file opened while the site is still being kept for offline: the engine is kept too | **known break** 3/3 | **known break** 3/3 | **known break** 3/3 | **known break** 3/3 | **mixed** (works 0/4) |
+| with no network and no engine kept yet, the page says so | **known break** 3/3 | **known break** 3/3 | **known break** 3/3 | **known break** 3/3 | **known break** 4/4 |
 | filter page: loads clean, installs the service worker, nothing from other sites | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | filter page: fits a phone (390 px), light and dark, with files open | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
-| after a reload the controls agree with what the page shows | works 1/1 | **known break** 1/1 | works 1/1 | **known break** 2/2 | works 2/2 |
+| after a reload the controls agree with what the page shows | works 3/3 | **known break** 3/3 | works 3/3 | **known break** 3/3 | works 4/4 |
 | go home, come back with the Back button, open another file | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 
 ### Match
@@ -78,18 +78,18 @@ engine runs the site correctly; it doesn't mean that an iPhone does. See the lis
 
 | Check | Chromium (control) 159.0.8154.112 | Firefox 155.0 | WebKit 26.6 | Firefox, older 128.0 | WebKit, older 18.0 |
 | --- | --- | --- | --- | --- | --- |
-| PDFs reordered by dragging, by buttons and by keyboard | works 1/1 | works 1/1 | works 1/1 | works 1/1 | **broken** (works 0/1) |
-| PDF thumbnails and the strip of pages are really drawn | works 1/1 | works 1/1 | works 1/1 | **known break** 2/2 | **known break** 2/2 |
+| PDFs reordered by dragging, by buttons and by keyboard | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
+| PDF thumbnails and the strip of pages are really drawn | works 3/3 | works 3/3 | works 3/3 | **known break** 3/3 | **known break** 4/4 |
 | JPEG (one turned by EXIF) and PNG with a PDF | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | a HEIC photo is turned into a page, or refused with advice | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | locked PDFs, a wrong password, then the right one | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
-| an unlocked PDF gets its thumbnail | works 1/1 | works 1/1 | works 1/1 | **known break** 2/2 | **known break** 2/2 |
+| an unlocked PDF gets its thumbnail | works 3/3 | works 3/3 | works 3/3 | **known break** 3/3 | **known break** 4/4 |
 | CSVs with different headers and separators | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | Excel workbooks keep every sheet | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | dropped files; the kind follows them; a stray one is refused | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | a broken file is flagged and the rest still combine | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | after one visit, combines PDFs with no network | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
-| after one visit, draws PDF previews with no network | works 1/1 | works 1/1 | works 1/1 | **known break** 2/2 | **known break** 2/2 |
+| after one visit, draws PDF previews with no network | works 3/3 | works 3/3 | works 3/3 | **known break** 3/3 | **known break** 4/4 |
 | combine page: offers a new version, and Reload switches to it | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | combine page: loads clean, installs the service worker, nothing from other sites | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
 | combine page: fits a phone (390 px), light and dark, with files open | works 1/1 | works 1/1 | works 1/1 | works 1/1 | works 1/1 |
@@ -204,8 +204,7 @@ Times are from a shared machine and show only that the work finishes; don't comp
 
 ## Failed at times, cause not found
 
-- **Combine: PDFs reordered by dragging, by buttons and by keyboard**, WebKit, older 18.0: failed 1 of 1 runs. Dragging the last PDF to the top left the order as it was. Everything else on the page went on working. Cause not found. The rows may have moved between measuring the handle and pressing it, which would be a mistake in the check; that was not shown.
-- **Filter: a file opened while the site is still being kept for offline: the engine is kept too**, WebKit, older 18.0: failed 1 of 2 runs. The first CSV never opened, online, and DuckDB's engine logged `RuntimeError: Out of bounds memory access`. Cause not found. It is a crash inside the engine. This column uses a stand-in for a file API this Linux build lacks, so it may not say anything about Safari 18.
+- **Filter: a file opened while the site is still being kept for offline: the engine is kept too**, WebKit, older 18.0: failed 1 of 4 runs. The first CSV never opened, online, and DuckDB's engine logged `RuntimeError: Out of bounds memory access`. Cause not found. It is a crash inside the engine. This column uses a stand-in for a file API this Linux build lacks, so it may not say anything about Safari 18.
 
 ## Limits of Playwright's builds
 
@@ -238,6 +237,8 @@ Listed so nobody finds them again and takes them for bugs.
   stop the server instead.
 - Older Playwright's own `reload()` makes Firefox forget the form, which hid bug 2 in Firefox 128. The check uses the page's reload.
 - Older Playwright's `waitForFunction` needs `eval`, which the site's CSP blocks, as it should. The checks poll another way.
+- Dragging a PDF did nothing in WebKit 18.0, three runs in three. The handle was below the 720-pixel window, so the mouse never
+  touched it; a probe showed the press landing on the page itself. The check now uses a taller window.
 - Runs side by side rewrote each other's test files. A browser may refuse a chosen file that was replaced since: a probe got the
   same `NotFoundError` in WebKit 26.6 (1 try in 3) and `NotReadableError` in Chromium (3 in 3). Two WebKit checks failed that way
   until the files were made only once.

@@ -127,6 +127,6 @@ export function writeReport(folder) {
   writeFileSync(join(REPORT, 'results.json'), JSON.stringify(results, null, 1) + '\n');
   writeFileSync(join(REPORT, 'REPORT.md'), render(results, readNotes()));
   const bad = results.checks.flatMap((c) => Object.keys(results.versions).filter((v) => !['works', 'known break', 'not testable'].includes(c.cells[v]?.status) && !UNSETTLED.some((u) => u.check === c.id && u.column === v)).map((v) => `${v}: ${c.title}`));
-  console.log(bad.length ? `\nNot as expected:\n${bad.join('\n')}` : `\nEvery check is as expected. See ${join(REPORT, 'REPORT.md')}`);
+  console.log(bad.length ? `\nNot as expected:\n${bad.join('\n')}` : `\nEvery check is as expected${UNSETTLED.length ? `, apart from ${UNSETTLED.length} listed as failing at times` : ''}. See ${join(REPORT, 'REPORT.md')}`);
   return bad.length === 0;
 }
