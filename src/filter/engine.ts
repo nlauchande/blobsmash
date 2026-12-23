@@ -90,6 +90,7 @@ export class Engine {
   private loaded = new Set<Extension>();
   /** The file registered for a Parquet view, kept until the next file is opened. */
   private registered?: string;
+  private opens = 0;
 
   /**
    * `table` names the table the file is loaded into. Filter rows uses the
@@ -112,12 +113,14 @@ export class Engine {
 
     const { DuckDBDataProtocol } = await import('@duckdb/duckdb-wasm');
     const opened: Partial<Opened> = { kind };
+    // A new name for every file: DuckDB caches what it has read by file name,
+    // so reusing one would show the previous file's rows.
+    const name = `${t}-source-${++this.opens}.${kind === 'excel' ? 'csv' : kind}`;
     if (kind === 'excel') {
       const result = await readExcel({ file, sheet });
       if (!result.ok) {
         throw new OpenError(result.problem === 'empty' ? 'That file has no rows.' : 'That doesn’t look like an .xlsx workbook.');
       }
-      const name = `${t}-source.csv`;
       await this.db.registerFileBuffer(name, new Uint8Array(result.csv));
       await this.conn.query(`CREATE TABLE ${t} AS SELECT * FROM read_csv('${name}', header = true)`);
       await this.db.dropFile(name);
@@ -126,7 +129,6 @@ export class Engine {
     } else {
       // Read straight from disk, a slice at a time, so a big file never has to
       // fit in memory as one buffer.
-      const name = `${t}-source.${kind}`;
       await this.db.registerFileHandle(name, file, DuckDBDataProtocol.BROWSER_FILEREADER, true);
       if (kind === 'parquet') {
         // Parquet is already columnar, so it is queried in place.
@@ -239,9 +241,9 @@ export class Engine {
     return { header, rows };
   }
 
-  /** A whole table (optionally filtered) as a CSV file with a header. */
+  /** A whole table or subquery (optionally filtered) as a CSV file with a header. */
   async csvOf(table: string, where = ''): Promise<Uint8Array> {
-    const target = `${table}-out.csv`;
+    const target = `${this.table}-out.csv`;
     await this.db!.registerEmptyFileBuffer(target);
     await this.conn!.query(`COPY (SELECT * FROM ${table}${where_(where)}) TO '${target}' (FORMAT csv, HEADER)`);
     const bytes = await this.db!.copyFileToBuffer(target);
