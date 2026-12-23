@@ -416,7 +416,7 @@ function findWeekday(model: Model): Finding | undefined {
   const half = days.length >> 1;
   const halves = [days.slice(0, half), days.slice(half)].every((part) => {
     const own = indexOf(part, part.map((d) => d.w)).map((v, k) => ({ v, k })).filter(({ v }) => v > 0);
-    return own.reduce((m, x) => ((up ? x.v > m.v : x.v < m.v) ? x : m)).k === odd.k;
+    return own.length > 0 && own.reduce((m, x) => ((up ? x.v > m.v : x.v < m.v) ? x : m)).k === odd.k;
   });
   const base = { kind: 'weekday' as const, day: odd.k, up, index, score: 0.85 * sized(off, 0.35) };
   if (off < 0.2 || luckier > 1) return off >= 0.12 ? { ...base, passed: false, why: 'No day of the week stands out by more than luck would give.' } : undefined;

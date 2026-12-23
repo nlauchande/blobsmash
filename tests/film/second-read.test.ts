@@ -97,3 +97,8 @@ it('a percentage moves by points, not by a percentage', () => {
   expect(film.story).toBe('crossover');
   expect(scriptOf(film).join(' ')).toMatch(/A gained 12 points in an average month, and ends at 54.5%/);
 });
+
+it('a file whose first half is all zeros is told, not refused with an error', () => {
+  const rows = Array.from({ length: 120 }, (_, i) => [iso(2023, 0, 1 + i), i < 62 ? 0 : 100 + (i % 7 === 2 ? 60 : 0)]);
+  expect(() => filmOf(csv([['Date', 'Sales'], ...rows]))).not.toThrow();
+});
