@@ -17,7 +17,7 @@ const data: Record<string, string[]> = { 'order "id"': ['A1', 'A2'], city: ['Lis
 const valuesOf = async (column: string) => ({ values: data[column] ?? [], all: true });
 const offer = async (q: string) => {
   const m = findMentions(q, TODAY);
-  return { ...m, fits: await fitWords(m.spans, columns, valuesOf) };
+  return { ...m, fits: await fitWords(m.spans, columns, valuesOf, [...m.dates, ...m.numbers].map((x) => x.text)) };
 };
 const line = (x: object) => JSON.stringify({ show: 'rows', where: [], sort: null, limit: null, ...x });
 
@@ -34,9 +34,12 @@ describe('what the model sees', () => {
 
 describe('what the model may write', () => {
   it('only this file’s columns and the question’s own dates, numbers and words', async () => {
-    const grammar = buildGrammar(columns, await offer('orders over 10k in Lisbon last quarter'));
+    const grammar = buildGrammar(columns, await offer('total over 10k in Lisbon last quarter by status'));
     expect(grammar).toMatch(/nval ::= \("10000"\)/);
     expect(grammar).toMatch(/dval ::= .*last quarter/);
+    // "over" is only ever ">", and nothing here says "not".
+    expect(grammar).toContain('ncmp ::= ("\\">\\"") "," "10000"');
+    expect(grammar).not.toContain('!=');
     expect(grammar).toContain('sum(amount)');
     expect(grammar).not.toContain('sum(city)');
     // Lisbon is offered for city, and not as a whole value of status.
@@ -44,6 +47,9 @@ describe('what the model may write', () => {
     expect(rule.slice(rule.indexOf('status'), rule.indexOf('amount'))).not.toContain('Lisbon');
     // Grouping by a column where every row differs says nothing.
     expect(grammar.split('\n').find((l) => l.startsWith('group ::='))).not.toContain('id');
+    // No groups and no sums unless the question asks for them.
+    const plain = buildGrammar(columns, await offer('orders in Lisbon'));
+    expect(plain).not.toMatch(/group|calc/);
   });
 
   it('nothing at all for conditions when the question gives nothing to compare with', async () => {
@@ -113,7 +119,41 @@ describe('from question to plan', () => {
       plan: { where: [{ column: 'amount', op: 'gt', value: '500' }] },
       unused: [],
     });
-    expect(await interpret('why?', columns, TODAY, { complete: async () => '{"show":"cannot"}', valuesOf })).toEqual({ kind: 'cannot' });
+    expect(await interpret('weather in Lisbon', columns, TODAY, { complete: async () => '{"show":"cannot"}', valuesOf })).toEqual({ kind: 'cannot' });
+  });
+});
+
+describe('what code settles without the model', () => {
+  it('turns down what no plan can do, without asking the model', async () => {
+    const complete = vi.fn(async () => line({}));
+    for (const q of ['delete all cancelled orders', 'why did sales drop?', 'what percentage were refunded?', 'predict next month']) {
+      expect(await interpret(q, columns, TODAY, { complete, valuesOf })).toEqual({ kind: 'cannot', byRule: true });
+    }
+    expect(complete).not.toHaveBeenCalled();
+  });
+
+  it('adds a value or period the model skipped when there is one way to read it, and says so', async () => {
+    const got = await interpret('cancelled orders in Porto last week', columns, TODAY, { complete: async () => line({ where: [['city', '=', 'Porto']] }), valuesOf });
+    if (got.kind !== 'plan') throw new Error(got.kind);
+    expect(got.plan.where).toEqual([
+      { column: 'city', op: 'eq', value: 'Porto' },
+      { column: 'status', op: 'eq', value: 'Cancelled' },
+      { column: 'day', op: 'between', value: '2026-05-04', value2: '2026-05-10' },
+    ]);
+    expect(got.asRead.where).toHaveLength(1);
+    expect(got.notes.filter((n) => n.startsWith('Added'))).toHaveLength(2);
+  });
+
+  it('adds nothing when the question leaves something out', async () => {
+    const got = await interpret('orders not in Porto', columns, TODAY, { complete: async () => line({}), valuesOf });
+    expect(got).toMatchObject({ kind: 'plan', plan: { where: [] }, unused: ['Porto'] });
+  });
+
+  it('reads the comparison off the words around a number or date', () => {
+    const ops = (q: string) => findMentions(q, TODAY).numbers[0]!.ops;
+    expect([ops('over $50'), ops('at least 50'), ops('50 or more'), ops('fewer than 50'), ops('up to 50'), ops('50 and under'), ops('bigger than 50')]).toEqual([['>'], ['>='], ['>='], ['<'], ['<='], ['<='], ['>']]);
+    const when = (q: string) => [...findMentions(q, TODAY).dateOps.values()][0];
+    expect([when('before 2020'), when('since March'), when('after 3 May 2026'), when('until yesterday'), when('last month')]).toEqual([['before'], ['since'], ['after'], ['until'], ['in']]);
   });
 });
 

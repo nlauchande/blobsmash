@@ -2,7 +2,9 @@
  * Runs the eval. Needs Playwright with Chromium, and the model file:
  *
  *   node tests/ask-eval/run.mjs --model path/to/model.gguf --split dev|held-out --out results.json
- *     [--threads 1] [--samples] [--no-grammar] [--budget minutes] [--only table-id] [--port 5212]
+ *     [--threads 1] [--samples] [--no-grammar] [--budget minutes] [--only table-id] [--shard 0/2] [--port 5212]
+ *
+ *   node tests/ask-eval/run.mjs --report results.json[,more.json]
  *
  * Results are saved after every question, and a second run carries on where
  * the first stopped. Exits with 3 when there are questions left. Playwright is
@@ -21,7 +23,7 @@ const { values: a } = parseArgs({
   options: {
     model: { type: 'string' }, split: { type: 'string', default: 'dev' }, out: { type: 'string' }, threads: { type: 'string', default: '1' },
     samples: { type: 'boolean', default: false }, 'no-grammar': { type: 'boolean', default: false }, budget: { type: 'string', default: '7' },
-    only: { type: 'string' }, port: { type: 'string', default: '5212' }, report: { type: 'string' },
+    only: { type: 'string' }, shard: { type: 'string' }, port: { type: 'string', default: '5212' }, report: { type: 'string' },
   },
 });
 
@@ -56,7 +58,7 @@ try {
   await bundle.write({ file: join(temp, 'run.mjs'), format: 'esm' });
   const { run, report } = await import(pathToFileURL(join(temp, 'run.mjs')).href);
   if (a.report) {
-    report(resolve(a.report));
+    report(a.report.split(',').map((f) => resolve(f)).join(','));
   } else {
     if (!a.model || !existsSync(a.model) || !a.out) throw new Error('Needs --model and --out.');
     server = createServer((req, res) => {
@@ -79,7 +81,7 @@ try {
     };
     finished = await run(model, {
       model: basename(a.model), split: a.split, threads: Number(a.threads), samples: a.samples, grammar: !a['no-grammar'],
-      out: resolve(a.out), budgetMs: Number(a.budget) * 60_000, ...(a.only ? { only: a.only } : {}),
+      out: resolve(a.out), budgetMs: Number(a.budget) * 60_000, ...(a.only ? { only: a.only } : {}), ...(a.shard ? { shard: a.shard } : {}),
     });
   }
 } finally {

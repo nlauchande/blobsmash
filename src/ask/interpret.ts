@@ -3,23 +3,24 @@
  * its reply, ask once more if that reply can't be used or left something out,
  * then match its values to the file. The page and the eval both run this.
  */
-import { findMentions } from './mentions';
+import { beyond, findMentions } from './mentions';
 import { fitWords, linkValues, type ValuesOf } from './link';
 import { planProblems, type Plan } from './plan';
-import { buildGrammar, buildMessages, readPlan, unused, type AskColumn, type ChatMessage, type Reading } from './wire';
+import { buildGrammar, buildMessages, fillIn, readPlan, unused, type AskColumn, type ChatMessage, type Reading } from './wire';
 
 export type Interpreted =
   | {
       kind: 'plan';
       plan: Plan;
-      /** The plan before its values were matched to the file. */
+      /** The model's own plan, before our code filled in or matched anything. */
       asRead: Plan;
       /** What was changed to fit the file, in plain sentences. */
       notes: string[];
       /** Dates, numbers and values in the question that the plan doesn't use. */
       unused: string[];
     }
-  | { kind: 'cannot' }
+  /** `byRule`: the question's own words say so, and the model wasn't asked. */
+  | { kind: 'cannot'; byRule?: true }
   | { kind: 'unreadable'; why: string };
 
 export interface Tools {
@@ -33,8 +34,9 @@ const longDate = (day: string) =>
   new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export async function interpret(question: string, columns: AskColumn[], today: string, tools: Tools): Promise<Interpreted> {
+  if (beyond(question, columns.map((c) => c.name))) return { kind: 'cannot', byRule: true };
   const found = findMentions(question, today);
-  const mentions = { ...found, fits: await fitWords(found.spans, columns, tools.valuesOf) };
+  const mentions = { ...found, fits: await fitWords(found.spans, columns, tools.valuesOf, [...found.dates, ...found.numbers].map((m) => m.text)) };
   const messages = buildMessages(question, columns);
   const grammar = buildGrammar(columns, mentions);
   const read = (reply: string): Reading => {
@@ -43,7 +45,11 @@ export async function interpret(question: string, columns: AskColumn[], today: s
     const problems = planProblems(reading.plan, columns);
     return problems.length > 0 ? { kind: 'unreadable', why: problems.join(' ') } : reading;
   };
-  const missed = (r: Reading) => (r.kind === 'plan' ? unused(r.plan, r.dates, mentions) : []);
+  const missed = (r: Reading) => {
+    if (r.kind !== 'plan') return [];
+    const full = fillIn(r.plan, r.dates, columns, mentions);
+    return unused(full.plan, full.dates, mentions);
+  };
 
   const first = await tools.complete(messages, grammar);
   let reading = read(first);
@@ -60,9 +66,10 @@ export async function interpret(question: string, columns: AskColumn[], today: s
     if (second.kind === 'plan' && (reading.kind === 'unreadable' || missed(second).length < left.length)) reading = second;
   }
   if (reading.kind !== 'plan') return reading;
-  const { plan, notes } = await linkValues(reading.plan, columns, tools.valuesOf);
-  const days = reading.dates
+  const full = fillIn(reading.plan, reading.dates, columns, mentions);
+  const { plan, notes } = await linkValues(full.plan, columns, tools.valuesOf);
+  const days = full.dates
     .filter((d) => !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(d.text))
     .map((d) => `Read “${d.text}” as ${d.from === d.to ? longDate(d.from) : `${longDate(d.from)} to ${longDate(d.to)}`}.`);
-  return { kind: 'plan', plan, asRead: reading.plan, notes: [...days, ...notes], unused: missed(reading) };
+  return { kind: 'plan', plan, asRead: reading.plan, notes: [...full.notes, ...days, ...notes], unused: missed(reading) };
 }

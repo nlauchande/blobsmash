@@ -4,6 +4,7 @@
  * value the person never typed. Pure and DOM-free.
  */
 import { findDates, type DatePhrase } from './dates';
+import { distance } from './link';
 
 export interface NumberMention {
   /** As typed, such as "10k". */
@@ -11,10 +12,19 @@ export interface NumberMention {
   value: number;
   /** Written in digits. "one" and "ten" are offered to the model, but not missed when unused. */
   digits: boolean;
+  /** The comparisons its surroundings allow: "over 50" is only ever ">". */
+  ops: NumberOp[];
 }
+
+export const NUMBER_OPS = ['=', '!=', '>', '>=', '<', '<='] as const;
+export type NumberOp = (typeof NUMBER_OPS)[number];
+export const DATE_OPS = ['in', 'before', 'after', 'since', 'until'] as const;
+export type DateOp = (typeof DATE_OPS)[number];
 
 export interface Mentions {
   dates: DatePhrase[];
+  /** For each date, how it can be compared. */
+  dateOps: Map<DatePhrase, DateOp[]>;
   numbers: NumberMention[];
   /** Runs of up to five words that could be a value, longest runs last. */
   spans: string[];
@@ -22,7 +32,57 @@ export interface Mentions {
   blanks: boolean;
   /** The question may want just one: "biggest", "which … most". */
   single: boolean;
+  /** The question leaves something out: "not", "except", "without". */
+  negated: boolean;
+  /** The question may want one line per something: "per", "by", "which … most". */
+  grouped: boolean;
+  /** The question may want something worked out, not just rows. */
+  calculated: boolean;
+  /** The question talks about how a word starts or ends. */
+  edges: boolean;
 }
+
+const NEGATED =
+  /\b(not|no|non|never|without|except|exclud\w*|ignor\w*|other than|besides|apart from|aside from|but|outside|minus|everything else|anyone else)\b|n['’]t\b|\b(dont|doesnt|didnt|hasnt|havent|isnt|arent|wasnt|werent)\b/i;
+const GROUPED =
+  /\b(per|by|each|every|which|top|bottom|most|least|fewest|common|breakdown|broken down|split|group(ed|s)?|across|versus|vs|compare|distribution|rank(ed|ing)?|daily|weekly|monthly|quarterly|yearly|annual(ly)?|[a-z]{3,}est)\b/i;
+const CALCULATED = [
+  'average', 'total', 'count', 'number', 'many', 'much', 'mean', 'median', 'sum', 'maximum', 'minimum', 'max', 'min', 'avg', 'different', 'distinct', 'unique',
+  'spend', 'spent', 'spending', 'headcount', 'overall', 'altogether', 'combined', 'range',
+];
+
+/** What stands just before and after a number says how it is compared. Nothing certain: anything goes. */
+function numberOps(before: string, after: string, negated: boolean): NumberOp[] {
+  if (/^\s*(\w+\s+)?(or|and)\s+(more|up|above|over|higher|bigger|greater|larger|longer|older|later|upwards?)\b|^\s*(\+|plus\b)/.test(after)) return ['>='];
+  if (/^\s*(\w+\s+)?(or|and)\s+(less|lower|below|under|fewer|smaller|cheaper|shorter|younger|down)\b/.test(after)) return ['<='];
+  if (/\b(at least|no (less|fewer) than|not (less|fewer) than|minimum( of)?|>=)\s*\S?$/.test(before)) return ['>='];
+  if (/\b(at most|up to|no more than|not more than|maximum( of)?|<=)\s*\S?$/.test(before)) return ['<='];
+  if (negated) return [...NUMBER_OPS];
+  if (/(\b(over|above|exceed(s|ing)?|(more|[a-z]{3,}er) than)|(?<!<)>)\s*\S?$/.test(before)) {
+    return /\b(less|fewer|lower|smaller|cheaper|shorter|younger|faster|under) than\s*\S?$/.test(before) ? ['<'] : ['>'];
+  }
+  if (/(\b(under|below|beneath|less than)|<)\s*\S?$/.test(before)) return ['<'];
+  return ['=', '>', '>=', '<', '<='];
+}
+
+function dateOps(before: string, negated: boolean): DateOp[] {
+  const b = before.replace(/\b(the|end of|start of|beginning of)\s*$/, '');
+  if (/\b(before|prior to|earlier than|older than)\s*$/.test(b)) return ['before'];
+  if (/\b(until|till|up to|through)\s*$/.test(b)) return ['until'];
+  if (/\b(after|later than|newer than)\s*$/.test(b)) return ['after'];
+  // "not seen since March" is about the time before it.
+  if (/\b(since|from|starting)\s*$/.test(b)) return negated ? ['since', 'before', 'until'] : ['since'];
+  if (/\bby\s*$/.test(b)) return ['until', 'before', 'in'];
+  return ['in'];
+}
+
+/** What no plan can do, said so plainly that no model is needed to see it. */
+const BEYOND =
+  /^\s*(please\s+|can you\s+|could you\s+)?(delete|remove|erase|update|change|edit|fix|write|send|email|draft|translate|rename|replace)\b|\bwhy\b|\b(predict|forecast)\w*\b|\bpercent(age)?s?\b|%|\bshould (i|we|they|he|she)\b/i;
+export const beyond = (question: string, names: string[]): boolean => {
+  const word = BEYOND.exec(question)?.[0].trim().toLowerCase();
+  return word !== undefined && !names.some((n) => n.toLowerCase().includes(word));
+};
 
 const BLANKS =
   /\b(no|not|never|none|without|missing|empty|blank|null|lacks?|lacking|yet|still|open|has|have|had|with|filled|un[a-z]{4,})\b|n['’]t\b|\b(dont|doesnt|didnt|hasnt|havent|isnt|arent|wasnt|werent)\b/i;
@@ -36,13 +96,13 @@ const SCALE: Record<string, number> = {
   k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mil: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9,
 };
 
-export function findNumbers(question: string, dates: DatePhrase[] = []): NumberMention[] {
+export function findNumbers(question: string, dates: DatePhrase[] = [], negated = false): NumberMention[] {
   const found: NumberMention[] = [];
   const seen = new Set<number>();
-  const add = (text: string, value: number, digits: boolean) => {
+  const add = (said: string, value: number, digits: boolean, start: number) => {
     if (!Number.isFinite(value) || seen.has(value)) return;
     seen.add(value);
-    found.push({ text, value, digits });
+    found.push({ text: said, value, digits, ops: numberOps(text.slice(0, start), text.slice(start + said.length), negated) });
   };
   const text = question.toLowerCase();
   // "14 March 2025" is a date, not three numbers. A bare year can be either.
@@ -54,11 +114,11 @@ export function findNumbers(question: string, dates: DatePhrase[] = []): NumberM
     if (inDate(start, start + m[0].length)) continue;
     const scale = SCALE[m[4] ?? m[5] ?? ''] ?? 1;
     const value = Number(`${m[1]}${m[2]!.replace(/,/g, '')}${m[3] ?? ''}`) * scale;
-    add(m[0], Number(value.toPrecision(15)), true);
+    add(m[0], Number(value.toPrecision(15)), true, start);
   }
   for (const m of text.matchAll(/(?<!\d ?)\b[a-z]+/g)) {
     const value = NUMBER_WORDS[m[0]];
-    if (value !== undefined && !inDate(m.index, m.index + m[0].length)) add(m[0], value, false);
+    if (value !== undefined && !inDate(m.index, m.index + m[0].length)) add(m[0], value, false, m.index);
   }
   return found;
 }
@@ -102,5 +162,23 @@ export function findSpans(question: string): string[] {
 
 export function findMentions(question: string, today: string): Mentions {
   const dates = findDates(question, today);
-  return { dates, numbers: findNumbers(question, dates), spans: findSpans(question), blanks: BLANKS.test(question), single: SINGLE.test(question) };
+  const negated = NEGATED.test(question);
+  // "last" in "last quarter" asks for nothing.
+  const rest = dates.reduce((q, d) => q.slice(0, d.start) + ' '.repeat(d.end - d.start) + q.slice(d.end), question);
+  const grouped = GROUPED.test(rest);
+  const words = rest.toLowerCase().match(/[a-z]+/g) ?? [];
+  // "avrage" and "totl" count too.
+  const calculated = grouped || words.some((w) => CALCULATED.some((c) => w === c || (c.length > 4 && distance(w, c, 1) <= 1)));
+  return {
+    dates,
+    dateOps: new Map(dates.map((d) => [d, dateOps(question.slice(0, d.start).toLowerCase(), negated)])),
+    numbers: findNumbers(question, dates, negated),
+    spans: findSpans(question),
+    blanks: BLANKS.test(question),
+    single: SINGLE.test(rest),
+    negated,
+    grouped,
+    calculated,
+    edges: /\b(start|begin|end)(s|ing|ning)?\b/i.test(question),
+  };
 }

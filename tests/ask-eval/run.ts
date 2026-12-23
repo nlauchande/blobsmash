@@ -28,6 +28,8 @@ export interface Options {
   /** Stop starting new questions after this long, so the shared machine gets a turn. */
   budgetMs: number;
   only?: string;
+  /** "0/2": every second table, starting with the first. */
+  shard?: string;
 }
 
 export interface Result {
@@ -36,10 +38,12 @@ export interface Result {
   tags: string[];
   reply: string[];
   outcome: Interpreted['kind'];
+  /** Turned down by its own words; the model wasn't asked. */
+  byRule?: boolean;
   valid: boolean;
   exact: boolean;
   right: boolean;
-  /** Right without matching values to the file (a stricter score of the model alone). */
+  /** The model's own plan is right, before our code filled in or matched anything. */
   rightUnlinked: boolean;
   got?: string;
   notes?: string[];
@@ -76,7 +80,9 @@ export async function run(model: Model, o: Options): Promise<boolean> {
   const load = await model.load();
   const started = Date.now();
   let finished = true;
-  outer: for (const table of tables) {
+  const [part, parts] = (o.shard ?? '0/1').split('/').map(Number) as [number, number];
+  outer: for (const [i, table] of tables.entries()) {
+    if (i % parts !== part) continue;
     if (o.only && table.id !== o.only) continue;
     const bench = await openTable(table);
     const columns = bench.columns.map((c) => ({
@@ -107,7 +113,7 @@ export async function run(model: Model, o: Options): Promise<boolean> {
       });
       const s = score(c, got, bench);
       done.push({
-        table: table.id, q: c.q, tags: c.tags, reply, outcome: got.kind, ...s,
+        table: table.id, q: c.q, tags: c.tags, reply, outcome: got.kind, ...(got.kind === 'cannot' && got.byRule ? { byRule: true } : {}), ...s,
         ...(got.kind === 'plan' ? { got: canonical(got.plan, bench.columns), notes: got.notes, unused: got.unused } : {}), ...cost,
       });
       mkdirSync(dirname(o.out), { recursive: true });
@@ -122,7 +128,10 @@ export async function run(model: Model, o: Options): Promise<boolean> {
 const pc = (n: number, of: number) => (of === 0 ? '–' : `${n}/${of} (${((100 * n) / of).toFixed(1)}%)`);
 
 export function report(path: string): void {
-  const { results: r, load, options } = JSON.parse(readFileSync(path, 'utf8')) as { results: Result[]; load: unknown; options: unknown };
+  // Several files, separated by commas, are the parts of one run.
+  const files = path.split(',').map((p) => JSON.parse(readFileSync(p, 'utf8')) as { results: Result[]; load: unknown; options: unknown });
+  const { load, options } = files[0]!;
+  const r = files.flatMap((f) => f.results);
   const refusals = r.filter((x) => x.tags.includes('refuse'));
   const answers = r.filter((x) => !x.tags.includes('refuse'));
   const count = (list: Result[], f: (x: Result) => boolean) => pc(list.filter(f).length, list.length);
@@ -131,17 +140,17 @@ export function report(path: string): void {
   console.log(`valid plan or refusal: ${count(r, (x) => x.valid)}`);
   console.log(`right overall:         ${count(r, (x) => x.right)}`);
   console.log(`  answerable, exact:   ${count(answers, (x) => x.exact)}`);
-  console.log(`  answerable, rows:    ${count(answers, (x) => x.right)}   without value matching: ${count(answers, (x) => x.rightUnlinked)}`);
+  console.log(`  answerable, rows:    ${count(answers, (x) => x.right)}   the model's own plan: ${count(answers, (x) => x.rightUnlinked)}`);
   console.log(`  wrongly refused:     ${count(answers, (x) => x.outcome === 'cannot')}`);
-  console.log(`  refused correctly:   ${count(refusals, (x) => x.right)}`);
+  console.log(`  refused correctly:   ${count(refusals, (x) => x.right)}, of which by rule, not by the model: ${refusals.filter((x) => x.byRule).length}`);
   for (const tag of [...new Set(r.flatMap((x) => x.tags))].sort()) {
     const list = r.filter((x) => x.tags.includes(tag));
     console.log(`    ${tag.padEnd(10)} ${count(list, (x) => x.right)}`);
   }
   console.log(`retries: ${r.filter((x) => x.reply.length > 1).length}`);
-  const ms = r.map((x) => x.promptMs + x.outMs).sort((a, b) => a - b);
+  const ms = r.filter((x) => !x.byRule).map((x) => x.promptMs + x.outMs).sort((a, b) => a - b);
   console.log(
     `per question: median ${(ms[Math.floor(ms.length / 2)]! / 1000).toFixed(1)} s; prompt ${(sum((x) => x.promptTokens) / (sum((x) => x.promptMs) / 1000)).toFixed(1)} tok/s, ` +
-      `reply ${(sum((x) => x.outTokens) / (sum((x) => x.outMs) / 1000)).toFixed(1)} tok/s; ${(sum((x) => x.outTokens) / r.length).toFixed(0)} tokens out on average`,
+      `reply ${(sum((x) => x.outTokens) / (sum((x) => x.outMs) / 1000)).toFixed(1)} tok/s; ${(sum((x) => x.outTokens) / ms.length).toFixed(0)} tokens out on average`,
   );
 }

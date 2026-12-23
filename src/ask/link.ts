@@ -87,6 +87,9 @@ const startsWordIn = (typed: string, values: string[]) => {
   return t.length >= 3 && values.some((v) => ` ${plain(v)}`.includes(` ${t}`));
 };
 
+/** Words about the question, not about a value. */
+const GENERAL = new Set('average avg total number customer person people thing item everyone everything each different spend cost price amount value new old recent'.split(' ').map(stem));
+
 /** Which of the question's words can be used on which text column. */
 export type Fits = Map<string, { exact: string[]; part: string[]; free: string[]; /** Not a guess at a slip: leaving one of these out is worth saying. */ sure: string[] }>;
 
@@ -94,9 +97,10 @@ export type Fits = Map<string, { exact: string[]; part: string[]; free: string[]
  * Looks the question's words up in the file, so the model is only offered
  * "Lisbon" for a column that has it. Words found nowhere stay on offer for
  * "contains", so a filter on something that isn't there is shown, not lost.
+ * `taken` are the dates and numbers, whose words are no value nobody has.
  * This decides what the model may write, never what it is told.
  */
-export async function fitWords(spans: string[], columns: Column[], valuesOf: ValuesOf): Promise<Fits> {
+export async function fitWords(spans: string[], columns: Column[], valuesOf: ValuesOf, taken: string[] = []): Promise<Fits> {
   const fits: Fits = new Map();
   const found = new Set<string>();
   for (const c of columns) {
@@ -111,12 +115,13 @@ export async function fitWords(spans: string[], columns: Column[], valuesOf: Val
   }
   // "orders from Lisbon" is no use once "Lisbon" is known, nor is "city" when that is a column's name.
   const names = new Set(columns.flatMap((c) => plain(c.name.replace(/([a-z])([A-Z])/g, '$1 $2')).split(' ').map(stem)));
-  const known = [...found].map((s) => ` ${plain(s)} `);
+  const known = [...found, ...taken].map((s) => ` ${plain(s)} `);
   const free = spans.filter((s) => {
     const words = ` ${plain(s)} `;
-    if (found.has(s) || words.trim() === '') return false;
-    if (known.some((k) => words.includes(k) || k.includes(words))) return false;
-    return !words.trim().split(' ').every((w) => names.has(stem(w)));
+    if (found.has(s) || words.trim() === '' || /^[\d.,\s]*$/.test(s)) return false;
+    // A value nobody has is a word or two: "Paris", not "orders ever made".
+    if (words.trim().split(' ').length > 2 || words.trim().split(' ').some((w) => names.has(stem(w)) || GENERAL.has(stem(w)))) return false;
+    return !known.some((k) => words.includes(k) || k.includes(words));
   });
   for (const fit of fits.values()) fit.free = free;
   return fits;
