@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Ask your data: model weights are never committed
+public/models/
