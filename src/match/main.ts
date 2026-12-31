@@ -7,13 +7,16 @@ import '../style.css';
 import '../filter/filter.css';
 import './match.css';
 import { formatBytes, plural, toFilename } from '../format';
+import { EngineError } from '../filter/engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from '../filter/engine';
 import { quoteIdent, quoteText, type Column } from '../filter/query';
 import { registerServiceWorker } from '../pwa';
+import { offerRetry } from '../ui/retry';
 import {
   asTable,
   bOutputName,
   compareSql,
+  differenceExpr,
   lookupSql,
   keySummarySql,
   reconcileSql,
@@ -107,22 +110,33 @@ function slot(side: Side) {
   };
 }
 
+/** Files that couldn't be opened because the engine didn't load, kept for "Try again". */
+const failed = new Map<Side, { file: File; sheet?: number; message: string }>();
+
+function showFailed() {
+  const [first] = failed.values();
+  if (!first) return;
+  say(first.message, true);
+  offerRetry(status, () => {
+    for (const [side, { file, sheet }] of [...failed]) void openSide(side, file, sheet);
+  });
+}
+
 async function openSide(side: Side, file: File, sheet?: number) {
   if (!sourceKind(file.name)) {
     say(`“${file.name}” isn’t a CSV, Excel, Parquet or JSON file.`, true);
     return;
   }
   const s = slot(side);
+  failed.delete(side);
   say(`Reading ${file.name}…`);
   page.classList.add('is-busy');
   try {
-    const started = performance.now();
     const opened = await engines[side].open(file, sheet);
     summaries.clear();
     loaded[side] = { file, opened };
-    const secs = ((performance.now() - started) / 1000).toFixed(1);
     s.name.textContent = file.name;
-    s.meta.textContent = `${formatBytes(file.size)} · ${plural(opened.total, 'row')} · ${plural(opened.columns.length, 'column')} · read in ${secs} s`;
+    s.meta.textContent = `${formatBytes(file.size)} · ${plural(opened.total, 'row')} · ${plural(opened.columns.length, 'column')}`;
     const sheets = opened.sheets ?? [];
     s.sheetField.hidden = sheets.length < 2;
     s.sheet.replaceChildren(...sheets.map((sh) => el('option', { value: String(sh.index), textContent: sh.name, selected: sh.index === opened.sheet })));
@@ -130,8 +144,13 @@ async function openSide(side: Side, file: File, sheet?: number) {
     s.filled.hidden = false;
     say(opened.note ?? '');
     if (loaded.a && loaded.b) await setUp();
+    showFailed();
   } catch (error) {
     console.error(error);
+    if (error instanceof EngineError) {
+      failed.set(side, { file, sheet, message: error.message });
+      return showFailed();
+    }
     say(error instanceof OpenError ? error.message : `Couldn’t read “${file.name}”. Is it a valid file?`, true);
   } finally {
     page.classList.remove('is-busy');
@@ -503,7 +522,7 @@ function renderGroups() {
   );
 }
 
-/** For reconcile's "differ": one row per failed check, with both values and B − A. */
+/** For reconcile's "differ": one row per failed check, with both values and A − B. */
 function differSql(): string {
   const aNames = columnsOf('a').map((c) => c.name);
   const keyA = readyKeys().map((k) => `CAST(${quoteIdent(k.a)} AS VARCHAR)`).join(` || ' · ' || `);
@@ -516,12 +535,10 @@ function differSql(): string {
     .filter((c) => c.a && c.b && c.kind !== 'text')
     .map((c) => {
       const [x, y] = [quoteIdent(c.a), quoteIdent(bOutputName(c.b, aNames, stem('b')))];
-      return c.kind === 'number'
-        ? `WHEN ${quoteText(c.a)} THEN CAST(round(TRY_CAST(${y} AS DOUBLE) - TRY_CAST(${x} AS DOUBLE), 6) AS VARCHAR)`
-        : `WHEN ${quoteText(c.a)} THEN CAST(date_diff('day', TRY_CAST(${x} AS DATE), TRY_CAST(${y} AS DATE)) AS VARCHAR) || ' days'`;
+      return `WHEN ${quoteText(c.a)} THEN ${differenceExpr(c.kind === 'number' ? 'number' : 'date', x, y)}`;
     })
     .join(' ')} END`;
-  return `(SELECT ${keyA} AS "key", f AS "column", ${pick('a')} AS "A · ${stem('a').replace(/"/g, '""')}", ${pick('b')} AS "B · ${stem('b').replace(/"/g, '""')}", ${diff.includes('WHEN') ? diff : 'NULL'} AS "B − A" FROM ${RESULT}, unnest(failed) AS t(f) WHERE status = 'differ')`;
+  return `(SELECT ${keyA} AS "key", f AS "column", ${pick('a')} AS "A · ${stem('a').replace(/"/g, '""')}", ${pick('b')} AS "B · ${stem('b').replace(/"/g, '""')}", ${diff.includes('WHEN') ? diff : 'NULL'} AS "A − B" FROM ${RESULT}, unnest(failed) AS t(f) WHERE status = 'differ')`;
 }
 
 function viewSource(): { table: string; where: string } {

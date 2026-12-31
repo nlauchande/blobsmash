@@ -1,6 +1,6 @@
 # Intent: 0017-ui-fixes
 
-Status: draft
+Status: approved
 <!-- draft -> approved: a human approves the intent and the spec together. -->
 **Owner (human):** @nlauchande
 **Date:** 2026-12-31

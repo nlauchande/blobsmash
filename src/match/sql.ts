@@ -206,6 +206,13 @@ export function bOutputName(name: string, aColumns: string[], bName: string): st
   return aColumns.includes(name) ? `${name} (${bName})` : name;
 }
 
+/** A minus B as text, for a value that failed its check: an amount, or a number of days. */
+export function differenceExpr(kind: 'number' | 'date', a: string, b: string): string {
+  return kind === 'number'
+    ? `CAST(round(TRY_CAST(${a} AS DOUBLE) - TRY_CAST(${b} AS DOUBLE), 6) AS VARCHAR)`
+    : `CAST(date_diff('day', TRY_CAST(${b} AS DATE), TRY_CAST(${a} AS DATE)) AS VARCHAR) || ' days'`;
+}
+
 /** Runs the final SELECT of a built query into a temporary table, after its setup lines. */
 export function asTable(sql: string, table: string): string {
   const at = sql.lastIndexOf(';\n');

@@ -4,6 +4,7 @@
  * of blobsmash never pays for it. Files are read in place from disk through
  * the browser's File API; nothing is uploaded.
  */
+import { ENGINE_FAILED, EngineError, fetchEngine, OpenError } from './engine-file';
 import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { SheetInfo } from './excel';
 import type { ExcelRequest, ExcelResponse } from './excel-worker';
@@ -28,8 +29,7 @@ export interface Rows {
   rows: string[][];
 }
 
-/** A problem to show as it is, rather than as DuckDB's own message. */
-export class OpenError extends Error {}
+export { OpenError };
 
 export function sourceKind(name: string): SourceKind | undefined {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase();
@@ -49,7 +49,12 @@ function boot(): Promise<AsyncDuckDB> {
       import('@duckdb/duckdb-wasm'),
       import('@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'),
       import('@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url'),
-    ]);
+    ]).catch((error) => {
+      throw new EngineError(ENGINE_FAILED, { cause: error });
+    });
+    // Nothing to download when DuckDB is read from disk, as in the Node tests.
+    const files = [wasm, workerUrl].filter((url) => /^https?:/.test(new URL(url, import.meta.url).href));
+    await Promise.all(files.map((url) => fetchEngine(url)));
     const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(workerUrl));
     await db.instantiate(wasm);
     await db.open({ query: { castBigIntToDouble: true } });
@@ -68,7 +73,7 @@ function boot(): Promise<AsyncDuckDB> {
     booting = undefined;
     throw navigator.onLine
       ? error
-      : new OpenError('Filter rows needs to be online once to load its query engine. After that it works offline.');
+      : new EngineError('Filter rows needs to be online once to load its query engine. After that it works offline.');
   });
   return booting;
 }

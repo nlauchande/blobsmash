@@ -2,6 +2,8 @@ import '../style.css';
 import './filter.css';
 import { formatBytes, plural, toFilename } from '../format';
 import { registerServiceWorker } from '../pwa';
+import { offerRetry } from '../ui/retry';
+import { EngineError } from './engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from './engine';
 import {
   displaySql,
@@ -69,7 +71,6 @@ async function openFile(next: File, sheet?: number) {
       ? `Opening ${next.name}…`
       : `Opening ${next.name}… The first time, blobsmash loads its query engine (about 8 MB, then it works offline).`,
   );
-  const started = performance.now();
   try {
     opened = await engine.open(next, sheet);
   } catch (error) {
@@ -80,6 +81,7 @@ async function openFile(next: File, sheet?: number) {
     drop.hidden = false;
     const message = error instanceof Error ? error.message : String(error);
     say(error instanceof OpenError ? message : `Couldn’t read ${next.name}: ${message}`, true);
+    if (error instanceof EngineError) offerRetry(status, () => void openFile(next, sheet));
     return;
   }
   file = next;
@@ -92,7 +94,6 @@ async function openFile(next: File, sheet?: number) {
     plural(opened.total, 'row'),
     plural(opened.columns.length, 'column'),
     opened.note,
-    `read in ${((performance.now() - started) / 1000).toFixed(1)} s`,
   ]
     .filter(Boolean)
     .join(' · ');

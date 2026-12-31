@@ -84,6 +84,8 @@ const overlay = $('overlay');
 const gapsNote = $('gaps');
 const pageSizeField = $('page-size-field');
 const pageSizeSelect = $<HTMLSelectElement>('page-size');
+const saveSummary = $('save-summary');
+const saveChange = $<HTMLButtonElement>('save-change');
 
 let items: Item[] = [];
 /** The kind of file being combined, picked by the person. */
@@ -399,6 +401,21 @@ window.addEventListener('drop', (event) => {
   addFiles(files);
 });
 
+// ── The folded save bar on a phone ─────────────────────────────────────────
+
+/** Says in one line what the folded fields hold, such as "merged.pdf, A4". */
+function showSaveSummary(): void {
+  const name = toFilename(filename.value, extension.textContent!.slice(1));
+  saveSummary.textContent = chosen === 'pdf' ? `${name}, ${pageSizeSelect.selectedOptions[0]!.text}` : name;
+}
+filename.addEventListener('input', showSaveSummary);
+pageSizeSelect.addEventListener('change', showSaveSummary);
+saveChange.addEventListener('click', () => {
+  const open = saveChange.getAttribute('aria-expanded') === 'false';
+  saveChange.setAttribute('aria-expanded', String(open));
+  saveChange.textContent = open ? 'Done' : 'Change';
+});
+
 // ── Choosing the kind of file ──────────────────────────────────────────────
 
 const kindPicker = $<HTMLFieldSetElement>('kind');
@@ -644,6 +661,7 @@ function render(): void {
   extension.textContent = `.${outputExtension(ready)}`;
   pageSizeField.hidden = chosen !== 'pdf';
   pageSizeSelect.disabled = merging;
+  showSaveSummary();
   gapsNote.textContent = gapsMessage();
 
   notes.textContent = [
