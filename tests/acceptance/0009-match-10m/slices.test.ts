@@ -60,25 +60,51 @@ describe('downloads in slices', () => {
     }
   }, 60_000);
 
-  it('the list of failed checks is the same too', async () => {
-    setTables(db, `SELECT i AS id, i * 1.5 AS amount, 'n' || (i % 3) AS note FROM range(20) t(i)`, `SELECT i AS ref, i * 1.5 + i % 2 AS total, 'n' || (i % 4) AS note FROM range(20) t(i)`);
+  it('the lists of failed checks are the same too, amounts largest difference first', async () => {
+    // Differences of 0 to 6 with ties, some below zero, an amount that is missing, and two number checks.
+    setTables(
+      db,
+      `SELECT i AS id, i * 1.5 AS amount, i AS qty, 'n' || (i % 3) AS note FROM range(40) t(i)`,
+      `SELECT i AS ref, CASE WHEN i = 7 THEN NULL ELSE i * 1.5 + (i % 7) * (CASE WHEN i % 2 = 0 THEN 1 ELSE -1 END) END AS total, i + (i % 5 = 0)::INT * i AS pieces, 'n' || (i % 4) AS note FROM range(40) t(i)`,
+    );
+    const three = [checks[0]!, { a: 'qty', b: 'pieces', kind: 'number' as const, tolerance: 0 }, checks[1]!];
+    const m: Match = { ...base, goal: 'reconcile', checks: three, duplicates: true };
+    const lines = (csv: string) => csv.split('\n').slice(1, -1);
+    for (const group of ['amount', 'other'] as const) {
+      const view = { group, differFrom: 'main' };
+      const want = reference(db, m, `SELECT * FROM ${differSql({ table: 'm_reference', group, keys: m.keys, checks: three, aColumns: ['id', 'amount', 'qty', 'note'], aName: 'main', bName: m.bName })}`);
+      expect(want.rows.length).toBeGreaterThan(1);
+      for (const sliceRows of [500_000, 1, 2, 7]) {
+        const result = new MatchResult(resultDb(db), m, sourcesOf(db), sliceRows);
+        await result.build(true);
+        const got = await (await result.csv(view)).text();
+        expect(got.split('\n')[0]).toBe(want.csv.split('\n')[0]);
+        expect([...lines(got)].sort()).toEqual([...lines(want.csv)].sort());
+        expect(await result.count(view)).toBe(want.rows.length);
+        const sizes = lines(got).map((l) => Math.abs(Number(l.split(',').at(-1) || -0)));
+        if (group === 'amount') expect(sizes).toEqual([...sizes].sort((x, y) => y - x));
+        else expect(lines(got).map((l) => Number(l.split(',')[0]))).toEqual(lines(got).map((l) => Number(l.split(',')[0])).sort((x, y) => x - y));
+        expect(await result.first(view, 5, async (select) => db.rows(select))).toHaveLength(Math.min(5, want.rows.length));
+        // A big Excel report reads the list in pieces: nothing twice, nothing missed.
+        let pieces = '';
+        await result.csvPieces(view, 1000, 3, async (csv) => void (pieces += new TextDecoder().decode(csv)));
+        expect(pieces).toBe(got);
+      }
+    }
+  }, 60_000);
+
+  it('the two parts of "differ" have the counts and sums of the whole rows', async () => {
+    tables();
     const m = matches[3]!;
-    const view = { group: 'differ', differFrom: 'main' };
-    const want = reference(db, m, differSql({ table: 'm_reference', keys: m.keys, checks, aColumns: ['id', 'amount', 'note'], aName: 'main', bName: m.bName }));
-    expect(want.rows.length).toBeGreaterThan(10);
-    // A result that fits in one slice: byte for byte.
-    const small = new MatchResult(resultDb(db), m, sourcesOf(db));
-    await small.build(true);
-    expect(await (await small.csv(view)).text()).toBe(want.csv);
-    expect(await small.first(view, 5, async (select) => db.rows(select))).toEqual(want.rows.slice(0, 5));
-    // In slices: the same rows, always in A's order (DuckDB groups a short list by which checks failed).
-    const sliced = new MatchResult(resultDb(db), m, sourcesOf(db), 2);
-    await sliced.build(true);
-    const lines = (await (await sliced.csv(view)).text()).split('\n').slice(1, -1);
-    expect([...lines].sort()).toEqual(want.csv.split('\n').slice(1, -1).sort());
-    const ids = lines.map((l) => Number(l.split(',')[0]));
-    expect(ids).toEqual([...ids].sort((x, y) => x - y));
-    expect(await sliced.count(view)).toBe(want.rows.length);
+    const by = (x: string) => `SELECT CASE WHEN status <> 'differ' THEN status WHEN list_contains(failed, 'amount') THEN 'amount' ELSE 'other' END AS g, ${x}::DOUBLE AS v FROM m_reference GROUP BY 1`;
+    for (const sliceRows of [1000, 2]) {
+      const result = new MatchResult(resultDb(db), m, sourcesOf(db), sliceRows);
+      await result.build(true);
+      const map = (sql: string) => new Map(reference(db, m, sql).rows.map((r) => [String(r.g), Number(r.v)]));
+      expect(await result.counts(true)).toEqual(map(by('count(*)')));
+      expect(await result.sums('a', 'amount', true)).toEqual(map(by('coalesce(sum(amount), 0)')));
+      expect(await result.sums('b', 'total', true)).toEqual(map(by('coalesce(sum(total), 0)')));
+    }
   });
 
   it('a group with no rows gives just the header', async () => {

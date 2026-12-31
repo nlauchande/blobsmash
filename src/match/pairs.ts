@@ -49,6 +49,8 @@ const SHAPE = 'm_shape';
 const REPEATED = 'm_repeated';
 /** B's rows for several slices in a row, read together. */
 export const AHEAD = 'm_ahead';
+/** The different amounts of a big result, largest difference first: a pair per failed number check, `f` its place in the checks. */
+export const AMOUNTS = 'm_amounts';
 
 /** The groups of each goal, as they appear in the result; `grp` in the pairs table is the position here. */
 export const GROUPS = {
@@ -72,6 +74,17 @@ const keyed = (side: Side, m: Match, src: Sources, more = '') =>
 /** The failed checks as bits, one per check: 4 bytes a row up to 32 checks, 16 bytes up to 127. */
 const bitsType = (n: number) => (n <= 32 ? 'UINTEGER' : 'HUGEINT');
 const bit = (i: number, n: number) => `${1n << BigInt(i)}::${bitsType(n)}`;
+
+/** For a reconciled pair that differs: whether a number check failed. */
+export function amountFailed(checks: Check[]): string {
+  return `(${amountsFailed(checks)} > 0)`;
+}
+
+/** How many number checks failed. */
+export function amountsFailed(checks: Check[]): string {
+  const mask = checks.reduce((bits, c, i) => (c.kind === 'number' ? bits | (1n << BigInt(i)) : bits), 0n);
+  return `bit_count(failed & ${mask}::${bitsType(checks.length)})`;
+}
 
 /** Builds the pairs table, in the result's order: A's rows as in the file, then B's own rows. */
 export function pairsSql(m: Match, src: Sources): string {
@@ -135,10 +148,23 @@ function bOrder(m: Match, src: Sources): string[] {
   return [...cols.filter((c) => !inA.has(c)), ...cols.filter((c) => inA.has(c))];
 }
 
-/** Picks the pairs of one slice: those from row `lo` up to `hi` of the pairs table that pass `where`, at most `limit`. */
-export function takeSliceSql(lo: number, hi: number, where = '', limit = 0): string {
+/** Puts the different amounts in order, reading only the checked number columns of the two files. */
+export function amountsSql(checks: Check[], src: Sources): string {
+  const numbers = checks.map((c, i) => ({ c, i })).filter(({ c }) => c.kind === 'number');
+  const values = (s: Side) =>
+    `(SELECT ${src[s].row} AS r${numbers.map(({ c, i }) => `, TRY_CAST(${s}.${quoteIdent(c[s])} AS DOUBLE) AS v${i}`).join('')} FROM ${file(s, src)})`;
+  const each = numbers.map(({ i }) => `CASE WHEN p.failed & ${bit(i, checks.length)} <> 0 THEN {f: ${i}, d: abs(A.v${i} - B.v${i})} END`);
   return (
-    `CREATE OR REPLACE TEMP TABLE ${SLICE} AS SELECT rowid AS pos, * FROM ${PAIRS} WHERE rowid >= ${lo} AND rowid < ${hi}` +
+    `CREATE OR REPLACE TEMP TABLE ${AMOUNTS} AS SELECT ra, rb, grp, failed, u.f::UTINYINT AS f FROM (` +
+    `SELECT p.*, unnest([${each.join(', ')}]) AS u FROM (SELECT rowid AS place, * FROM ${PAIRS} WHERE grp = 1 AND ${amountFailed(checks)}) p ` +
+    `JOIN ${values('a')} A ON A.r = p.ra JOIN ${values('b')} B ON B.r = p.rb) WHERE u IS NOT NULL ORDER BY u.d DESC NULLS LAST, place, u.f;`
+  );
+}
+
+/** Picks the pairs of one slice: those from row `lo` up to `hi` of `table` that pass `where`, at most `limit`. */
+export function takeSliceSql(lo: number, hi: number, where = '', limit = 0, table = PAIRS): string {
+  return (
+    `CREATE OR REPLACE TEMP TABLE ${SLICE} AS SELECT rowid AS pos, * FROM ${table} WHERE rowid >= ${lo} AND rowid < ${hi}` +
     `${where ? ` AND ${where}` : ''} ORDER BY rowid${limit ? ` LIMIT ${limit}` : ''};\n` +
     `SELECT min(ra) AS a_lo, max(ra) AS a_hi, min(rb) AS b_lo, max(rb) AS b_hi FROM ${SLICE}`
   );
@@ -151,8 +177,8 @@ export type Range = { a_lo: unknown; a_hi: unknown; b_lo: unknown; b_hi: unknown
  * are scattered over its whole file, so each read is a pass over all of it:
  * reading for several slices at once saves most of a big download's time.
  */
-export function readAheadSql(m: Match, src: Sources, lo: number, hi: number, where = ''): string {
-  const pairs = `SELECT rb FROM ${PAIRS} WHERE rowid >= ${lo} AND rowid < ${hi}${where ? ` AND ${where}` : ''} AND rb IS NOT NULL`;
+export function readAheadSql(m: Match, src: Sources, lo: number, hi: number, where = '', table = PAIRS): string {
+  const pairs = `SELECT rb FROM ${table} WHERE rowid >= ${lo} AND rowid < ${hi}${where ? ` AND ${where}` : ''} AND rb IS NOT NULL`;
   return `CREATE OR REPLACE TEMP TABLE ${AHEAD} AS SELECT * FROM (${numbered('b', bOrder(m, src), src)}) WHERE r IN (${pairs});`;
 }
 
@@ -193,16 +219,16 @@ export function readSliceSql(m: Match, src: Sources, range: Range, ahead = false
 }
 
 /** Sums one number column of a file per group, over the result's rows in order (a file row counts once per result row). */
-export function groupSumSql(side: Side, column: string, src: Sources): string {
+export function groupSumSql(side: Side, column: string, src: Sources, group = 'grp'): string {
   return (
-    `SELECT p.grp, coalesce(sum(f.v), 0) AS s FROM ${PAIRS} p LEFT JOIN ` +
+    `SELECT ${group} AS grp, coalesce(sum(f.v), 0) AS s FROM ${PAIRS} p LEFT JOIN ` +
     `(SELECT ${src[side].row} AS r, TRY_CAST(${side}.${quoteIdent(column)} AS DOUBLE) AS v FROM ${file(side, src)}) f ON f.r = p.r${side} GROUP BY 1`
   );
 }
 
 /** Pairs per block of the pairs table, to cut a group into slices without scanning it once per slice. */
-export const blocksSql = (block: number, where = '') =>
-  `SELECT (rowid // ${block})::BIGINT AS block, count(*) AS n, count(rb) AS b FROM ${PAIRS}${where ? ` WHERE ${where}` : ''} GROUP BY 1 ORDER BY 1`;
+export const blocksSql = (block: number, where = '', table = PAIRS) =>
+  `SELECT (rowid // ${block})::BIGINT AS block, count(*) AS n, count(rb) AS b FROM ${table}${where ? ` WHERE ${where}` : ''} GROUP BY 1 ORDER BY 1`;
 
 export interface Window {
   lo: number;

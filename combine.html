@@ -70,22 +70,28 @@
         <p class="notes" id="notes"></p>
 
         <form class="actions" id="actions">
-          <label class="field">
-            <span class="field__label">Save as</span>
-            <span class="field__box">
-              <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
-              <span id="ext" aria-hidden="true">.pdf</span>
-            </span>
-          </label>
-          <label class="field field--narrow" id="page-size-field">
-            <span class="field__label">Page size</span>
-            <span class="field__box">
-              <select id="page-size">
-                <option value="a4" selected>A4</option>
-                <option value="image">Image size</option>
-              </select>
-            </span>
-          </label>
+          <div class="actions__fold">
+            <span id="save-summary"></span>
+            <button class="btn btn--quiet" id="save-change" type="button" aria-expanded="false" aria-controls="save-fields">Change</button>
+          </div>
+          <div class="actions__fields" id="save-fields">
+            <label class="field">
+              <span class="field__label">Save as</span>
+              <span class="field__box">
+                <input id="filename" type="text" value="merged" autocomplete="off" spellcheck="false" maxlength="120" />
+                <span id="ext" aria-hidden="true">.pdf</span>
+              </span>
+            </label>
+            <label class="field field--narrow" id="page-size-field">
+              <span class="field__label">Page size</span>
+              <span class="field__box">
+                <select id="page-size">
+                  <option value="a4" selected>A4</option>
+                  <option value="image">Image size</option>
+                </select>
+              </span>
+            </label>
+          </div>
           <button class="btn btn--primary" id="merge" type="submit">Combine &amp; download</button>
           <div class="actions__bar" id="progress" hidden><span></span></div>
         </form>

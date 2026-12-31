@@ -4,6 +4,7 @@
  * of blobsmash never pays for it. Files are read in place from disk through
  * the browser's File API; nothing is uploaded.
  */
+import { ENGINE_FAILED, EngineError, fetchEngine, OpenError } from './engine-file';
 import type { AsyncDuckDB, AsyncDuckDBConnection } from '@duckdb/duckdb-wasm';
 import type { SheetInfo } from './excel';
 import type { ExcelRequest, ExcelResponse } from './excel-worker';
@@ -28,8 +29,7 @@ export interface Rows {
   rows: string[][];
 }
 
-/** A problem to show as it is, rather than as DuckDB's own message. */
-export class OpenError extends Error {}
+export { OpenError };
 
 export function sourceKind(name: string): SourceKind | undefined {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase();
@@ -49,7 +49,12 @@ function boot(): Promise<AsyncDuckDB> {
       import('@duckdb/duckdb-wasm'),
       import('@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'),
       import('@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url'),
-    ]);
+    ]).catch((error) => {
+      throw new EngineError(ENGINE_FAILED, { cause: error });
+    });
+    // Nothing to download when DuckDB is read from disk, as in the Node tests.
+    const files = [wasm, workerUrl].filter((url) => /^https?:/.test(new URL(url, import.meta.url).href));
+    await Promise.all(files.map((url) => fetchEngine(url)));
     const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(workerUrl));
     await db.instantiate(wasm);
     await db.open({ query: { castBigIntToDouble: true } });
@@ -68,7 +73,7 @@ function boot(): Promise<AsyncDuckDB> {
     booting = undefined;
     throw navigator.onLine
       ? error
-      : new OpenError('Filter rows needs to be online once to load its query engine. After that it works offline.');
+      : new EngineError('Filter rows needs to be online once to load its query engine. After that it works offline.');
   });
   return booting;
 }
@@ -90,6 +95,7 @@ export class Engine {
   private loaded = new Set<Extension>();
   /** The file registered for a Parquet view, kept until the next file is opened. */
   private registered?: string;
+  private opens = 0;
 
   /**
    * `table` names the table the file is loaded into. Filter rows uses the
@@ -112,12 +118,14 @@ export class Engine {
 
     const { DuckDBDataProtocol } = await import('@duckdb/duckdb-wasm');
     const opened: Partial<Opened> = { kind };
+    // A new name for every file: DuckDB caches what it has read by file name,
+    // so reusing one would show the previous file's rows.
+    const name = `${t}-source-${++this.opens}.${kind === 'excel' ? 'csv' : kind}`;
     if (kind === 'excel') {
       const result = await readExcel({ file, sheet });
       if (!result.ok) {
         throw new OpenError(result.problem === 'empty' ? 'That file has no rows.' : 'That doesn’t look like an .xlsx workbook.');
       }
-      const name = `${t}-source.csv`;
       await this.db.registerFileBuffer(name, new Uint8Array(result.csv));
       await this.conn.query(`CREATE TABLE ${t} AS SELECT * FROM read_csv('${name}', header = true)`);
       await this.db.dropFile(name);
@@ -126,7 +134,6 @@ export class Engine {
     } else {
       // Read straight from disk, a slice at a time, so a big file never has to
       // fit in memory as one buffer.
-      const name = `${t}-source.${kind}`;
       await this.db.registerFileHandle(name, file, DuckDBDataProtocol.BROWSER_FILEREADER, true);
       if (kind === 'parquet') {
         // Parquet is already columnar, so it is queried in place.
@@ -239,9 +246,9 @@ export class Engine {
     return { header, rows };
   }
 
-  /** A whole table (optionally filtered) as a CSV file with a header. */
+  /** A whole table or subquery (optionally filtered) as a CSV file with a header. */
   async csvOf(table: string, where = ''): Promise<Uint8Array> {
-    const target = `${table}-out.csv`;
+    const target = `${this.table}-out.csv`;
     await this.db!.registerEmptyFileBuffer(target);
     await this.conn!.query(`COPY (SELECT * FROM ${table}${where_(where)}) TO '${target}' (FORMAT csv, HEADER)`);
     const bytes = await this.db!.copyFileToBuffer(target);

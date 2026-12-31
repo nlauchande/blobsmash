@@ -163,7 +163,7 @@
   min-width: 0;
   min-height: 2.5rem;
   padding: 0 0.6rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
@@ -202,7 +202,7 @@
 }
 
 .mx__note--warn {
-  background: var(--danger-tint);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
 }
 
 .mx__clean {
@@ -252,30 +252,6 @@
   align-items: center;
 }
 
-.mx__totals {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
-}
-
-.mx__totals small {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.mx__totals b {
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.mx__totals b.is-gap {
-  color: var(--accent);
-}
-
 .mx__groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -295,10 +271,6 @@
   text-align: left;
 }
 
-button.mx__group {
-  cursor: pointer;
-}
-
 .mx__group b {
   font-size: 1.45rem;
   font-weight: 800;
@@ -312,45 +284,223 @@ button.mx__group {
   font-weight: 650;
 }
 
-.mx__group small {
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.mx__group[aria-pressed='true'] {
-  border-color: var(--ink);
-  box-shadow: 0 2px 0 var(--ink);
-}
-
-.mx__group--matched b,
-.mx__group--both b,
-.mx__group--agree b {
+.mx__group--matched b {
   color: var(--success);
 }
 
-.mx__group--missing b,
-.mx__group--differ b {
+.mx__group--missing b {
   color: var(--accent);
 }
 
-.mx__group--only_a b,
-.mx__group--only_b b,
-.mx__group--only\ A b,
-.mx__group--only\ B b {
-  color: var(--indigo);
+/* A result: the answer first, then the rows behind it. */
+.mx__result {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  outline: 0;
 }
 
-#groups-note {
-  margin-top: 0.5rem;
+.mx__result > * {
+  min-width: 0;
 }
 
-.mx__view {
-  margin: 1rem 0 0.5rem;
-  font-size: 1rem;
+.mx__groups {
+  margin-bottom: 0.85rem;
 }
 
-.mx__view:empty {
+.mx__groups--pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mx__pill {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1.5px solid var(--control);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mx__pill span {
+  display: inline-block;
+}
+
+.mx__pill span::first-letter {
+  text-transform: uppercase;
+}
+
+.mx__pill b {
+  font-variant-numeric: tabular-nums;
+}
+
+.mx__pill:hover {
+  border-color: var(--ink);
+}
+
+.mx__pill[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mx__answer {
+  display: grid;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.mx__circles svg {
+  display: block;
+  width: 100%;
+  max-width: 23rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.mx__circles text {
+  text-anchor: middle;
+}
+
+.mx__circle-a {
+  fill: var(--accent);
+}
+
+.mx__circle-b {
+  fill: var(--indigo);
+}
+
+.mx__circle-both {
+  fill: var(--both);
+}
+
+.mx__on-a {
+  fill: var(--accent-ink);
+}
+
+.mx__on-b {
+  fill: var(--on-indigo);
+}
+
+.mx__on-both {
+  fill: var(--on-both);
+}
+
+.mx__gap b {
+  display: block;
+  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx__parts {
+  width: 100%;
+  margin-top: 0.6rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.mx__parts th {
+  padding: 0.3rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.mx__parts td {
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.mx__parts td:first-letter {
+  text-transform: uppercase;
+}
+
+.mx__parts :is(th, td):last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The setup in one line, while a result is shown. */
+.mx__recap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.mx__recap p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mx__recap .btn {
+  flex: none;
+}
+
+.mx__file::before {
+  content: 'A';
+  display: inline-grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.mx__file--b::before {
+  content: 'B';
+  background: var(--indigo);
+  color: var(--on-indigo);
+}
+
+.is-folded :is(.mx__slots, .mx__tip, .mx__go, .intro p, .fx__work > .fx__card) {
   display: none;
+}
+
+.is-folded .intro {
+  padding-block: 0.35rem 0;
+}
+
+.is-folded .intro h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+
+/* "Matched in 113 ms" is still read out. Problems are still shown. */
+.mx.is-folded #status:not(.is-error) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.mx .fx__table th.is-num {
+  text-align: right;
 }
 
 .mx .fx__table th.is-b,
@@ -377,12 +527,13 @@ button.mx__group {
     grid-template-columns: 1fr;
   }
 
-  .mx__totals {
-    grid-template-columns: 1fr 1fr;
+  .mx__answer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
-  .mx__totals div:last-child {
-    grid-column: 1 / -1;
+  .mx__recap {
+    align-items: flex-start;
   }
 }
 

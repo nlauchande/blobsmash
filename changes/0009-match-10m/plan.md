@@ -15,6 +15,8 @@ Built ahead of approval at the owner's request; the intent and spec are still dr
 5. `src/match/main.ts`: run through `MatchResult`; status steps, download progress, size on the
    button, plain messages; a changed file or setting closes the result.
 6. `src/match/big-workbook.ts` and `big-excel-worker.ts` (new): big Excel files, a piece at a time.
+   After 0018: its circles, gap and groups are drawn from the pairs (`differ` split in amounts and
+   the rest), and the amounts of a big result are sorted in their own table (D8).
 7. Tests in `tests/acceptance/0009-match-10m/` (rows 1 to 4 and 6 to 8), reusing 0007's `duck.ts`.
 8. Evidence in Chromium on the built site: two generated 10M-row files on this branch and on main
    (row 5), and main against this branch on small files (row 9).

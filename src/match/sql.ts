@@ -213,39 +213,72 @@ export function bOutputName(name: string, aColumns: string[], bName: string): st
   return aColumns.includes(name) ? `${name} (${bName})` : name;
 }
 
+/** A minus B as text, for a value that failed its check: an amount, or a number of days. */
+export function differenceExpr(kind: 'number' | 'date', a: string, b: string): string {
+  return kind === 'number'
+    ? `CAST(round(TRY_CAST(${a} AS DOUBLE) - TRY_CAST(${b} AS DOUBLE), 6) AS VARCHAR)`
+    : `CAST(date_diff('day', TRY_CAST(${b} AS DATE), TRY_CAST(${a} AS DATE)) AS VARCHAR) || ' days'`;
+}
+
+/** The groups that rows with status `differ` fall into. */
+export type DifferGroup = 'amount' | 'other';
+
+/** `amount` when any number check failed, else `other`. Reads the result's `failed` list. */
+export function differGroupExpr(checks: Check[]): string {
+  const numbers = checks.filter((c) => c.kind === 'number').map((c) => quoteText(c.a));
+  return numbers.length ? `CASE WHEN list_has_any(failed, [${numbers.join(', ')}]) THEN 'amount' ELSE 'other' END` : `'other'`;
+}
+
+/** For ORDER BY: the largest difference first, whatever its sign. A missing amount comes last. */
+export function largestFirstExpr(a: string, b: string): string {
+  return `abs(TRY_CAST(${a} AS DOUBLE) - TRY_CAST(${b} AS DOUBLE)) DESC NULLS LAST`;
+}
+
+/**
+ * One group of the rows that differ: a row per failed check, with both values
+ * and A − B. The amounts come largest difference first, and name any other
+ * column that differs in the same row. `table` holds a result as reconcileSql
+ * gives it. `listed` is for a slice of a big result: rows picked and put in
+ * order already, each with the name of its failed check as `__m_f`.
+ */
+export function differSql(o: {
+  table: string;
+  listed?: string;
+  group: DifferGroup;
+  keys: KeyPair[];
+  checks: Check[];
+  aColumns: string[];
+  aName: string;
+  bName: string;
+}): string {
+  const { table, group, checks } = o;
+  const key = o.keys.map((k) => `CAST(${quoteIdent(k.a)} AS VARCHAR)`).join(` || ' · ' || `);
+  const mine = checks.filter((c) => (group === 'amount' ? c.kind === 'number' : c.kind !== 'number'));
+  if (!mine.length) return `(SELECT ${key} AS "key" FROM ${table} WHERE false)`;
+  const inA = (c: Check) => quoteIdent(c.a);
+  const inB = (c: Check) => quoteIdent(bOutputName(c.b, o.aColumns, o.bName));
+  const pick = (value: (c: Check) => string) => `CASE __m_f ${mine.map((c) => `WHEN ${quoteText(c.a)} THEN ${value(c)}`).join(' ')} END`;
+  const text = (v: string) => `CAST(${v} AS VARCHAR)`;
+  const names = `[${mine.map((c) => quoteText(c.a)).join(', ')}]`;
+  const amounts = group === 'amount';
+  const from =
+    o.listed ??
+    `(SELECT *, unnest(failed) AS __m_f FROM ${table} WHERE status = 'differ' AND ${differGroupExpr(checks)} = ${quoteText(group)}) WHERE list_contains(${names}, __m_f)`;
+  const sorted = amounts && !o.listed;
+  return (
+    `(SELECT ${key} AS "key", __m_f AS "column", ` +
+    (amounts ? `array_to_string(list_filter(failed, x -> x <> __m_f), ', ') AS "also differs", ` : '') +
+    `${pick((c) => text(inA(c)))} AS ${quoteIdent(`A · ${o.aName}`)}, ` +
+    `${pick((c) => text(inB(c)))} AS ${quoteIdent(`B · ${o.bName}`)}, ` +
+    `${pick((c) => (c.kind === 'text' ? 'NULL' : differenceExpr(c.kind, inA(c), inB(c))))} AS "A − B" FROM ${from}` +
+    (sorted ? ` ORDER BY ${largestFirstExpr(pick((c) => `TRY_CAST(${inA(c)} AS DOUBLE)`), pick((c) => `TRY_CAST(${inB(c)} AS DOUBLE)`))}` : '') +
+    `)`
+  );
+}
+
 /** Runs the final SELECT of a built query into a temporary table, after its setup lines. */
 export function asTable(sql: string, table: string): string {
   const at = sql.lastIndexOf(';\n');
   const [setup, select] = at < 0 ? ['', sql] : [sql.slice(0, at + 2), sql.slice(at + 2)];
   return `${setup}CREATE OR REPLACE TEMP TABLE ${quoteIdent(table)} AS ${select}`;
-}
-
-/**
- * For reconcile's "differ": one row per failed check, with both values and
- * B − A. `table` holds a result as reconcileSql gives it. DuckDB may group the
- * list by which checks failed; `inOrder` keeps it in the result's order, so
- * slices follow on from each other.
- */
-export function differSql(o: { table: string; inOrder?: boolean; keys: KeyPair[]; checks: Check[]; aColumns: string[]; aName: string; bName: string }): string {
-  const { table, inOrder, keys, checks, aColumns, aName, bName } = o;
-  const bOut = (name: string) => quoteIdent(bOutputName(name, aColumns, bName));
-  const keyA = keys.map((k) => `CAST(${quoteIdent(k.a)} AS VARCHAR)`).join(` || ' · ' || `);
-  const pick = (side: Side) =>
-    `CASE __m_f ${checks.map((c) => `WHEN ${quoteText(c.a)} THEN CAST(${side === 'a' ? quoteIdent(c.a) : bOut(c.b)} AS VARCHAR)`).join(' ')} END`;
-  const diff = `CASE __m_f ${checks
-    .filter((c) => c.kind !== 'text')
-    .map((c) => {
-      const [x, y] = [quoteIdent(c.a), bOut(c.b)];
-      return c.kind === 'number'
-        ? `WHEN ${quoteText(c.a)} THEN CAST(round(TRY_CAST(${y} AS DOUBLE) - TRY_CAST(${x} AS DOUBLE), 6) AS VARCHAR)`
-        : `WHEN ${quoteText(c.a)} THEN CAST(date_diff('day', TRY_CAST(${x} AS DATE), TRY_CAST(${y} AS DATE)) AS VARCHAR) || ' days'`;
-    })
-    .join(' ')} END`;
-  const from = inOrder
-    ? `(SELECT *, unnest(failed) AS __m_f FROM ${table} WHERE status = 'differ')`
-    : `${table}, unnest(failed) AS t(__m_f) WHERE status = 'differ'`;
-  return (
-    `SELECT ${keyA} AS "key", __m_f AS "column", ${pick('a')} AS ${quoteIdent(`A · ${aName}`)}, ${pick('b')} AS ${quoteIdent(`B · ${bName}`)}, ` +
-    `${diff.includes('WHEN') ? diff : 'NULL'} AS "B − A" FROM ${from}`
-  );
 }

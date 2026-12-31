@@ -187,6 +187,6 @@ describe('limits', () => {
     const checks = Array.from({ length: 70 }, (_, i): Check => ({ a: `c${i}`, b: `c${i}`, kind: 'number', tolerance: 0 }));
     const { result, rows } = await same({ goal: 'reconcile', keys: [{ a: 'id', b: 'id' }], checks, clean: true, bName: 'b', duplicates: false });
     expect(rows[0]!.failed).toEqual(['c0', 'c69']);
-    expect(await result.count({ group: 'differ', differFrom: 'a' })).toBe(2);
+    expect(await result.count({ group: 'amount', differFrom: 'a' })).toBe(2);
   });
 });

@@ -8,13 +8,17 @@ import '../style.css';
 import '../filter/filter.css';
 import './match.css';
 import { formatBytes, plural, toFilename } from '../format';
+import { EngineError } from '../filter/engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from '../filter/engine';
 import { quoteIdent, type Column } from '../filter/query';
 import { registerServiceWorker } from '../pwa';
+import { offerRetry } from '../ui/retry';
 import type { BigExcelRequest } from './big-excel-worker';
+import { circles } from './circles';
+import { explainGap, type Gap } from './gap';
 import type { Match, Sources } from './pairs';
 import { MatchResult, StaleResult, TooManyRows, type View } from './result';
-import { keySummarySql, type Check, type CheckKind, type KeyPair, type Side } from './sql';
+import { keySummarySql, type Check, type CheckKind, type DifferGroup, type KeyPair, type Side } from './sql';
 import { suggestKeys } from './suggest';
 
 type Goal = 'lookup' | 'compare' | 'reconcile';
@@ -38,10 +42,11 @@ const bringBox = $('bring');
 const repeatField = $('repeat-field');
 const repeatSelect = $<HTMLSelectElement>('repeat');
 const resultBox = $('result');
-const totalsBox = $('totals');
+const answerBox = $('answer');
+const circlesBox = $('circles');
+const gapBox = $('gap');
+const recap = $('recap');
 const groupsBox = $('groups');
-const groupsNote = $('groups-note');
-const viewTitle = $('view-title');
 const previewTable = $<HTMLTableElement>('preview');
 const previewNote = $('preview-note');
 const filenameInput = $<HTMLInputElement>('filename');
@@ -67,6 +72,8 @@ const PARQUET_READS = 'SET prefetch_all_parquet_files = true; SET enable_externa
 
 const fmt = new Intl.NumberFormat();
 const money = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** For values from the files: never hides a small difference by rounding it. */
+const exact = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 
 interface Loaded {
   file: File;
@@ -79,8 +86,16 @@ let keys: KeyPair[] = [];
 let checks: Check[] = [];
 let bring = new Set<string>();
 const rowsOf = (side: Side) => loaded[side]?.opened.total ?? 0;
-/** The groups of the last result and the one shown. `group` is its name in the result; none means every row. */
-let groups: { id: string; label: string; count: number; group?: string; amount?: number }[] = [];
+interface Group {
+  id: string;
+  label: string;
+  count: number;
+  /** What the group adds to the gap, A minus B. */
+  amount?: number;
+}
+/** The groups of the last result and the one shown. */
+let groups: Group[] = [];
+let totals: { a: number; b: number; aColumn: string; bColumn: string; gap: Gap } | undefined;
 let result: MatchResult | undefined;
 /** The last result giving back its memory; files are opened and matches run after that. */
 let closing: Promise<unknown> = Promise.resolve();
@@ -115,25 +130,36 @@ function slot(side: Side) {
   };
 }
 
+/** Files that couldn't be opened because the engine didn't load, kept for "Try again". */
+const failed = new Map<Side, { file: File; sheet?: number; message: string }>();
+
+function showFailed() {
+  const [first] = failed.values();
+  if (!first) return;
+  say(first.message, true);
+  offerRetry(status, () => {
+    for (const [side, { file, sheet }] of [...failed]) void openSide(side, file, sheet);
+  });
+}
+
 async function openSide(side: Side, file: File, sheet?: number) {
   if (!sourceKind(file.name)) {
     say(`“${file.name}” isn’t a CSV, Excel, Parquet or JSON file.`, true);
     return;
   }
   const s = slot(side);
+  failed.delete(side);
   clearResult();
   say(`Reading ${file.name}…`);
   page.classList.add('is-busy');
   try {
     await closing;
-    const started = performance.now();
     const opened = await engines[side].open(file, sheet);
     if (opened.kind === 'parquet') await engines[side].rows(PARQUET_READS);
     summaries.clear();
     loaded[side] = { file, opened };
-    const secs = ((performance.now() - started) / 1000).toFixed(1);
     s.name.textContent = file.name;
-    s.meta.textContent = `${formatBytes(file.size)} · ${plural(opened.total, 'row')} · ${plural(opened.columns.length, 'column')} · read in ${secs} s`;
+    s.meta.textContent = `${formatBytes(file.size)} · ${plural(opened.total, 'row')} · ${plural(opened.columns.length, 'column')}`;
     const sheets = opened.sheets ?? [];
     s.sheetField.hidden = sheets.length < 2;
     s.sheet.replaceChildren(...sheets.map((sh) => el('option', { value: String(sh.index), textContent: sh.name, selected: sh.index === opened.sheet })));
@@ -141,8 +167,13 @@ async function openSide(side: Side, file: File, sheet?: number) {
     s.filled.hidden = false;
     say(opened.note ?? '');
     if (loaded.a && loaded.b) await setUp();
+    showFailed();
   } catch (error) {
     console.error(error);
+    if (error instanceof EngineError) {
+      failed.set(side, { file, sheet, message: error.message });
+      return showFailed();
+    }
     say(error instanceof OpenError ? error.message : `Couldn’t read “${file.name}”. Is it a valid file?`, true);
   } finally {
     page.classList.remove('is-busy');
@@ -384,13 +415,37 @@ function clearResult() {
   groups = [];
   if (result) closing = result.close();
   result = undefined;
+  fold(false);
 }
+
+/** With a result on the page the setup is one line, until someone asks for it. */
+function fold(folded: boolean) {
+  page.classList.toggle('is-folded', folded);
+  recap.hidden = !folded;
+}
+
+function renderRecap() {
+  const file = (side: Side) => el('strong', { className: `mx__file mx__file--${side}` }, loaded[side]!.file.name);
+  const parts: (Node | string)[] = [file('a'), file('b'), el('span', { textContent: readyKeys().map((k) => `${k.a} = ${k.b}`).join(', ') })];
+  if (goal() === 'reconcile' && readyChecks().length) {
+    const within = (c: Check) => (c.kind === 'text' ? `${c.a} exactly` : `${c.a} within ${c.tolerance}${c.kind === 'date' ? ' days' : ''}`);
+    parts.push(el('span', { textContent: readyChecks().map(within).join(', ') }));
+  }
+  $('recap-text').replaceChildren(...parts);
+}
+
+$('change-setup').onclick = () => {
+  fold(false);
+  document.querySelector<HTMLInputElement>('input[name="goal"]:checked')?.focus();
+};
+
+const readyChecks = () => checks.filter((c) => c.a && c.b);
 
 function chosenMatch(ks: KeyPair[], duplicates: boolean): Match {
   const shared = { keys: ks.map((k) => ({ ...k })), clean: cleanBox.checked, bName: stem('b') };
   if (goal() === 'lookup') return { ...shared, goal: 'lookup', bring: [...bring], repeat: repeatSelect.value === 'repeat' };
   if (goal() === 'compare') return { ...shared, goal: 'compare' };
-  return { ...shared, goal: 'reconcile', checks: checks.filter((c) => c.a && c.b).map((c) => ({ ...c })), duplicates };
+  return { ...shared, goal: 'reconcile', checks: readyChecks().map((c) => ({ ...c })), duplicates };
 }
 
 function sources(): Sources {
@@ -400,14 +455,6 @@ function sources(): Sources {
   };
   return { a: of('a'), b: of('b') };
 }
-
-const STATUS_LABEL: Record<string, string> = {
-  agree: 'agree',
-  differ: 'differ',
-  only_a: 'only in A',
-  only_b: 'only in B',
-  duplicate: 'duplicate keys',
-};
 
 async function run() {
   const ks = readyKeys();
@@ -434,8 +481,12 @@ async function run() {
     await showGroups(mine, sum);
     if (mine.isClosed) return;
     say(`Matched in ${ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`}.`);
-    resultBox.hidden = false;
     filenameInput.value = defaultName();
+    renderRecap();
+    resultBox.hidden = false;
+    fold(true);
+    resultBox.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
     void saySize();
   } catch (error) {
     if (mine?.isClosed) {
@@ -461,9 +512,10 @@ async function run() {
 
 async function showGroups(from: MatchResult, sum?: Summary) {
   const { goal: g } = from.match;
-  totalsBox.hidden = true;
-  groupsNote.textContent = '';
-  const by = await from.counts();
+  answerBox.hidden = g === 'lookup';
+  gapBox.hidden = true;
+  totals = undefined;
+  const by = await from.counts(true);
   const total = [...by.values()].reduce((x, y) => x + y, 0);
   if (g === 'lookup') {
     const missing = by.get('missing') ?? 0;
@@ -475,63 +527,108 @@ async function showGroups(from: MatchResult, sum?: Summary) {
   } else if (g === 'compare') {
     groups = [
       { id: 'all', label: 'rows', count: total },
-      ...(['both', 'only A', 'only B'] as const).map((v) => ({ id: v, label: v === 'both' ? 'in both' : `${v.replace('only', 'only in')}`, count: by.get(v) ?? 0, group: v })),
+      ...(['both', 'only A', 'only B'] as const).map((v) => ({ id: v, label: v === 'both' ? 'in both' : `${v.replace('only', 'only in')}`, count: by.get(v) ?? 0 })),
     ];
+    const at = (id: string, label: string) => ({ count: by.get(id) ?? 0, label });
+    circlesBox.replaceChildren(circles({ onlyA: at('only A', 'only in A'), both: [at('both', 'in both')], onlyB: at('only B', 'only in B') }));
   } else {
-    groups = Object.keys(STATUS_LABEL).map((s) => ({ id: s, label: STATUS_LABEL[s]!, count: by.get(s) ?? 0, group: s }));
+    const others = readyChecks().filter((c) => c.kind !== 'number');
+    const label: Record<string, string> = {
+      amount: 'different amount',
+      other: others.length && others.every((c) => c.kind === 'date') ? 'different date' : 'other difference',
+      only_a: 'only in A',
+      only_b: 'only in B',
+      duplicate: 'duplicate keys',
+      agree: 'agree',
+    };
+    groups = Object.keys(label)
+      .map((id) => ({ id, label: label[id]!, count: by.get(id) ?? 0 }))
+      .filter((gr) => gr.count);
+    const at = (id: string, text: string) => ({ count: by.get(id) ?? 0, label: text });
+    circlesBox.replaceChildren(
+      circles({
+        onlyA: at('only_a', 'only in A'),
+        both: [at('agree', 'agree'), { count: (by.get('amount') ?? 0) + (by.get('other') ?? 0), label: 'differ' }],
+        onlyB: at('only_b', 'only in B'),
+      }),
+    );
     say('Adding up…');
-    await showTotals(from);
+    await showGap(from);
   }
-  shown = g === 'reconcile' ? (groups.find((x) => x.id === 'differ' && x.count) ? 'differ' : 'all') : 'all';
+  shown = groups[0]?.id ?? '';
   renderGroups();
   say('Reading the first rows…');
   await showView(from);
 }
 
 /** Totals of the first number check, and how much of the gap each group explains. */
-async function showTotals(from: MatchResult) {
-  const amount = from.match.goal === 'reconcile' && from.match.checks.find((c) => c.kind === 'number');
-  if (!amount) return;
-  const aCol = quoteIdent(amount.a);
+async function showGap(from: MatchResult) {
+  const check = readyChecks().find((c) => c.kind === 'number');
+  if (!check) return;
+  const aCol = quoteIdent(check.a);
   const dbl = (c: string) => `coalesce(sum(TRY_CAST(${c} AS DOUBLE)), 0)`;
-  const [tot] = await engines.a.rows(`SELECT (SELECT ${dbl(aCol)} FROM a) AS ta, (SELECT ${dbl(quoteIdent(amount.b))} FROM b) AS tb`);
-  const [inA, inB] = [await from.sums('a', amount.a), await from.sums('b', amount.b)];
-  const [ta, tb] = [num(tot!.ta), num(tot!.tb)];
-  const gap = ta - tb;
-  const parts = new Map([...inA].filter(([group]) => group !== 'duplicate').map(([group, sa]) => [group, sa - (inB.get(group) ?? 0)]));
-  parts.set('duplicate', gap - [...parts.values()].reduce((x, y) => x + y, 0));
-  for (const gr of groups) gr.amount = parts.get(gr.id) ?? 0;
-  totalsBox.replaceChildren(
-    ...[
-      [`Total in A (${amount.a})`, ta],
-      [`Total in B (${amount.b})`, tb],
-      ['Gap to explain (A − B)', gap],
-    ].map(([label, v], i) => el('div', {}, el('small', { textContent: String(label) }), el('b', { className: i === 2 && Math.abs(v as number) > 0.005 ? 'is-gap' : '', textContent: money.format(v as number) }))),
+  const [tot] = await engines.a.rows(`SELECT (SELECT ${dbl(aCol)} FROM a) AS ta, (SELECT ${dbl(quoteIdent(check.b))} FROM b) AS tb`);
+  const [inA, inB] = [await from.sums('a', check.a, true), await from.sums('b', check.b, true)];
+  const [a, b] = [num(tot!.ta), num(tot!.tb)];
+  const parts = Object.fromEntries([...inA].filter(([group]) => group !== 'duplicate').map(([group, sum]) => [group, sum - (inB.get(group) ?? 0)]));
+  // A repeated key can pair up more than once, so its part is what the others leave.
+  if (groups.some((gr) => gr.id === 'duplicate')) parts.duplicate = a - b - Object.values(parts).reduce((x, y) => x + y, 0);
+  for (const gr of groups) gr.amount = parts[gr.id] ?? 0;
+  const gap = explainGap({ a, b, parts });
+  totals = { a, b, aColumn: check.a, bColumn: check.b, gap };
+  const labelOf = (id: string) => groups.find((gr) => gr.id === id)?.label ?? id;
+  const signed = (v: number) => money.format(v).replace('-', '−');
+  gapBox.replaceChildren(
+    ...(gap.lower
+      ? [
+          el('p', {}, `${gap.lower === 'a' ? 'A is lower than B' : 'B is lower than A'} by`, el('b', { textContent: money.format(gap.amount) })),
+          ...(gap.cause ? [el('p', {}, 'Main cause: ', el('strong', { textContent: causeOf(gap.cause) }))] : []),
+        ]
+      : [el('p', {}, el('b', { textContent: 'The totals agree' }))]),
+    el('p', { className: 'fx__fine', textContent: `A, ${check.a}: ${money.format(a)}. B, ${check.b}: ${money.format(b)}.` }),
+    ...(gap.parts.length
+      ? [
+          el(
+            'table',
+            { className: 'mx__parts' },
+            el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: 'What makes up the gap' }), el('th', { scope: 'col', textContent: 'A − B' }))),
+            el('tbody', {}, ...gap.parts.map((p) => el('tr', {}, el('td', { textContent: labelOf(p.group) }), el('td', { textContent: signed(p.amount) })))),
+          ),
+        ]
+      : []),
   );
-  totalsBox.hidden = false;
-  const nonZero = groups.filter((gr) => Math.abs(gr.amount ?? 0) > 0.005);
-  groupsNote.textContent = nonZero.length
-    ? `The groups explain the whole gap: ${nonZero.map((gr) => `${gr.label} ${money.format(gr.amount!)}`).join(' + ')} = ${money.format(gap)}.`
-    : 'The two totals agree.';
+  gapBox.hidden = false;
+}
+
+function causeOf(id: string): string {
+  const n = groups.find((gr) => gr.id === id)?.count ?? 0;
+  const [rows, are, have] = [plural(n, 'row'), n === 1 ? 'is' : 'are', n === 1 ? 'has' : 'have'];
+  if (id === 'only_a') return `${rows} ${are} only in A`;
+  if (id === 'only_b') return `${rows} ${are} only in B`;
+  if (id === 'amount') return `${rows} ${have} a different amount`;
+  if (id === 'duplicate') return `${rows} ${have} a key that repeats`;
+  return 'small differences within the allowed amount';
 }
 
 function renderGroups() {
   const clickable = goal() !== 'lookup';
+  groupsBox.classList.toggle('mx__groups--pick', clickable);
   groupsBox.replaceChildren(
     ...groups.map((gr) => {
-      const amount = gr.amount;
-      const kids = [el('b', { textContent: fmt.format(gr.count) }), el('span', { textContent: gr.label }), ...(amount !== undefined ? [el('small', { textContent: money.format(amount) })] : [])];
+      const kids = [el('b', { textContent: fmt.format(gr.count) }), el('span', { textContent: gr.label })];
       if (!clickable) return el('div', { className: `mx__group mx__group--${gr.id}` }, ...kids);
-      const button = el('button', { type: 'button', className: `mx__group mx__group--${gr.id}`, ariaPressed: String(gr.id === shown) }, ...kids);
+      const button = el('button', { type: 'button', className: 'mx__pill', ariaPressed: String(gr.id === shown) }, el('span', { textContent: gr.label }), ' ', el('b', { textContent: fmt.format(gr.count) }));
       button.onclick = () => {
         shown = gr.id;
-        renderGroups();
+        for (const other of groupsBox.children) other.setAttribute('aria-pressed', String(other === button));
         void pickView();
       };
       return button;
     }),
   );
 }
+
+const isDiffer = (id: string): id is DifferGroup => id === 'amount' || id === 'other';
 
 async function pickView() {
   const from = result;
@@ -546,9 +643,10 @@ async function pickView() {
   }
 }
 
+/** Rows that differ are shown as one row per failed check. */
 function viewOf(id: string): View {
-  // "differ" is shown as one row per failed check.
-  return { group: groups.find((x) => x.id === id)?.group, ...(id === 'differ' && { differFrom: stem('a') }) };
+  if (goal() === 'lookup' || id === 'all') return {};
+  return { group: id, ...(isDiffer(id) && { differFrom: stem('a') }) };
 }
 
 /** Rows of the view shown; more than the group's when a row fails several checks. */
@@ -557,12 +655,10 @@ let csvBytes = 0;
 
 async function showView(from: MatchResult) {
   const id = shown;
-  const gr = groups.find((x) => x.id === id);
   const view = viewOf(id);
   const rows = await from.first(view, PREVIEW_ROWS, (select) => engines.a.previewOf(`(${select})`, PREVIEW_ROWS));
   const n = await from.count(view);
   if (from !== result || id !== shown) return;
-  viewTitle.textContent = goal() === 'lookup' || !gr || gr.id === 'all' ? '' : `${fmt.format(gr.count)} ${gr.label}`;
   viewRows = n;
   csvBytes = 0;
   renderTable(rows);
@@ -606,13 +702,17 @@ function renderDownloads() {
 
 function renderTable({ header, rows }: Rows) {
   const aNames = new Set(columnsOf('a').map((c) => c.name));
+  // The list of different amounts ends with the amount in A, in B, and A − B.
+  const amounts = goal() === 'reconcile' && shown === 'amount';
+  const isAmount = (i: number) => amounts && i >= header.length - 3;
+  const show = (v: string, i: number) => (isAmount(i) && v && Number.isFinite(Number(v)) ? exact.format(Number(v)).replace('-', '−') : v);
   const fromB = (h: string) => goal() === 'lookup' && !aNames.has(h);
-  const head = el('thead', {}, el('tr', {}, ...header.map((h) => el('th', { scope: 'col', textContent: h, className: fromB(h) ? 'is-b' : '' }))));
+  const head = el('thead', {}, el('tr', {}, ...header.map((h, i) => el('th', { scope: 'col', textContent: h, className: fromB(h) ? 'is-b' : isAmount(i) ? 'is-num' : '' }))));
   const body = el(
     'tbody',
     {},
     ...rows.map((row) =>
-      el('tr', {}, ...row.map((v, i) => el('td', { textContent: v || (fromB(header[i]!) ? '—' : ''), title: v, className: fromB(header[i]!) ? (v ? 'is-b' : 'is-b is-null') : '' }))),
+      el('tr', {}, ...row.map((v, i) => el('td', { textContent: show(v, i) || (fromB(header[i]!) ? '—' : ''), title: v, className: fromB(header[i]!) ? (v ? 'is-b' : 'is-b is-null') : isAmount(i) ? 'is-num' : '' }))),
     ),
   );
   previewTable.replaceChildren(head, body);
@@ -744,7 +844,14 @@ $<HTMLButtonElement>('dl-xlsx').onclick = (e) =>
       ['Group', 'Rows', 'Explains (A − B)'],
       ...groups.map((gr) => [gr.label, String(gr.count), gr.amount === undefined ? '' : money.format(gr.amount)]),
       [],
-      ...[...totalsBox.querySelectorAll('div')].map((d) => [d.querySelector('small')!.textContent!, d.querySelector('b')!.textContent!]),
+      ...(totals
+        ? [
+            [`Total in A (${totals.aColumn})`, money.format(totals.a)],
+            [`Total in B (${totals.bColumn})`, money.format(totals.b)],
+            ['Gap to explain (A − B)', money.format(totals.a - totals.b)],
+            ...(totals.gap.cause ? [['Main cause', causeOf(totals.gap.cause)]] : []),
+          ]
+        : []),
       ...(cut.length ? [[]] : []),
       ...cut.map((v) => [`“${v.label}” shows the first ${fmt.format(EXCEL_MAX_ROWS)} of ${fmt.format(v.count)} rows, which is all an Excel sheet holds. Its CSV has them all.`]),
     ];
