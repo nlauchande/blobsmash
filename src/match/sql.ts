@@ -213,6 +213,48 @@ export function differenceExpr(kind: 'number' | 'date', a: string, b: string): s
     : `CAST(date_diff('day', TRY_CAST(${b} AS DATE), TRY_CAST(${a} AS DATE)) AS VARCHAR) || ' days'`;
 }
 
+/** The groups that rows with status `differ` fall into. */
+export type DifferGroup = 'amount' | 'other';
+
+/** `amount` when any number check failed, else `other`. Reads the result's `failed` list. */
+export function differGroupExpr(checks: Check[]): string {
+  const numbers = checks.filter((c) => c.kind === 'number').map((c) => quoteText(c.a));
+  return numbers.length ? `CASE WHEN list_has_any(failed, [${numbers.join(', ')}]) THEN 'amount' ELSE 'other' END` : `'other'`;
+}
+
+/** For ORDER BY: the largest difference first, whatever its sign. A missing amount comes last. */
+export function largestFirstExpr(a: string, b: string): string {
+  return `abs(TRY_CAST(${a} AS DOUBLE) - TRY_CAST(${b} AS DOUBLE)) DESC NULLS LAST`;
+}
+
+/**
+ * One group of the rows that differ: a row per failed check, with both values
+ * and A − B. The amounts come largest difference first, and name any other
+ * column that differs in the same row.
+ */
+export function differSql(o: { table: string; group: DifferGroup; keys: KeyPair[]; checks: Check[]; aColumns: string[]; aName: string; bName: string }): string {
+  const { table, group, checks } = o;
+  const key = o.keys.map((k) => `CAST(${quoteIdent(k.a)} AS VARCHAR)`).join(` || ' · ' || `);
+  const listed = checks.filter((c) => (group === 'amount' ? c.kind === 'number' : c.kind !== 'number'));
+  if (!listed.length) return `(SELECT ${key} AS "key" FROM ${table} WHERE false)`;
+  const inA = (c: Check) => quoteIdent(c.a);
+  const inB = (c: Check) => quoteIdent(bOutputName(c.b, o.aColumns, o.bName));
+  const pick = (value: (c: Check) => string) => `CASE f ${listed.map((c) => `WHEN ${quoteText(c.a)} THEN ${value(c)}`).join(' ')} END`;
+  const text = (v: string) => `CAST(${v} AS VARCHAR)`;
+  const names = `[${listed.map((c) => quoteText(c.a)).join(', ')}]`;
+  const amounts = group === 'amount';
+  return (
+    `(SELECT ${key} AS "key", f AS "column", ` +
+    (amounts ? `array_to_string(list_filter(failed, x -> x <> f), ', ') AS "also differs", ` : '') +
+    `${pick((c) => text(inA(c)))} AS ${quoteIdent(`A · ${o.aName}`)}, ` +
+    `${pick((c) => text(inB(c)))} AS ${quoteIdent(`B · ${o.bName}`)}, ` +
+    `${pick((c) => (c.kind === 'text' ? 'NULL' : differenceExpr(c.kind, inA(c), inB(c))))} AS "A − B"` +
+    ` FROM ${table}, unnest(failed) AS t(f) WHERE status = 'differ' AND ${differGroupExpr(checks)} = ${quoteText(group)} AND list_contains(${names}, f)` +
+    (amounts ? ` ORDER BY ${largestFirstExpr(pick((c) => `TRY_CAST(${inA(c)} AS DOUBLE)`), pick((c) => `TRY_CAST(${inB(c)} AS DOUBLE)`))}` : '') +
+    `)`
+  );
+}
+
 /** Runs the final SELECT of a built query into a temporary table, after its setup lines. */
 export function asTable(sql: string, table: string): string {
   const at = sql.lastIndexOf(';\n');
