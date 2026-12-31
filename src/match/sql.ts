@@ -41,15 +41,15 @@ export function keyExpr(table: Side, column: string, clean: boolean): string {
   return `CASE WHEN regexp_full_match(${k}, '[0-9]+') THEN coalesce(nullif(ltrim(${k}, '0'), ''), '0') ELSE ${k} END`;
 }
 
-const keyCols = (side: Side, keys: KeyPair[], clean: boolean) =>
+export const keyCols = (side: Side, keys: KeyPair[], clean: boolean) =>
   keys.map((k, i) => `${keyExpr(side, k[side], clean)} AS __m_k${i}`).join(', ');
 
-const joinOn = (left: string, right: string, keys: KeyPair[]) =>
+export const joinOn = (left: string, right: string, keys: KeyPair[]) =>
   keys.map((_, i) => `${left}.__m_k${i} = ${right}.__m_k${i}`).join(' AND ');
 
-const notNull = (alias: string, keys: KeyPair[]) => keys.map((_, i) => `${alias}.__m_k${i} IS NOT NULL`).join(' AND ');
+export const notNull = (alias: string, keys: KeyPair[]) => keys.map((_, i) => `${alias}.__m_k${i} IS NOT NULL`).join(' AND ');
 
-const keyList = (keys: KeyPair[]) => keys.map((_, i) => `__m_k${i}`).join(', ');
+export const keyList = (keys: KeyPair[]) => keys.map((_, i) => `__m_k${i}`).join(', ');
 
 /** A regex replacement text: the B file's name with `\` doubled, as an SQL string. */
 const renameTo = (bName: string) => quoteText(`\\1 (${bName.replace(/\\/g, '\\\\')})`);
@@ -116,20 +116,27 @@ export function compareSql(o: { keys: KeyPair[]; clean: boolean; bName: string }
   return renameSetup() + renamed(inner, bName, '__m_ra NULLS LAST, __m_rb');
 }
 
-function checkOk(check: Check, clean: boolean): string {
-  const a = `A.${quoteIdent(check.a)}`;
-  const b = `B.${quoteIdent(`__b__${check.b}`)}`;
+/** The value of a checked column as it is compared: a number, a date, or text (cleaned of case and outer spaces). */
+export function checkValue(column: string, kind: CheckKind, clean: boolean): string {
+  if (kind === 'number') return `TRY_CAST(${column} AS DOUBLE)`;
+  if (kind === 'date') return `TRY_CAST(${column} AS DATE)`;
+  return clean ? `nullif(lower(trim(CAST(${column} AS VARCHAR))), '')` : `CAST(${column} AS VARCHAR)`;
+}
+
+/** Whether two values from `checkValue` agree, within the check's tolerance. Never NULL. */
+export function valuesAgree(x: string, y: string, check: Check): string {
   const tol = Number.isFinite(check.tolerance) ? Math.abs(check.tolerance) : 0;
-  if (check.kind === 'number') {
-    const [x, y] = [`TRY_CAST(${a} AS DOUBLE)`, `TRY_CAST(${b} AS DOUBLE)`];
-    return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(${x} - ${y}) <= ${tol} + 1e-9, false))`;
-  }
-  if (check.kind === 'date') {
-    const [x, y] = [`TRY_CAST(${a} AS DATE)`, `TRY_CAST(${b} AS DATE)`];
-    return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(date_diff('day', ${x}, ${y})) <= ${Math.round(tol)}, false))`;
-  }
-  const text = (v: string) => (clean ? `nullif(lower(trim(CAST(${v} AS VARCHAR))), '')` : `CAST(${v} AS VARCHAR)`);
-  return `(${text(a)} IS NOT DISTINCT FROM ${text(b)})`;
+  if (check.kind === 'number') return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(${x} - ${y}) <= ${tol} + 1e-9, false))`;
+  if (check.kind === 'date') return `((${x} IS NULL AND ${y} IS NULL) OR coalesce(abs(date_diff('day', ${x}, ${y})) <= ${Math.round(tol)}, false))`;
+  return `(${x} IS NOT DISTINCT FROM ${y})`;
+}
+
+function checkOk(check: Check, clean: boolean): string {
+  return valuesAgree(
+    checkValue(`A.${quoteIdent(check.a)}`, check.kind, clean),
+    checkValue(`B.${quoteIdent(`__b__${check.b}`)}`, check.kind, clean),
+    check,
+  );
 }
 
 /**
@@ -230,27 +237,41 @@ export function largestFirstExpr(a: string, b: string): string {
 /**
  * One group of the rows that differ: a row per failed check, with both values
  * and A − B. The amounts come largest difference first, and name any other
- * column that differs in the same row.
+ * column that differs in the same row. `table` holds a result as reconcileSql
+ * gives it. `listed` is for a slice of a big result: rows picked and put in
+ * order already, each with the name of its failed check as `__m_f`.
  */
-export function differSql(o: { table: string; group: DifferGroup; keys: KeyPair[]; checks: Check[]; aColumns: string[]; aName: string; bName: string }): string {
+export function differSql(o: {
+  table: string;
+  listed?: string;
+  group: DifferGroup;
+  keys: KeyPair[];
+  checks: Check[];
+  aColumns: string[];
+  aName: string;
+  bName: string;
+}): string {
   const { table, group, checks } = o;
   const key = o.keys.map((k) => `CAST(${quoteIdent(k.a)} AS VARCHAR)`).join(` || ' · ' || `);
-  const listed = checks.filter((c) => (group === 'amount' ? c.kind === 'number' : c.kind !== 'number'));
-  if (!listed.length) return `(SELECT ${key} AS "key" FROM ${table} WHERE false)`;
+  const mine = checks.filter((c) => (group === 'amount' ? c.kind === 'number' : c.kind !== 'number'));
+  if (!mine.length) return `(SELECT ${key} AS "key" FROM ${table} WHERE false)`;
   const inA = (c: Check) => quoteIdent(c.a);
   const inB = (c: Check) => quoteIdent(bOutputName(c.b, o.aColumns, o.bName));
-  const pick = (value: (c: Check) => string) => `CASE f ${listed.map((c) => `WHEN ${quoteText(c.a)} THEN ${value(c)}`).join(' ')} END`;
+  const pick = (value: (c: Check) => string) => `CASE __m_f ${mine.map((c) => `WHEN ${quoteText(c.a)} THEN ${value(c)}`).join(' ')} END`;
   const text = (v: string) => `CAST(${v} AS VARCHAR)`;
-  const names = `[${listed.map((c) => quoteText(c.a)).join(', ')}]`;
+  const names = `[${mine.map((c) => quoteText(c.a)).join(', ')}]`;
   const amounts = group === 'amount';
+  const from =
+    o.listed ??
+    `(SELECT *, unnest(failed) AS __m_f FROM ${table} WHERE status = 'differ' AND ${differGroupExpr(checks)} = ${quoteText(group)}) WHERE list_contains(${names}, __m_f)`;
+  const sorted = amounts && !o.listed;
   return (
-    `(SELECT ${key} AS "key", f AS "column", ` +
-    (amounts ? `array_to_string(list_filter(failed, x -> x <> f), ', ') AS "also differs", ` : '') +
+    `(SELECT ${key} AS "key", __m_f AS "column", ` +
+    (amounts ? `array_to_string(list_filter(failed, x -> x <> __m_f), ', ') AS "also differs", ` : '') +
     `${pick((c) => text(inA(c)))} AS ${quoteIdent(`A · ${o.aName}`)}, ` +
     `${pick((c) => text(inB(c)))} AS ${quoteIdent(`B · ${o.bName}`)}, ` +
-    `${pick((c) => (c.kind === 'text' ? 'NULL' : differenceExpr(c.kind, inA(c), inB(c))))} AS "A − B"` +
-    ` FROM ${table}, unnest(failed) AS t(f) WHERE status = 'differ' AND ${differGroupExpr(checks)} = ${quoteText(group)} AND list_contains(${names}, f)` +
-    (amounts ? ` ORDER BY ${largestFirstExpr(pick((c) => `TRY_CAST(${inA(c)} AS DOUBLE)`), pick((c) => `TRY_CAST(${inB(c)} AS DOUBLE)`))}` : '') +
+    `${pick((c) => (c.kind === 'text' ? 'NULL' : differenceExpr(c.kind, inA(c), inB(c))))} AS "A − B" FROM ${from}` +
+    (sorted ? ` ORDER BY ${largestFirstExpr(pick((c) => `TRY_CAST(${inA(c)} AS DOUBLE)`), pick((c) => `TRY_CAST(${inB(c)} AS DOUBLE)`))}` : '') +
     `)`
   );
 }

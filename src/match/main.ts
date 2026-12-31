@@ -1,7 +1,8 @@
 /**
  * Match two files: two files go into one local DuckDB (tables `a` and `b`),
- * and the SQL in ./sql.ts looks things up, compares the two lists, or
- * reconciles them. Nothing leaves the browser.
+ * which works out the rows that pair up (./pairs.ts), to look things up,
+ * compare the two lists, or reconcile them. Whole rows are read back from the
+ * files a slice at a time (./result.ts). Nothing leaves the browser.
  */
 import '../style.css';
 import '../filter/filter.css';
@@ -9,26 +10,15 @@ import './match.css';
 import { formatBytes, plural, toFilename } from '../format';
 import { EngineError } from '../filter/engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from '../filter/engine';
-import { quoteIdent, quoteText, type Column } from '../filter/query';
+import { quoteIdent, type Column } from '../filter/query';
 import { registerServiceWorker } from '../pwa';
 import { offerRetry } from '../ui/retry';
+import type { BigExcelRequest } from './big-excel-worker';
 import { circles } from './circles';
 import { explainGap, type Gap } from './gap';
-import {
-  asTable,
-  bOutputName,
-  compareSql,
-  differGroupExpr,
-  differSql,
-  lookupSql,
-  keySummarySql,
-  reconcileSql,
-  type Check,
-  type CheckKind,
-  type DifferGroup,
-  type KeyPair,
-  type Side,
-} from './sql';
+import type { Match, Sources } from './pairs';
+import { MatchResult, StaleResult, TooManyRows, type View } from './result';
+import { keySummarySql, type Check, type CheckKind, type DifferGroup, type KeyPair, type Side } from './sql';
 import { suggestKeys } from './suggest';
 
 type Goal = 'lookup' | 'compare' | 'reconcile';
@@ -65,7 +55,20 @@ const swapButton = $<HTMLButtonElement>('swap');
 
 const EXCEL_MAX_ROWS = 1_048_575;
 const PREVIEW_ROWS = 100;
-const RESULT = 'm_result';
+/** Reports with more rows than this are written to Excel a piece at a time. */
+const BIG_REPORT_ROWS = 200_000;
+const EXCEL_PIECE = 25_000;
+/** A CSV this big says its size on the button first. No CSV under SIZE_FROM_ROWS rows is worth sampling for it. */
+const BIG_CSV_BYTES = 1024 ** 3;
+const SIZE_FROM_ROWS = 2_000_000;
+
+/**
+ * How Parquet files are read here: each column of a block in one go, as every
+ * separate read is a slow trip to the browser's file reader, and thousands of
+ * small ones took longer than the work itself. Nothing read is kept, as the
+ * files can be bigger than the memory there is.
+ */
+const PARQUET_READS = 'SET prefetch_all_parquet_files = true; SET enable_external_file_cache = false';
 
 const fmt = new Intl.NumberFormat();
 const money = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -83,18 +86,19 @@ let keys: KeyPair[] = [];
 let checks: Check[] = [];
 let bring = new Set<string>();
 const rowsOf = (side: Side) => loaded[side]?.opened.total ?? 0;
-let lastCounts: { a_matched: number; a_rows: number; b_matched: number; b_rows: number } | undefined;
 interface Group {
   id: string;
   label: string;
   count: number;
-  where: string;
   /** What the group adds to the gap, A minus B. */
   amount?: number;
 }
 /** The groups of the last result and the one shown. */
 let groups: Group[] = [];
 let totals: { a: number; b: number; aColumn: string; bColumn: string; gap: Gap } | undefined;
+let result: MatchResult | undefined;
+/** The last result giving back its memory; files are opened and matches run after that. */
+let closing: Promise<unknown> = Promise.resolve();
 let shown = '';
 let generation = 0;
 
@@ -149,7 +153,9 @@ async function openSide(side: Side, file: File, sheet?: number) {
   say(`Reading ${file.name}…`);
   page.classList.add('is-busy');
   try {
+    await closing;
     const opened = await engines[side].open(file, sheet);
+    if (opened.kind === 'parquet') await engines[side].rows(PARQUET_READS);
     summaries.clear();
     loaded[side] = { file, opened };
     s.name.textContent = file.name;
@@ -361,7 +367,6 @@ async function refreshCounts() {
   repeatField.hidden = true;
   if (!ks.length) {
     countEl.textContent = 'Pick a column in each file to match on.';
-    lastCounts = undefined;
     return;
   }
   try {
@@ -372,11 +377,9 @@ async function refreshCounts() {
       countEl.classList.add('is-busy');
       countEl.textContent = `Counting matches across ${fmt.format(rowsOf('a') + rowsOf('b'))} rows…`;
     }, 150);
-    const sum = await pending.finally(() => clearTimeout(slow));
+    const c = await pending.finally(() => clearTimeout(slow));
     if (mine !== generation) return;
     countEl.classList.remove('is-busy');
-    lastCounts = { a_matched: sum.a_matched, a_rows: sum.a_rows, b_matched: sum.b_matched, b_rows: sum.b_rows };
-    const c = lastCounts;
     const pct = (x: number, of: number) => (of ? ` (${Math.round((100 * x) / of)}%)` : '');
     countEl.replaceChildren(
       el('strong', { textContent: `${fmt.format(c.a_matched)} of ${fmt.format(c.a_rows)}` }),
@@ -385,7 +388,7 @@ async function refreshCounts() {
       '.',
     );
     const warn: string[] = [];
-    const [ka, ra, kb, rb] = [sum.a_dup_keys, sum.a_dup_rows, sum.b_dup_keys, sum.b_dup_rows];
+    const [ka, ra, kb, rb] = [c.a_dup_keys, c.a_dup_rows, c.b_dup_keys, c.b_dup_rows];
     if (goal() === 'lookup' && kb) {
       warn.push(`${plural(kb, 'key')} ${kb === 1 ? 'appears' : 'appear'} more than once in B (${plural(rb, 'row')}). Rows of A use the first match unless you choose otherwise below.`);
       repeatField.hidden = false;
@@ -406,9 +409,12 @@ async function refreshCounts() {
 
 // ── Running and showing the result ──────────────────────────────────────────
 
+/** Hides the result and frees its pairs. A download still running stops. */
 function clearResult() {
   resultBox.hidden = true;
   groups = [];
+  if (result) closing = result.close();
+  result = undefined;
   fold(false);
 }
 
@@ -435,30 +441,45 @@ $('change-setup').onclick = () => {
 
 const readyChecks = () => checks.filter((c) => c.a && c.b);
 
-function buildSql(): string | undefined {
-  const ks = readyKeys();
-  if (!ks.length) return undefined;
-  const clean = cleanBox.checked;
-  const bName = stem('b');
-  if (goal() === 'lookup') return lookupSql({ keys: ks, bring: [...bring], clean, repeat: repeatSelect.value === 'repeat', bName });
-  if (goal() === 'compare') return compareSql({ keys: ks, clean, bName });
-  return reconcileSql({ keys: ks, checks: readyChecks(), clean, bName });
+function chosenMatch(ks: KeyPair[], duplicates: boolean): Match {
+  const shared = { keys: ks.map((k) => ({ ...k })), clean: cleanBox.checked, bName: stem('b') };
+  if (goal() === 'lookup') return { ...shared, goal: 'lookup', bring: [...bring], repeat: repeatSelect.value === 'repeat' };
+  if (goal() === 'compare') return { ...shared, goal: 'compare' };
+  return { ...shared, goal: 'reconcile', checks: readyChecks().map((c) => ({ ...c })), duplicates };
+}
+
+function sources(): Sources {
+  const of = (side: Side) => {
+    const columns = columnsOf(side).map((c) => c.name);
+    return { ...engines[side].numberedRows(columns), columns };
+  };
+  return { a: of('a'), b: of('b') };
 }
 
 async function run() {
-  const sql = buildSql();
-  if (!sql) {
+  const ks = readyKeys();
+  if (!ks.length || !loaded.a || !loaded.b) {
     say('Pick a column in each file to match on.', true);
     return;
   }
   const button = $<HTMLButtonElement>('run');
   button.disabled = true;
-  say('Matching…');
+  clearResult();
+  say(`Pairing ${fmt.format(rowsOf('a') + rowsOf('b'))} rows…`);
+  let mine: MatchResult | undefined;
   try {
     const started = performance.now();
-    await engines.a.rows(asTable(sql, RESULT));
+    // Known already in most cases: the count above the button uses it too.
+    const counting = summaryOf(ks, cleanBox.checked).catch(() => undefined);
+    const chosen = chosenMatch(ks, true);
+    mine = result = new MatchResult(engines.a, chosen, sources());
+    await closing;
+    const sum = await counting;
+    if (chosen.goal === 'reconcile') chosen.duplicates = !sum || sum.a_dup_keys + sum.b_dup_keys > 0;
+    await mine.build(!sum || (sum.a_dup_keys > 0 && sum.b_dup_keys > 0));
     const ms = Math.round(performance.now() - started);
-    await showGroups();
+    await showGroups(mine, sum);
+    if (mine.isClosed) return;
     say(`Matched in ${ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`}.`);
     filenameInput.value = defaultName();
     renderRecap();
@@ -466,13 +487,22 @@ async function run() {
     fold(true);
     resultBox.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
+    void saySize();
   } catch (error) {
-    console.error(error);
+    if (mine?.isClosed) {
+      // A file or setting changed meanwhile, which has its own message.
+      if (/^(Pairing|Adding|Reading the first)/.test(status.textContent ?? '')) say('');
+      return;
+    }
+    if (!(error instanceof TooManyRows)) console.error(error);
+    clearResult();
     const message = error instanceof Error ? error.message.split('\n')[0]! : String(error);
     say(
-      /out of memory/i.test(message)
-        ? `These files are too big to match in this tab: the browser gives it about 3 GB of memory. Try smaller files, or fewer columns.`
-        : `That match didn’t work: ${message}`,
+      error instanceof TooManyRows
+        ? `That key repeats in both files, so matching on it would give ${fmt.format(error.count)} rows. Pick a column that tells rows apart, or match on two columns.`
+        : /out of memory/i.test(message)
+          ? `These files are too big to match in this tab: the browser gives it about 3 GB of memory. Try smaller files, or fewer columns.`
+          : `That match didn’t work: ${message}`,
       true,
     );
   } finally {
@@ -480,34 +510,28 @@ async function run() {
   }
 }
 
-async function countBy(column: string) {
-  const rows = await engines.a.rows(`SELECT ${column} AS g, count(*) AS n FROM ${RESULT} GROUP BY 1`);
-  return new Map(rows.map((r) => [String(r.g), num(r.n)]));
-}
-
-async function showGroups() {
-  const g = goal();
+async function showGroups(from: MatchResult, sum?: Summary) {
+  const { goal: g } = from.match;
   answerBox.hidden = g === 'lookup';
   gapBox.hidden = true;
   totals = undefined;
+  const by = await from.counts(true);
+  const total = [...by.values()].reduce((x, y) => x + y, 0);
   if (g === 'lookup') {
-    const [{ n } = { n: 0 }] = await engines.a.rows(`SELECT count(*) AS n FROM ${RESULT}`);
-    const c = lastCounts!;
+    const missing = by.get('missing') ?? 0;
     groups = [
-      { id: 'all', label: 'rows kept', count: num(n), where: '' },
-      { id: 'matched', label: 'matched', count: c.a_matched, where: '' },
-      { id: 'missing', label: 'not found', count: c.a_rows - c.a_matched, where: '' },
+      { id: 'all', label: 'rows kept', count: total },
+      { id: 'matched', label: 'matched', count: sum?.a_matched ?? total - missing },
+      { id: 'missing', label: 'not found', count: missing },
     ];
   } else if (g === 'compare') {
-    const by = await countBy('found_in');
     groups = [
-      { id: 'all', label: 'rows', count: [...by.values()].reduce((x, y) => x + y, 0), where: '' },
-      ...(['both', 'only A', 'only B'] as const).map((v) => ({ id: v, label: v === 'both' ? 'in both' : `${v.replace('only', 'only in')}`, count: by.get(v) ?? 0, where: `found_in = ${quoteText(v)}` })),
+      { id: 'all', label: 'rows', count: total },
+      ...(['both', 'only A', 'only B'] as const).map((v) => ({ id: v, label: v === 'both' ? 'in both' : `${v.replace('only', 'only in')}`, count: by.get(v) ?? 0 })),
     ];
     const at = (id: string, label: string) => ({ count: by.get(id) ?? 0, label });
     circlesBox.replaceChildren(circles({ onlyA: at('only A', 'only in A'), both: [at('both', 'in both')], onlyB: at('only B', 'only in B') }));
   } else {
-    const by = await countBy(groupExpr());
     const others = readyChecks().filter((c) => c.kind !== 'number');
     const label: Record<string, string> = {
       amount: 'different amount',
@@ -518,7 +542,7 @@ async function showGroups() {
       agree: 'agree',
     };
     groups = Object.keys(label)
-      .map((id) => ({ id, label: label[id]!, count: by.get(id) ?? 0, where: `status = ${quoteText(id)}` }))
+      .map((id) => ({ id, label: label[id]!, count: by.get(id) ?? 0 }))
       .filter((gr) => gr.count);
     const at = (id: string, text: string) => ({ count: by.get(id) ?? 0, label: text });
     circlesBox.replaceChildren(
@@ -528,27 +552,25 @@ async function showGroups() {
         onlyB: at('only_b', 'only in B'),
       }),
     );
-    await showGap();
+    say('Adding up…');
+    await showGap(from);
   }
   shown = groups[0]?.id ?? '';
   renderGroups();
-  await showView();
+  say('Reading the first rows…');
+  await showView(from);
 }
 
-/** A reconciled row's group: its status, with "differ" split into amounts and the rest. */
-const groupExpr = () => `CASE WHEN status = 'differ' THEN ${differGroupExpr(readyChecks())} ELSE status END`;
-
 /** Totals of the first number check, and how much of the gap each group explains. */
-async function showGap() {
+async function showGap(from: MatchResult) {
   const check = readyChecks().find((c) => c.kind === 'number');
   if (!check) return;
   const aCol = quoteIdent(check.a);
-  const bOut = quoteIdent(bOutputName(check.b, columnsOf('a').map((c) => c.name), stem('b')));
   const dbl = (c: string) => `coalesce(sum(TRY_CAST(${c} AS DOUBLE)), 0)`;
   const [tot] = await engines.a.rows(`SELECT (SELECT ${dbl(aCol)} FROM a) AS ta, (SELECT ${dbl(quoteIdent(check.b))} FROM b) AS tb`);
-  const per = await engines.a.rows(`SELECT ${groupExpr()} AS g, ${dbl(aCol)} AS sa, ${dbl(bOut)} AS sb FROM ${RESULT} WHERE status <> 'duplicate' GROUP BY 1`);
+  const [inA, inB] = [await from.sums('a', check.a, true), await from.sums('b', check.b, true)];
   const [a, b] = [num(tot!.ta), num(tot!.tb)];
-  const parts = Object.fromEntries(per.map((r) => [String(r.g), num(r.sa) - num(r.sb)]));
+  const parts = Object.fromEntries([...inA].filter(([group]) => group !== 'duplicate').map(([group, sum]) => [group, sum - (inB.get(group) ?? 0)]));
   // A repeated key can pair up more than once, so its part is what the others leave.
   if (groups.some((gr) => gr.id === 'duplicate')) parts.duplicate = a - b - Object.values(parts).reduce((x, y) => x + y, 0);
   for (const gr of groups) gr.amount = parts[gr.id] ?? 0;
@@ -599,7 +621,7 @@ function renderGroups() {
       button.onclick = () => {
         shown = gr.id;
         for (const other of groupsBox.children) other.setAttribute('aria-pressed', String(other === button));
-        void showView();
+        void pickView();
       };
       return button;
     }),
@@ -608,25 +630,74 @@ function renderGroups() {
 
 const isDiffer = (id: string): id is DifferGroup => id === 'amount' || id === 'other';
 
-function sourceOf(gr: Group | undefined): { table: string; where: string } {
-  if (gr && goal() === 'reconcile' && isDiffer(gr.id)) {
-    const [aName, bName] = [stem('a'), stem('b')];
-    return { table: differSql({ table: RESULT, group: gr.id, keys: readyKeys(), checks: readyChecks(), aColumns: columnsOf('a').map((c) => c.name), aName, bName }), where: '' };
+async function pickView() {
+  const from = result;
+  if (!from) return;
+  try {
+    await showView(from);
+    void saySize();
+  } catch (error) {
+    if (from.isClosed) return;
+    console.error(error);
+    say(`Couldn’t show those rows: ${error instanceof Error ? error.message.split('\n')[0] : error}`, true);
   }
-  return { table: RESULT, where: gr?.where ?? '' };
 }
 
-const viewSource = () => sourceOf(groups.find((x) => x.id === shown));
+/** Rows that differ are shown as one row per failed check. */
+function viewOf(id: string): View {
+  if (goal() === 'lookup' || id === 'all') return {};
+  return { group: id, ...(isDiffer(id) && { differFrom: stem('a') }) };
+}
 
-async function showView() {
-  const { table, where } = viewSource();
-  const rows = await engines.a.previewOf(table, PREVIEW_ROWS, where);
-  const [{ n } = { n: 0 }] = await engines.a.rows(`SELECT count(*) AS n FROM ${table}${where ? ` WHERE ${where}` : ''}`);
+/** Rows of the view shown; more than the group's when a row fails several checks. */
+let viewRows = 0;
+let csvBytes = 0;
+
+async function showView(from: MatchResult) {
+  const id = shown;
+  const view = viewOf(id);
+  const rows = await from.first(view, PREVIEW_ROWS, (select) => engines.a.previewOf(`(${select})`, PREVIEW_ROWS));
+  const n = await from.count(view);
+  if (from !== result || id !== shown) return;
+  viewRows = n;
+  csvBytes = 0;
   renderTable(rows);
-  previewNote.textContent = num(n) > PREVIEW_ROWS ? `Showing the first ${PREVIEW_ROWS} of ${fmt.format(num(n))}. The download has them all.` : num(n) ? '' : 'No rows here.';
-  const xlsx = $<HTMLButtonElement>('dl-xlsx');
-  xlsx.disabled = num(n) > EXCEL_MAX_ROWS && goal() !== 'reconcile';
-  xlsx.textContent = goal() === 'reconcile' ? 'Download report (Excel)' : 'Download Excel';
+  const tooLong = n > EXCEL_MAX_ROWS && goal() !== 'reconcile';
+  previewNote.textContent =
+    n > PREVIEW_ROWS
+      ? `Showing the first ${PREVIEW_ROWS} of ${fmt.format(n)}. The ${tooLong ? 'CSV' : 'download'} has them all.${tooLong ? ` An Excel sheet stops at ${fmt.format(EXCEL_MAX_ROWS)} rows.` : ''}`
+      : n
+        ? ''
+        : 'No rows here.';
+  renderDownloads();
+}
+
+/** Works out about how big a long CSV will be, after the result is on screen, and says so on the button. */
+async function saySize() {
+  const [from, id, rows] = [result, shown, viewRows];
+  if (!from || rows < SIZE_FROM_ROWS) return;
+  try {
+    const bytes = await from.csvSize(viewOf(id), rows);
+    if (from !== result || id !== shown) return;
+    csvBytes = bytes;
+    renderDownloads();
+  } catch (error) {
+    if (!from.isClosed) console.error(error);
+  }
+}
+
+const preparing = new Set<HTMLButtonElement>();
+
+function renderDownloads() {
+  const [csv, xlsx] = [$<HTMLButtonElement>('dl-csv'), $<HTMLButtonElement>('dl-xlsx')];
+  if (!preparing.has(csv)) {
+    csv.disabled = false;
+    csv.textContent = csvBytes > BIG_CSV_BYTES ? `Download CSV (about ${(csvBytes / 1024 ** 3).toFixed(1)} GB)` : 'Download CSV';
+  }
+  if (!preparing.has(xlsx)) {
+    xlsx.disabled = viewRows > EXCEL_MAX_ROWS && goal() !== 'reconcile';
+    xlsx.textContent = goal() === 'reconcile' ? 'Download report (Excel)' : 'Download Excel';
+  }
 }
 
 function renderTable({ header, rows }: Rows) {
@@ -649,26 +720,47 @@ function renderTable({ header, rows }: Rows) {
 
 // ── Downloads ────────────────────────────────────────────────────────────────
 
-function save(bytes: Uint8Array | ArrayBuffer, extension: string, type: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
+/**
+ * Saves a file, unless the browser couldn't hold it: it only notices when the
+ * file is read, and would then cancel the download without a word.
+ */
+async function save(blob: Blob, extension: string) {
+  try {
+    await blob.slice(-1).arrayBuffer();
+  } catch {
+    throw new Error(
+      `the browser has no room for a file of about ${formatBytes(blob.size)}. A private window can only keep files in memory, so try a normal one, or free some disk space${goal() === 'lookup' ? '' : ', or download one group at a time'}.`,
+    );
+  }
+  const url = URL.createObjectURL(blob);
   el('a', { href: url, download: toFilename(filenameInput.value, extension) }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-async function busy(button: HTMLButtonElement, work: () => Promise<void>) {
-  const before = button.textContent;
+async function busy(button: HTMLButtonElement, work: (from: MatchResult, progress: (done: number, of: number) => void) => Promise<void>) {
+  const from = result;
+  if (!from) return;
+  preparing.add(button);
   button.disabled = true;
   button.textContent = 'Preparing…';
   try {
-    await work();
+    await work(from, (done, of) => {
+      if (of > 1) button.textContent = `Preparing… ${Math.floor((100 * done) / of)}%`;
+    });
   } catch (error) {
-    console.error(error);
-    say(`Download failed: ${error instanceof Error ? error.message : error}`, true);
+    if (from.isClosed || error instanceof StaleResult) {
+      say('The files or settings changed, so that download was stopped.');
+    } else {
+      console.error(error);
+      say(`Download failed: ${error instanceof Error ? error.message : error}`, true);
+    }
   } finally {
-    button.textContent = before;
-    button.disabled = false;
+    preparing.delete(button);
+    renderDownloads();
   }
 }
+
+const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 function writeXlsx(sheets: { name: string; rows: string[][] }[]): Promise<ArrayBuffer> {
   const worker = new Worker(new URL('./excel-worker.ts', import.meta.url), { type: 'module' });
@@ -681,20 +773,70 @@ function writeXlsx(sheets: { name: string; rows: string[][] }[]): Promise<ArrayB
 
 const asSheet = ({ header, rows }: Rows) => [header, ...rows];
 
+interface ReportSheet {
+  name: string;
+  /** Rows as they are, or a view of the result. */
+  rows: string[][] | { view: View; count: number };
+}
+
+const upTo = (n: number) => Math.min(n, EXCEL_MAX_ROWS);
+
+/** Writes sheets to one workbook: at once when they are small, a piece at a time when they aren't. */
+async function writeReport(from: MatchResult, sheets: ReportSheet[], progress: (done: number, of: number) => void): Promise<Blob> {
+  const total = sheets.reduce((sum, { rows }) => sum + (Array.isArray(rows) ? 0 : upTo(rows.count)), 0);
+  if (total > BIG_REPORT_ROWS) return writeBigReport(from, sheets, total, progress);
+  const full = [];
+  for (const { name, rows } of sheets) {
+    full.push({ name, rows: Array.isArray(rows) ? rows : asSheet(await from.first(rows.view, EXCEL_MAX_ROWS, (select) => engines.a.previewOf(`(${select})`, EXCEL_MAX_ROWS))) });
+  }
+  return new Blob([await writeXlsx(full)], { type: XLSX_TYPE });
+}
+
+async function writeBigReport(from: MatchResult, sheets: ReportSheet[], total: number, progress: (done: number, of: number) => void): Promise<Blob> {
+  const worker = new Worker(new URL('./big-excel-worker.ts', import.meta.url), { type: 'module' });
+  const send = (request: BigExcelRequest, transfer: Transferable[] = []) =>
+    new Promise<Blob | null>((resolve, reject) => {
+      worker.onmessage = ({ data }) => resolve(data as Blob | null);
+      worker.onerror = (event) => reject(new Error(event.message));
+      worker.postMessage(request, transfer);
+    });
+  try {
+    await send({ sheets: sheets.map((s) => s.name) });
+    let before = 0;
+    for (const { rows } of sheets) {
+      await send({ nextSheet: true });
+      if (Array.isArray(rows)) {
+        await send({ rows });
+        continue;
+      }
+      await from.csvPieces(rows.view, EXCEL_MAX_ROWS, EXCEL_PIECE, (csv, done) => {
+        progress(before + done, total);
+        return send({ csv }, [csv.buffer]);
+      });
+      before += upTo(rows.count);
+    }
+    return new Blob([(await send({ finish: true }))!], { type: XLSX_TYPE });
+  } finally {
+    worker.terminate();
+  }
+}
+
 $<HTMLButtonElement>('dl-csv').onclick = (e) =>
-  busy(e.currentTarget as HTMLButtonElement, async () => {
-    const { table, where } = viewSource();
-    save(await engines.a.csvOf(table, where), 'csv', 'text/csv');
-  });
+  busy(e.currentTarget as HTMLButtonElement, async (from, progress) => save(await from.csv(viewOf(shown), progress), 'csv'));
 
 $<HTMLButtonElement>('dl-xlsx').onclick = (e) =>
-  busy(e.currentTarget as HTMLButtonElement, async () => {
-    const xlsxType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  busy(e.currentTarget as HTMLButtonElement, async (from, progress) => {
     if (goal() !== 'reconcile') {
-      const { table, where } = viewSource();
-      save(await writeXlsx([{ name: goal() === 'lookup' ? 'Matched' : 'Compared', rows: asSheet(await engines.a.previewOf(table, EXCEL_MAX_ROWS, where)) }]), 'xlsx', xlsxType);
+      const sheet = { name: goal() === 'lookup' ? 'Matched' : 'Compared', rows: { view: viewOf(shown), count: viewRows } };
+      await save(await writeReport(from, [sheet], progress), 'xlsx');
       return;
     }
+    const views = [];
+    for (const gr of groups) {
+      const view = viewOf(gr.id);
+      views.push({ label: gr.label, view, count: await from.count(view) });
+    }
+    const cut = views.filter((v) => v.count > EXCEL_MAX_ROWS);
     const summary: string[][] = [
       ['Reconciliation of', loaded.a!.file.name, 'with', loaded.b!.file.name],
       ['Matched on', readyKeys().map((k) => `${k.a} = ${k.b}`).join(', ')],
@@ -710,13 +852,12 @@ $<HTMLButtonElement>('dl-xlsx').onclick = (e) =>
             ...(totals.gap.cause ? [['Main cause', causeOf(totals.gap.cause)]] : []),
           ]
         : []),
+      ...(cut.length ? [[]] : []),
+      ...cut.map((v) => [`“${v.label}” shows the first ${fmt.format(EXCEL_MAX_ROWS)} of ${fmt.format(v.count)} rows, which is all an Excel sheet holds. Its CSV has them all.`]),
     ];
-    const sheets = [{ name: 'Summary', rows: summary }];
-    for (const gr of groups) {
-      const { table, where } = sourceOf(gr);
-      sheets.push({ name: gr.label.replace(/^./, (c) => c.toUpperCase()), rows: asSheet(await engines.a.previewOf(table, EXCEL_MAX_ROWS, where)) });
-    }
-    save(await writeXlsx(sheets), 'xlsx', xlsxType);
+    const sheets: ReportSheet[] = [{ name: 'Summary', rows: summary }];
+    for (const { label, view, count } of views) sheets.push({ name: label.replace(/^./, (c) => c.toUpperCase()), rows: { view, count } });
+    await save(await writeReport(from, sheets, progress), 'xlsx');
   });
 
 // ── Wiring ───────────────────────────────────────────────────────────────────
