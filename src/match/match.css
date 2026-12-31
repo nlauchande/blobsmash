@@ -163,7 +163,7 @@
   min-width: 0;
   min-height: 2.5rem;
   padding: 0 0.6rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
@@ -202,7 +202,7 @@
 }
 
 .mx__note--warn {
-  background: var(--danger-tint);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
 }
 
 .mx__clean {

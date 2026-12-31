@@ -1,10 +1,5 @@
 /* Filter rows (prototype). Builds on the shared look in ../style.css. */
 
-.fx {
-  width: min(100% - 2rem, 64rem);
-  margin-inline: auto;
-}
-
 .fx #status:not(:empty) {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
@@ -16,6 +11,10 @@
 .fx #status.is-error {
   background: var(--danger-tint);
   color: var(--danger);
+}
+
+.fx #status .btn {
+  margin-left: 0.5rem;
 }
 
 .fx__work {
@@ -90,11 +89,11 @@
   align-items: center;
 }
 
-.fx input[type='text'],
+.fx input[type='text']:not(.field__box input),
 .fx select {
   min-height: 2.5rem;
   padding: 0 0.7rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: 10px;
   background: var(--paper);
   color: var(--ink);

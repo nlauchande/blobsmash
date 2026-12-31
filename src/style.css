@@ -4,6 +4,7 @@
   --ink: #1a1822;
   --muted: #625e70;
   --line: #dbd6ca;
+  --control: #858073;
   --accent: #ff5533;
   --accent-ink: #1a1822;
   --indigo: #2b23c9;
@@ -24,6 +25,7 @@
     --ink: #f1eee6;
     --muted: #a5a0b4;
     --line: #353241;
+    --control: #77728a;
     --accent: #ff6a4d;
     --accent-ink: #15141b;
     --indigo: #8f88ff;
@@ -93,6 +95,12 @@ main,
   max-width: 44rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
+}
+
+/* Tables need room: Find rows and Match are wider than the other pages. */
+main.fx,
+body:has(main.fx) > :is(.top, .foot) {
+  max-width: 64rem;
 }
 
 .top {
@@ -243,7 +251,7 @@ main {
     display: grid;
     grid-template-columns: 1fr 13rem;
     column-gap: 1.5rem;
-    align-items: end;
+    align-items: start;
   }
 
   .intro:has(.demo-thumb) h1 {
@@ -923,7 +931,7 @@ html.is-sorting * {
   min-width: 6rem;
   min-height: 2.1rem;
   padding: 0.2rem 0.6rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: 9px;
   background: var(--surface);
   color: var(--ink);
@@ -1010,7 +1018,7 @@ html.is-sorting * {
   align-items: center;
   min-height: 2.75rem;
   padding-inline: 0.75rem;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: 12px;
   background: var(--paper);
   color: var(--muted);
@@ -1211,8 +1219,57 @@ html.is-sorting * {
 }
 
 @media (max-width: 30rem) {
-  .kind-pick {
-    grid-template-columns: 1fr;
+  .kind-pick label {
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.4rem;
+  }
+
+  .kind-pick .kind-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Still read out, but there is no room to show it. */
+  .kind-pick small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* On a phone the save bar folds to one line, so it doesn't cover the files. */
+.actions__fields {
+  display: contents;
+}
+
+.actions__fold {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .actions__fold {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .actions__fold span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .actions:has(.actions__fold [aria-expanded='false']) .actions__fields {
+    display: none;
   }
 }
 
