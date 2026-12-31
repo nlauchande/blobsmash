@@ -8,6 +8,9 @@
   --accent: #ff5533;
   --accent-ink: #1a1822;
   --indigo: #2b23c9;
+  --on-indigo: #ffffff;
+  --both: #2b0c28;
+  --on-both: #ffffff;
   --danger: #b3261e;
   --danger-tint: #fbeae6;
   --success: #17663a;
@@ -29,6 +32,9 @@
     --accent: #ff6a4d;
     --accent-ink: #15141b;
     --indigo: #8f88ff;
+    --on-indigo: #15141b;
+    --both: #f3dcfa;
+    --on-both: #15141b;
     --danger: #ff9d91;
     --danger-tint: #3a1f1f;
     --success: #7dd3a0;

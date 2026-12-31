@@ -85,6 +85,11 @@
       <p class="status" id="status" role="status"></p>
 
       <section class="fx__work" id="work" hidden>
+        <div class="mx__recap" id="recap" hidden>
+          <p id="recap-text"></p>
+          <button class="btn btn--small" id="change-setup" type="button">Change setup</button>
+        </div>
+
         <div class="fx__card">
           <fieldset class="mx__goals">
             <legend class="fx__lead">What do you want?</legend>
@@ -123,22 +128,25 @@
           <span class="fx__fine">Shows a preview first. Nothing is downloaded yet.</span>
         </div>
 
-        <div class="fx__card fx__result" id="result" hidden>
-          <div class="mx__totals" id="totals" hidden></div>
-          <div class="mx__groups" id="groups"></div>
-          <p class="fx__fine" id="groups-note"></p>
-          <h2 class="mx__view" id="view-title"></h2>
-          <div class="fx__table-wrap"><table class="fx__table" id="preview"></table></div>
-          <p class="fx__fine" id="preview-note"></p>
-          <form class="actions fx__actions" id="actions">
-            <label class="field">
-              <span class="field__label">Save as</span>
-              <span class="field__box"><input id="filename" type="text" value="matched" autocomplete="off" spellcheck="false" maxlength="120" /></span>
-            </label>
-            <button class="btn btn--primary" id="dl-csv" type="button">Download CSV</button>
-            <button class="btn btn--quiet" id="dl-xlsx" type="button">Download Excel</button>
-          </form>
-        </div>
+        <section class="mx__result" id="result" tabindex="-1" aria-label="Result" hidden>
+          <div class="mx__answer" id="answer" hidden>
+            <div class="mx__circles" id="circles"></div>
+            <div class="mx__gap" id="gap" hidden></div>
+          </div>
+          <div class="fx__card fx__result">
+            <div class="mx__groups" id="groups"></div>
+            <div class="fx__table-wrap"><table class="fx__table" id="preview"></table></div>
+            <p class="fx__fine" id="preview-note"></p>
+            <form class="actions fx__actions" id="actions">
+              <label class="field">
+                <span class="field__label">Save as</span>
+                <span class="field__box"><input id="filename" type="text" value="matched" autocomplete="off" spellcheck="false" maxlength="120" /></span>
+              </label>
+              <button class="btn btn--primary" id="dl-csv" type="button">Download CSV</button>
+              <button class="btn btn--quiet" id="dl-xlsx" type="button">Download Excel</button>
+            </form>
+          </div>
+        </section>
       </section>
     </main>
 
