@@ -1,0 +1,128 @@
+/* Predict a column. Builds on ../style.css, ../filter/filter.css and ../match/match.css. */
+
+.lx__target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.lx__target select { flex: 0 1 18rem; min-width: 0; font-weight: 400; }
+
+.lx .lx__tasks { grid-template-columns: 1fr 1fr; margin-bottom: 0.5rem; }
+.lx__tasks label:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+
+.lx__notes { display: grid; gap: 0.5rem; }
+.lx__notes:not(:empty) { margin-top: 0.75rem; }
+
+.lx__note {
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--indigo);
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.lx__note--warn { border-left-color: var(--accent); }
+.lx__note--stop { border-left-color: var(--danger); background: var(--danger-tint); }
+.lx__note button { margin-top: 0.4rem; }
+
+.lx__sub { margin-top: 0.9rem; font-size: 0.9rem; font-weight: 600; }
+
+.lx__left {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.lx__left label { display: inline-flex; gap: 0.45rem; align-items: baseline; cursor: pointer; overflow-wrap: anywhere; }
+.lx__left b { color: var(--ink); font-weight: 600; }
+
+.lx__busy { display: grid; gap: 0.5rem; justify-items: start; }
+
+.lx__bar {
+  width: 100%;
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.lx__bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--indigo);
+  transition: width 0.15s linear;
+}
+
+.lx__headline {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lx__headline:focus { outline: none; }
+.lx__compared { margin-top: 0.4rem; text-wrap: pretty; }
+.lx__scores { margin-top: 1rem; }
+
+.lx__h2 { margin: 0 0 0.4rem; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.lx__h3 { margin: 1.5rem 0 0.35rem; font-size: 1rem; }
+
+/* Real answers down the side, guesses across the top; the darker the cell, the more rows. */
+.lx__grid { border-collapse: separate; border-spacing: 2px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.lx__grid-wrap { overflow-x: auto; margin-top: 0.5rem; }
+.lx__grid th { max-width: 9rem; padding: 0.35rem 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lx__grid tbody th { text-align: right; }
+.lx__grid td {
+  min-width: 3.6rem;
+  padding: 0.5rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--indigo) calc(var(--share) * 34%), var(--paper));
+  text-align: center;
+}
+.lx__grid td.is-right { font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+.lx__classes td:not(:first-child),
+.lx__classes th:not(:first-child) { text-align: right; }
+.lx .lx__classes th { white-space: normal; vertical-align: bottom; }
+
+.lx__scatter { display: block; width: 100%; max-width: 24rem; height: auto; margin-top: 0.5rem; overflow: visible; }
+.lx__scatter text { fill: var(--muted); font-size: 11px; }
+.lx__scatter .is-axis { stroke: var(--line); }
+.lx__scatter .is-exact { stroke: var(--muted); stroke-dasharray: 4 4; }
+.lx__scatter circle { fill: var(--indigo); fill-opacity: 0.55; stroke: var(--surface); stroke-width: 0.75; }
+.lx__scatter circle:hover { fill-opacity: 1; }
+
+.lx__matters { display: grid; gap: 0.5rem; margin: 0.6rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.lx__matters li { display: grid; grid-template-columns: minmax(0, 11rem) 1fr; gap: 0.75rem; align-items: center; }
+.lx__matters li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lx__matters .lx__rest { grid-template-columns: 1fr; }
+.lx__meter { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
+/* The longest bar leaves room for its label, whatever the screen. */
+.lx__meter i { flex: 0 0 auto; width: calc((100% - 11.5rem) * var(--part)); height: 0.7rem; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--indigo); }
+.lx__meter small { color: var(--muted); white-space: nowrap; }
+
+.lx__how { margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); }
+.lx__how summary { cursor: pointer; }
+.lx__how p { margin-top: 0.4rem; }
+
+.lx__apply-go { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
+.lx__apply-status:not(:empty) { margin-top: 0.75rem; }
+.lx__apply-status.is-error { padding: 0.6rem 0.8rem; border-radius: 10px; background: var(--danger-tint); color: var(--danger); }
+#filled { margin-top: 0.9rem; }
+.lx .fx__table th.is-guess,
+.lx .fx__table td.is-guess { background: color-mix(in srgb, var(--indigo) 10%, var(--surface)); font-weight: 600; }
+
+@media (max-width: 35rem) {
+  .lx .lx__tasks { grid-template-columns: 1fr; }
+  .lx__matters li { grid-template-columns: 1fr; gap: 0.15rem; }
+}

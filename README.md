@@ -85,6 +85,17 @@ You don't have to take that on trust:
 
 One file's problem never blocks the rest of the merge.
 
+## Predict a column
+
+[`learn.html`](https://blobsmash.com/learn.html) trains a model on a CSV, Excel, Parquet or JSON
+file without code. Pick a column; it suggests predicting a category or a number, leaves out
+columns that can't help, and shows how good the guesses are on rows it kept aside, next to a
+simple guess. Then it fills in that column for a second file.
+
+The models (boosted decision trees and straight-line models) are plain TypeScript in
+[`src/learn/`](src/learn/), run in a Web Worker, and add no dependency. How they compare with
+scikit-learn is in [`changes/0011-local-ml/spec.md`](changes/0011-local-ml/spec.md).
+
 ## Development
 
 Requires Node 22.13 or newer.
