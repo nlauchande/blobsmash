@@ -16,9 +16,11 @@ Keep this true. If the work drifts from the plan, update it in the same commit.
 6. Acceptance tests; then drive the built site in Chromium: classification, regression, second
    file, downloads checked with Python, offline, requests logged, timings, screenshots.
 
+7. The home page row, after approval: `index.html` and the two earlier tests named in the spec.
+
 ## Files touched
 - New: `learn.html`, `src/learn/*`, `tests/acceptance/0011-local-ml/*`, `changes/0011-local-ml/*`
-- Shared: `vite.config.ts` (one line), `README.md` (one section)
+- Shared: `vite.config.ts` (one line), `README.md` (one section), `index.html` (one row)
 - Used, not changed: `src/filter/engine.ts`, `src/filter/query.ts`, `src/match/excel-worker.ts`,
   `src/match/match.css`, `src/format.ts`, `src/pwa.ts`
 - Not needed: `tools/pwa.ts`, `src/sw.ts`, `package.json`. The engine is ordinary precached

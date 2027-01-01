@@ -1,13 +1,14 @@
 # Intent: 0011-local-ml
 
-Status: draft
+Status: approved
+*Approved by Natu on 2027-01-01, in the project thread.*
 <!-- draft -> approved: a human approves the intent and the spec together. -->
 **Owner (human):** @nlauchande
 **Date:** 2026-12-23
 
 *Drafted by an agent from issue 14 and the owner's request of 2026-12-23 ("no-code
-classification and regression in the browser"). Not yet confirmed by the owner. The owner asked
-for it to be built ahead on a branch and reviewed together with this file.*
+classification and regression in the browser"). Built ahead at the owner's request, merged in
+PR 20 on 2026-12-31, and approved afterwards.*
 
 ## Problem
 People have tables where the answer is known for some rows and wanted for others: which customers
@@ -27,6 +28,7 @@ kind that shouldn't be uploaded, so running locally is the main point.
 - They open a second file and download it with a prediction column added.
 - They are warned about what makes such results misleading: a column that gives the answer away,
   little data, one-sided answers, too many answers.
+- It is the third task on the home page, between Match and Combine.
 - Nothing leaves the browser, the CSP is unchanged, and it works offline after the first use.
 - Comfortable up to a few hundred thousand rows; larger files are sampled, with a visible note.
 
@@ -34,7 +36,6 @@ kind that shouldn't be uploaded, so running locally is the main point.
 - Saving a trained model, or sharing one (the issue lists it as "optional later").
 - Choosing algorithms or tuning settings by hand; deep learning; text and image models.
 - Forecasting a time series, and probabilities anyone should act on without checking.
-- A row on the home page: approved tests of 0006 and 0007 fix that list (see the spec).
 
 ## Constraints
 - AGENTS.md: files never leave the browser, no CDN, heavy work in workers, few dependencies, works
