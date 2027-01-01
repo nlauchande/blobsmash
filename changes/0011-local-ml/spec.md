@@ -1,6 +1,7 @@
 # Spec: 0011-local-ml
 
-Status: draft
+Status: approved
+*Approved by Natu on 2027-01-01, in the project thread.*
 Risk: routine
 <!-- draft -> approved (a human sets this here AND in intent.md; if sdlc.toml turns the lock on, they also run `python scripts/gate.py lock 0011-local-ml`) -> done -->
 <!-- Risk: routine (the engineer approves) or higher (a tech lead approves). See AGENTS.md. -->
@@ -9,7 +10,7 @@ Routine: no data leaves the browser, the CSP and dependencies don't change, and 
 or gate tooling are touched. The page works on whatever the visitor opens, which can be personal
 data; it is only held in their tab.
 
-## Decisions (recommended, for the owner to confirm when approving)
+## Decisions
 | # | Question | Recommendation | Why |
 |---|---|---|---|
 | D1 | Engine | **Our own boosted trees plus straight-line models, in TypeScript, no new dependency** | Same quality as scikit-learn on ten public datasets, at a thousandth of Pyodide's download. See "Engine" |
@@ -17,7 +18,7 @@ data; it is only held in their tab.
 | D3 | Test rows | **A fifth, same mix of answers, seeded** | Repeatable, and what people expect |
 | D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps most trainings in seconds; the worst measured took 71 s. See "Timings" |
 | D5 | Page name and address | **"Predict a column.", `learn.html`** | Says what it does without "machine learning" |
-| D6 | Home page | **Not linked yet** | 0006 and 0007's approved tests fix the list at three rows. See open question 1 |
+| D6 | Home page | **Third row, after Match** | Approved with this spec, along with the edits under "Earlier acceptance tests" |
 
 ## Engine
 Measured on ten public datasets (nine from OpenML, one from scikit-learn) with **one shared split**: the one
@@ -207,9 +208,16 @@ Each one maps to a test in `tests/acceptance/0011-local-ml/`.
 The flows, timings, offline use and looks are checked in Chromium on the built site; commands and
 output go in the PR.
 
+## Earlier acceptance tests
+Approving this spec also approved editing these two tests, and nothing else in them:
+
+| Test | Edit |
+|---|---|
+| 0006 › `home.test.ts` › task list | Four rows instead of three, with Predict a column third |
+| 0007 › `pages.test.ts` › page | The home list's links include `./learn.html` |
+
 ## Open questions
-1. **Home page row.** Approved tests of 0006 and 0007 require exactly three rows, so the page is only
-   reachable at `./learn.html`. Recommend approving an edit to both tests; the row is in the PR.
+1. **Home page row.** Settled on 2027-01-01: added, see D6.
 2. **Runner-up engine.** scikit-learn through Pyodide works and scores the same. Recommend keeping it
    in reserve for things our engine will never have (clustering, more model types), not for this.
 3. **Refit on all rows** before filling in the second file (D2)? Recommend no.
