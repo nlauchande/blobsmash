@@ -1,10 +1,46 @@
 # blobsmash
 
-Merge PDFs, photos and scans, CSVs and Excel workbooks in your browser. Drop files in, drag them
-into order, download one file. **Nothing gets uploaded** — there is no server
-to upload to.
+Five tools for data files that run in your browser, at **https://blobsmash.com**. Find rows, match
+two files, combine files, predict a column, or spot odd rows. **Nothing gets uploaded**: there is no server
+to upload to, and no account.
 
-First pick what you're combining, then add the files:
+| I want to | Tool | It opens |
+| --- | --- | --- |
+| Pull some rows out of a file, even one too big for Excel | [Find rows](https://blobsmash.com/filter.html) | Data files |
+| Look up details from another file, compare two lists, or check that two files agree | [Match two files](https://blobsmash.com/match.html) | Data files |
+| Turn several files into one | [Combine files](https://blobsmash.com/combine.html) | PDFs and images, CSVs, or Excel workbooks |
+| Fill in a column by learning from rows where the answer is known | [Predict a column](https://blobsmash.com/learn.html) (optional) | Data files |
+| See which rows look wrong, and why | [Find odd rows](https://blobsmash.com/odd.html) (optional) | Data files |
+
+Data files are CSV, TSV, TXT, Excel (.xlsx, .xlsm), Parquet and JSON. Nothing of the two optional tools is
+downloaded until someone opens one.
+
+**New to blobsmash?** [The user guides](https://blobsmash.com/help.html) walk through every tool, with
+sample files and short clips. Their text is in [`docs/help/`](docs/help/); the build turns it into pages.
+
+**Works offline.** Combine files works offline after your first visit, and the other tools once you
+have used them. You can install blobsmash as an app from your browser's menu.
+
+## The tools
+
+### Find rows
+
+[`filter.html`](https://blobsmash.com/filter.html) keeps the rows that meet your conditions, such as "status is
+unpaid" and "amount ≥ 1000", and shows the count as you go. Download them as CSV, Excel or JSON.
+
+### Match two files
+
+[`match.html`](https://blobsmash.com/match.html) joins two files on a column they share, such as an email
+address or an invoice number. The two can be different types. It does three jobs:
+
+- **Add details** brings columns over from the other file, like VLOOKUP.
+- **Compare two lists** shows what is only in A, only in B, or in both.
+- **Reconcile** checks that amounts and dates agree, and says what makes up the difference.
+
+### Combine files
+
+First pick what you're combining at [`combine.html`](https://blobsmash.com/combine.html), then add the files and
+drag them into order:
 
 | You pick | You get |
 | --- | --- |
@@ -13,61 +49,9 @@ First pick what you're combining, then add the files:
 | Excel (.xlsx, .xlsm) | One workbook with every sheet of every file |
 
 Only files of the kind you picked are added; anything else is turned away
-with a note. A link such as `blobsmash.com/#csv` opens with CSVs picked.
+with a note. A link such as `blobsmash.com/combine.html#csv` opens with CSVs picked.
 
-**Use it:** https://blobsmash.com. After your first visit it works offline,
-and you can install it as an app from your browser's menu. The intro's thumbnail
-opens a 51-second narrated demo (`public/demo/`, `src/ui/demo.ts`) in an overlay;
-returning or installed visitors get a one-line link instead. The video streams
-on play and isn't kept for offline use. Predict a column is optional: its files
-are downloaded, and kept for offline use, only once someone opens it.
-
-**New to blobsmash?** [The user guides](https://blobsmash.com/help.html) walk through every tool, with
-sample files and short clips. Their text is in [`docs/help/`](docs/help/); the build turns it into pages.
-
-## Architecture
-
-blobsmash is a static page with no backend. Three rules shape it.
-
-**Privacy-preserving.** No uploads, accounts, cookies or analytics, and your
-files are never stored. There is no server that could receive a file: GitHub
-Pages only hands out the page's own HTML, CSS and JavaScript.
-
-**Local processing.** Files are read with the browser's File API and merged
-by [pdf-lib](https://github.com/cantoo-scribe/pdf-lib) in a Web Worker in the
-same tab. Spreadsheets have a worker of their own: CSV parsing and the .xlsx
-reader and writer are in [`src/table/`](src/table/), with
-[fflate](https://github.com/101arrowz/fflate) for the zip format that .xlsx
-files use. Page thumbnails are drawn locally by
-[pdf.js](https://mozilla.github.io/pdf.js/), loaded only once you add a file.
-Passwords for protected PDFs are held in memory and never stored. The merged
-PDF is handed straight back as a download.
-
-**Works offline.** A service worker ([`src/sw.ts`](src/sw.ts)) saves a copy of
-the site's own files (code, pdf.js fonts, character maps and decoders, about
-6 MB) in the browser on the first visit, then serves the site from that copy.
-It only ever reads this site's files. A file dropped on the home page passes
-through its memory on the way to the tool you choose, and is never stored
-([`src/handover.ts`](src/handover.ts)). A web app manifest
-makes it installable, and the installed app can open PDFs from your file
-manager on Chromium desktop browsers. When a new version is deployed, the page
-offers a reload instead of interrupting you.
-
-**Zero tokens.** No AI model, no API keys, no sign-in or session tokens, no
-usage credits. Nothing is sent to a third party to be processed, so there is
-nothing to meter, bill or leak.
-
-You don't have to take that on trust:
-
-- The built page ships a strict
-  [Content-Security-Policy](vite.config.ts) (`connect-src 'self'`,
-  `form-action 'none'`), so the browser itself refuses to let the page contact
-  any other server.
-- No fonts, scripts or styles are loaded from third parties.
-- Open your browser's network tab while merging: the only requests are for
-  the site's own code, and your files never appear.
-
-## Awkward files
+#### Awkward files
 
 - **Password-protected PDFs** show a password field. Once unlocked they merge
   like any other file. PDFs that open freely but restrict editing or printing
@@ -91,7 +75,7 @@ You don't have to take that on trust:
 
 One file's problem never blocks the rest of the merge.
 
-## Predict a column
+### Predict a column
 
 [`learn.html`](https://blobsmash.com/learn.html) trains a model on a CSV, Excel, Parquet or JSON
 file without code. Pick a column; it suggests predicting a category or a number, leaves out
@@ -106,7 +90,7 @@ The models (boosted decision trees and straight-line models) are plain TypeScrip
 [`src/learn/`](src/learn/), run in a Web Worker, and add no dependency. How they compare with
 scikit-learn is in [`changes/0011-local-ml/spec.md`](changes/0011-local-ml/spec.md).
 
-## Find odd rows
+### Find odd rows
 
 [`odd.html`](https://blobsmash.com/odd.html) lists the rows of a file that are worth a look, each with
 a reason: "“amount” is 4200. Rows like this are usually around 420." It guesses every column from
@@ -114,7 +98,56 @@ the others with the same trees as Predict a column, and ranks the rows by their 
 wrong numbers better than wrong categories; the trials are in
 [`changes/0022-odd-rows/plan.md`](changes/0022-odd-rows/plan.md).
 
-Both tools are optional: nothing of them is downloaded until someone opens one.
+## Architecture
+
+blobsmash is a static page with no backend. Four rules shape it.
+
+**Privacy-preserving.** No uploads, accounts, cookies or analytics, and your
+files are never stored. There is no server that could receive a file: GitHub
+Pages only hands out the page's own HTML, CSS and JavaScript.
+
+**Local processing.** Files are read with the browser's File API, and the heavy
+work runs in Web Workers in the same tab. Results are handed straight back as
+downloads.
+
+- **Finding, matching, predicting and odd rows** read files with
+  [DuckDB](https://duckdb.org/) compiled to WebAssembly
+  ([`src/filter/engine.ts`](src/filter/engine.ts)). The engine is about 8 MB to download, and loads
+  only once you open a file. It and its Parquet and JSON add-ons come from this site.
+- **Training and guessing** is plain TypeScript in [`src/learn/`](src/learn/) and
+  [`src/odd/`](src/odd/).
+- **Combining PDFs** uses [pdf-lib](https://github.com/cantoo-scribe/pdf-lib). Page thumbnails are
+  drawn by [pdf.js](https://mozilla.github.io/pdf.js/), loaded only once you add a file. Passwords
+  for protected PDFs are held in memory and never stored.
+- **Combining spreadsheets** uses the CSV parser and the .xlsx reader and writer in
+  [`src/table/`](src/table/), with [fflate](https://github.com/101arrowz/fflate) for the zip
+  format that .xlsx files use.
+
+**Works offline.** A service worker ([`src/sw.ts`](src/sw.ts)) saves a copy of
+the site's own files (code, guides, pdf.js fonts, character maps and decoders, about
+7 MB) in the browser on the first visit, then serves the site from that copy.
+The DuckDB engine and the optional tools are added when someone first uses them. Videos
+stream when played and aren't kept. The worker only ever reads this site's files. A file dropped on the home page passes
+through its memory on the way to the tool you choose, and is never stored
+([`src/handover.ts`](src/handover.ts)). A web app manifest
+makes it installable, and the installed app can open PDFs from your file
+manager on Chromium desktop browsers. When a new version is deployed, the page
+offers a reload instead of interrupting you.
+
+**Zero tokens.** No AI service, no API keys, no sign-in or session tokens, no
+usage credits. The models that Predict a column and Find odd rows use are trained on your device, from your
+file alone. Nothing is sent to a third party to be processed, so there is
+nothing to meter, bill or leak.
+
+You don't have to take that on trust:
+
+- The built page ships a strict
+  [Content-Security-Policy](vite.config.ts) (`connect-src 'self'`,
+  `form-action 'none'`), so the browser itself refuses to let the page contact
+  any other server.
+- No fonts, scripts or styles are loaded from third parties.
+- Open your browser's network tab while you work: the only requests are for
+  the site's own code, and your files never appear.
 
 ## Development
 
@@ -156,12 +189,17 @@ and reload.
 
 | Path | What lives there |
 | --- | --- |
+| `src/filter/` | Find rows, and the DuckDB engine that the other data tools share. |
+| `src/match/` | Match two files: the queries, the results and the Excel report. |
+| `src/learn/`, `src/odd/` | Predict a column and Find odd rows. |
+| `src/table/` | Combining CSVs and workbooks, in a worker of its own. |
 | `src/pdf/core.ts` | Inspecting, decrypting and merging PDFs. Pure functions, unit tested. |
 | `src/pdf/worker.ts`, `client.ts` | Runs the core in a Web Worker so the page stays responsive. |
 | `src/pdf/preview.ts` | Page thumbnails via pdf.js, loaded on demand. |
 | `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
-| `src/main.ts` | The page: file list, reordering, merge and download. |
+| `src/main.ts` | The Combine files page: file list, reordering, merge and download. |
 | `src/home.ts`, `src/fits.ts`, `src/handover.ts` | The home page: which tasks fit a dropped file, and passing it to the one chosen. |
+| `src/ui/demo.ts`, `public/demo/` | The narrated demo on the home page, in an overlay. Returning or installed visitors get a one-line link to it instead. |
 | `src/sw.ts`, `src/pwa.ts` | Offline support: the service worker, and registering it and offering updates. |
 | `tools/pwa.ts` | Vite plugin that builds the service worker and its list of files to cache. |
 | `tools/help.ts`, `docs/help/`, `public/help/` | The help pages: the plugin that makes them, their text and sample files, and the clips. After a change to the look, record the clips again with `changes/0025-help-pages/clips.mjs`. |
@@ -184,6 +222,8 @@ setup: in the repository's **Settings → Pages**, set **Source** to
 
 ## Known limits
 
+- blobsmash is developed and tested mainly in Chrome. What was tried in Firefox and in WebKit, Safari's
+  engine, is in the [browser report](tests/browsers/report/REPORT.md).
 - Document-level extras — bookmarks/outlines, and fillable form fields — are
   not carried into the merged file. Page content, links and annotations are.
 - PDFs protected with a certificate rather than a password can't be opened.
