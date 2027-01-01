@@ -1,6 +1,6 @@
 # Plan: 0009-match-10m
 
-Built ahead of approval at the owner's request; the intent and spec are still drafts.
+Built ahead of approval at the owner's request; approved by Natu on 2026-12-31.
 
 1. `src/match/pairs.ts` (new, pure SQL): the pairs table for each goal, reading a slice of whole
    rows back, sums through the pairs, cutting a group into slices. Rows are numbered by
