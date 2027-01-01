@@ -5,10 +5,14 @@
  */
 import type { Column } from '../filter/query';
 import { quoteIdent, quoteText } from '../filter/query';
+import type { ColumnSpec } from './frame';
 import { SEED } from './limits';
 
 /** How a column is read for learning. `time` is a time of day, learned as a number. */
 export type Reading = 'number' | 'date' | 'time' | 'category';
+
+/** The kind of column each reading becomes in the table a model learns from. */
+export const KIND: Record<Reading, ColumnSpec['kind']> = { number: 'number', time: 'number', date: 'date', category: 'category' };
 
 export interface ColumnStats extends Column {
   /** Rows looked at, and how many of them have a value. */

@@ -45,13 +45,25 @@
         <input id="picker" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.parquet,.pq,.json,.jsonl,.ndjson,text/csv,application/json" hidden />
         <button class="btn btn--primary" id="choose" type="button">Choose a file</button>
         <p class="drop__hint">or drop it anywhere on this page · CSV, Excel, Parquet or JSON</p>
+        <!-- No accept list: phones grey out files with an ending they don't know. -->
+        <input id="model-picker" type="file" hidden />
+        <button class="btn btn--quiet btn--small" id="open-model" type="button">Open a saved model</button>
       </section>
 
       <p class="status" id="status" role="status"></p>
 
       <section class="fx__work" id="work" hidden>
+        <!-- Instead of 1 to 4, when a saved model is open -->
+        <div class="fx__card" id="opened" hidden>
+          <p class="fx__fine" id="opened-what"></p>
+          <h2 class="lx__headline" id="opened-headline" tabindex="-1"></h2>
+          <p class="lx__compared" id="opened-compared"></p>
+          <p class="fx__fine" id="opened-when"></p>
+          <button class="btn btn--quiet btn--small" id="learn-instead" type="button">Choose a file to learn from</button>
+        </div>
+
         <!-- 1. The file -->
-        <div class="fx__card">
+        <div class="fx__card" id="file-card">
           <div class="fx__file-head">
             <div>
               <p class="fx__name" id="file-name"></p>
@@ -63,7 +75,7 @@
         </div>
 
         <!-- 2. What to predict -->
-        <div class="fx__card">
+        <div class="fx__card" id="target-card">
           <label class="fx__lead lx__target">Which column do you want to predict? <select id="target"></select></label>
           <div id="task-box" hidden>
             <fieldset class="mx__goals lx__tasks" aria-describedby="task-why">
@@ -110,7 +122,15 @@
           <details class="lx__how"><summary>How this was worked out</summary><p id="how"></p></details>
         </div>
 
-        <!-- 5. Use it -->
+        <!-- 5. Keep it -->
+        <div class="fx__card" id="keep" hidden>
+          <h2 class="lx__h2">Keep this model</h2>
+          <p class="fx__fine" id="model-holds"></p>
+          <details class="lx__how" id="model-values"><summary></summary><dl class="lx__held" id="model-values-list"></dl></details>
+          <button class="btn btn--quiet" id="save-model" type="button">Save this model</button>
+        </div>
+
+        <!-- 6. Use it -->
         <div class="fx__card" id="apply" hidden>
           <h2 class="lx__h2">Fill in another file</h2>
           <p class="fx__fine" id="apply-hint"></p>
