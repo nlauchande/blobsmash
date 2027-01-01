@@ -1,7 +1,9 @@
 # Spec: 0024-few-values
 
-Status: draft
+Status: approved
 Risk: routine
+
+*Approved by Natu on 2027-01-01, on the decision card in the project thread.*
 <!-- draft -> approved (a human sets this here AND in intent.md) -> done -->
 
 ## Behaviour
@@ -16,7 +18,7 @@ Risk: routine
 - Values used more often are never judged by size, so a real but less common price isn't flagged for it.
 
 ## Trial
-A working version was tried, and is not in this branch.
+A working version was tried before approval. It is the one built here.
 
 | | Today | With the change |
 |---|---|---|

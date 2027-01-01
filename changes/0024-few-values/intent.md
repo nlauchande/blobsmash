@@ -1,7 +1,9 @@
 # Intent: 0024-few-values
 
-Status: draft
+Status: approved
 <!-- draft -> approved: a human approves the intent and the spec together. -->
+*Approved by Natu on 2027-01-01, on the decision card in the project thread.*
+
 **Owner (human):** @nlauchande
 **Date:** 2027-01-01
 

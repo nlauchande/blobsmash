@@ -40,6 +40,8 @@ const ALL_TREES = 6_000;
 export const MOST_VALUES = 50;
 /** Numbers with this few different values (ratings, yes as 1) are judged like categories. */
 const FEW_NUMBERS = 20;
+/** The share of rows below which one of those values is hardly ever used. */
+const SELDOM = 0.002;
 /** A surprise above this "stands out": a value with a chance of about 1 in 160,000. */
 export const STANDS_OUT = 6;
 const SEED = 1;
@@ -87,14 +89,14 @@ function withoutFiller(values: Float64Array): Float64Array {
 }
 
 /** What to guess for one column. `y` is NaN where the cell is blank or can't be judged. */
-type Goal = { y: Float64Array; objective: Objective; /** Turns a guess or a class back into a value. */ read: (y: number) => string | number };
+type Goal = { y: Float64Array; objective: Objective; /** Turns a guess or a class back into a value. */ read: (y: number) => string | number; /** Judge only these values; all are learned from. */ only?: Set<number> };
 
-function goalOf(column: FrameColumn): Goal | undefined {
-  if (column.kind === 'date') return undefined;
+function goalsOf(column: FrameColumn): Goal[] {
+  if (column.kind === 'date') return [];
   if (column.kind === 'category') {
     const { codes, levels } = column;
-    if (levels.length < 2 || levels.length > MOST_VALUES) return undefined;
-    return { y: Float64Array.from(codes, (code) => (code < 0 ? NaN : code)), objective: { task: 'classification', classes: levels.length }, read: (k) => levels[k]! };
+    if (levels.length < 2 || levels.length > MOST_VALUES) return [];
+    return [{ y: Float64Array.from(codes, (code) => (code < 0 ? NaN : code)), objective: { task: 'classification', classes: levels.length }, read: (k) => levels[k]! }];
   }
   const values = withoutFiller(column.values);
   const distinct = new Set<number>();
@@ -102,15 +104,24 @@ function goalOf(column: FrameColumn): Goal | undefined {
     if (!Number.isNaN(v)) distinct.add(v);
     if (distinct.size > FEW_NUMBERS) break;
   }
-  if (distinct.size < 2) return undefined;
+  if (distinct.size < 2) return [];
+  const goals: Goal[] = [];
+  let only: Set<number> | undefined;
   if (distinct.size <= FEW_NUMBERS) {
     const levels = [...distinct].sort((a, b) => a - b);
     const place = new Map(levels.map((v, i) => [v, i]));
-    return { y: values.map((v) => place.get(v) ?? NaN), objective: { task: 'classification', classes: levels.length }, read: (k) => levels[k]! };
+    goals.push({ y: values.map((v) => place.get(v) ?? NaN), objective: { task: 'classification', classes: levels.length }, read: (k) => levels[k]! });
+    if (distinct.size < 3) return goals;
+    // As one of a few values, 5,000 is no odder than 510. A value hardly ever used is also judged by its size.
+    const counts = new Map<number, number>();
+    for (const v of values) if (!Number.isNaN(v)) counts.set(v, (counts.get(v) ?? 0) + 1);
+    only = new Set(levels.filter((v) => counts.get(v)! <= Math.max(2, values.length * SELDOM)));
+    if (only.size === 0) return goals;
   }
   // Amounts are compared by ratio: 42 and 4,200 are as far from 420.
   const ratio = values.every((v) => !(v <= 0));
-  return { y: ratio ? values.map(Math.log) : values, objective: { task: 'regression' }, read: ratio ? Math.exp : (v) => v };
+  goals.push({ y: ratio ? values.map(Math.log) : values, objective: { task: 'regression' }, read: ratio ? Math.exp : (v) => v, only });
+  return goals;
 }
 
 /** Rows as the trees of one half see them, without the column being guessed. */
@@ -168,8 +179,7 @@ export function findOdd(frame: Frame, onProgress: (done: number, stage: string) 
   if (rows < LEAST_ROWS) throw new OddError(`It takes at least ${LEAST_ROWS} rows to tell what is usual.`);
   if (columns.length < 2) throw new OddError('It takes at least two columns, so one can be checked against the other.');
   const goals = columns.flatMap((column, at) => {
-    const goal = goalOf(column);
-    return goal ? [{ at, ...goal }] : [];
+    return goalsOf(column).map((goal) => ({ at, ...goal }));
   });
   if (goals.length === 0) throw new OddError(`There is nothing to check here: it takes a column of numbers, or one with at most ${MOST_VALUES} different values.`);
 
@@ -211,7 +221,7 @@ export function findOdd(frame: Frame, onProgress: (done: number, stage: string) 
   // One byte per cell, for each half.
   const seen = halves.map(({ encoder }) => encoder.encode(frame));
 
-  goals.forEach(({ at, y, objective }, goal) => {
+  goals.forEach(({ at, y, objective, only }, goal) => {
     for (const { h, encoder, learn } of halves) {
       tell();
       const { features, binned } = without(at, encoder.features, seen[h]!);
@@ -288,7 +298,11 @@ export function findOdd(frame: Frame, onProgress: (done: number, stage: string) 
             }
           }
           const curve = fitCurve(z);
-          for (let m = 0; m < other.length; m++) keep(judge[other[m]!]!, surprise(z[m]!, curve) - PEAK[curve.tails]! + Math.log((size[m]! * curve.width) / range), goal, guess[other[m]!]!);
+          for (let m = 0; m < other.length; m++) {
+            const row = judge[other[m]!]!;
+            if (only && !only.has((columns[at] as { values: Float64Array }).values[row]!)) continue;
+            keep(row, surprise(z[m]!, curve) - PEAK[curve.tails]! + Math.log((size[m]! * curve.width) / range), goal, guess[other[m]!]!);
+          }
         }
       }
       step++;
@@ -300,7 +314,7 @@ export function findOdd(frame: Frame, onProgress: (done: number, stage: string) 
   for (const s of score) if (s > STANDS_OUT) standOut++;
   return {
     order, score, standOut,
-    judged: goals.map((g) => columns[g.at]!.name),
+    judged: [...new Set(goals.map((g) => columns[g.at]!.name))],
     learned: sample.length,
     reason(row) {
       const goal = goals[worst[row]!];
