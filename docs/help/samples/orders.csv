@@ -1,0 +1,301 @@
+order_id,date,customer,product,quantity,amount,status
+5001,2026-01-05,4,Grinder,2,2700,paid
+5002,2026-01-06,34,French press,3,1560,paid
+5003,2026-01-07,24,Filter papers,1,45,paid
+5004,2026-01-08,43,Grinder,3,4050,paid
+5005,2026-01-09,9,Mug,5,475,paid
+5006,2026-01-10,59,Coffee beans 1 kg,4,960,paid
+5007,2026-01-11,2,French press,1,520,paid
+5008,2026-01-12,5,Coffee beans 1 kg,4,960,paid
+5009,2026-01-13,5,French press,2,1040,paid
+5010,2026-01-14,48,Mug,3,285,paid
+5011,2026-01-15,23,Filter papers,3,135,paid
+5012,2026-01-16,56,Grinder,1,1350,unpaid
+5013,2026-01-17,37,Coffee beans 1 kg,4,960,paid
+5014,2026-01-18,38,Grinder,4,5400,paid
+5015,2026-01-19,6,Coffee beans 1 kg,1,240,paid
+5016,2026-01-20,47,French press,4,2080,paid
+5017,2026-01-21,29,Mug,4,380,paid
+5018,2026-01-22,34,Mug,1,95,paid
+5019,2026-01-23,39,Coffee beans 1 kg,3,720,paid
+5020,2026-01-24,45,Coffee beans 1 kg,2,480,paid
+5021,2026-01-25,91,Mug,6,570,paid
+5022,2026-01-26,20,Coffee beans 1 kg,3,720,paid
+5023,2026-01-27,34,Mug,2,190,paid
+5024,2026-01-28,60,French press,6,3120,paid
+5025,2026-01-29,26,Filter papers,3,135,paid
+5026,2026-01-30,28,Filter papers,6,270,paid
+5027,2026-01-31,25,Filter papers,2,90,paid
+5028,2026-02-01,9,French press,2,1040,paid
+5029,2026-02-02,46,French press,1,520,paid
+5030,2026-02-03,8,French press,2,1040,paid
+5031,2026-02-04,54,French press,2,1040,paid
+5032,2026-02-05,44,Mug,4,380,paid
+5033,2026-02-06,21,Mug,4,380,paid
+5034,2026-02-07,56,Coffee beans 1 kg,3,720,paid
+5035,2026-02-08,23,French press,5,2600,paid
+5036,2026-02-09,42,Mug,1,95,paid
+5037,2026-02-10,2,Grinder,2,2700,paid
+5038,2026-02-11,50,French press,2,1040,paid
+5039,2026-02-12,8,Coffee beans 1 kg,6,1440,paid
+5040,2026-02-13,41,Mug,6,570,paid
+5041,2026-02-14,13,Coffee beans 1 kg,6,1440,paid
+5042,2026-02-15,12,Grinder,3,4050,paid
+5043,2026-02-16,46,Grinder,5,6750,paid
+5044,2026-02-17,50,Filter papers,3,135,paid
+5045,2026-02-18,40,Mug,5,475,refunded
+5046,2026-02-19,55,Filter papers,4,180,paid
+5047,2026-02-20,27,Filter papers,1,45,unpaid
+5048,2026-02-21,29,Grinder,2,2700,paid
+5049,2026-02-22,36,Coffee beans 1 kg,4,960,paid
+5050,2026-02-23,30,Mug,3,285,paid
+5051,2026-02-24,47,Filter papers,1,45,unpaid
+5052,2026-02-25,16,Coffee beans 1 kg,2,480,unpaid
+5053,2026-02-26,35,Coffee beans 1 kg,3,720,refunded
+5054,2026-02-27,59,French press,3,1560,paid
+5055,2026-02-28,33,Coffee beans 1 kg,3,720,paid
+5056,2026-03-01,36,Grinder,3,4050,paid
+5057,2026-03-02,59,French press,4,2080,paid
+5058,2026-03-03,52,Coffee beans 1 kg,4,960,paid
+5059,2026-03-04,44,Mug,3,285,paid
+5060,2026-03-05,10,Filter papers,4,180,refunded
+5061,2026-03-06,45,Mug,6,570,paid
+5062,2026-03-07,45,Grinder,5,6750,paid
+5063,2026-03-08,34,Filter papers,4,180,paid
+5064,2026-03-09,11,Mug,6,570,paid
+5065,2026-03-10,20,Mug,3,285,paid
+5066,2026-03-11,20,Mug,2,190,unpaid
+5067,2026-03-12,18,Mug,5,475,paid
+5068,2026-03-13,35,Filter papers,4,180,paid
+5069,2026-03-14,25,Coffee beans 1 kg,5,1200,paid
+5070,2026-03-15,59,Coffee beans 1 kg,5,1200,paid
+5071,2026-03-16,32,Mug,1,95,paid
+5072,2026-03-17,60,Filter papers,1,45,paid
+5073,2026-03-18,18,Grinder,4,5400,paid
+5074,2026-03-19,22,Grinder,2,2700,paid
+5075,2026-03-20,21,Grinder,5,6750,paid
+5076,2026-03-21,2,Grinder,5,6750,unpaid
+5077,2026-03-22,50,Filter papers,6,270,refunded
+5078,2026-03-23,92,Coffee beans 1 kg,2,480,paid
+5079,2026-03-24,47,French press,3,1560,paid
+5080,2026-03-25,7,Mug,4,380,paid
+5081,2026-03-26,55,Mug,1,95,paid
+5082,2026-03-27,13,French press,6,3120,paid
+5083,2026-03-28,25,Grinder,1,1350,paid
+5084,2026-03-29,11,Mug,5,475,paid
+5085,2026-03-30,14,Mug,6,570,paid
+5086,2026-03-31,38,Mug,5,475,unpaid
+5087,2026-04-01,41,Filter papers,6,270,paid
+5088,2026-04-02,39,Filter papers,3,135,paid
+5089,2026-04-03,50,Filter papers,2,90,refunded
+5090,2026-04-04,57,Coffee beans 1 kg,2,480,paid
+5091,2026-04-05,25,Coffee beans 1 kg,3,720,paid
+5092,2026-04-06,51,Grinder,5,6750,paid
+5093,2026-04-07,41,Filter papers,4,180,paid
+5094,2026-04-08,13,Coffee beans 1 kg,1,240,paid
+5095,2026-04-09,8,French press,3,1560,paid
+5096,2026-04-10,44,French press,5,2600,paid
+5097,2026-04-11,7,Coffee beans 1 kg,4,960,paid
+5098,2026-04-12,33,Mug,5,475,unpaid
+5099,2026-04-13,13,Grinder,2,2700,paid
+5100,2026-04-14,54,Filter papers,2,90,paid
+5101,2026-04-15,7,French press,6,3120,paid
+5102,2026-04-16,30,Filter papers,6,270,paid
+5103,2026-04-17,26,Coffee beans 1 kg,3,720,paid
+5104,2026-04-18,28,Mug,3,285,paid
+5105,2026-04-19,41,French press,1,520,paid
+5106,2026-04-20,27,Filter papers,2,90,paid
+5107,2026-04-21,59,French press,4,2080,paid
+5108,2026-04-22,33,Filter papers,1,45,paid
+5109,2026-04-23,52,French press,1,520,paid
+5110,2026-04-24,39,Grinder,5,6750,paid
+5111,2026-04-25,52,Mug,3,285,paid
+5112,2026-04-26,48,French press,1,520,paid
+5113,2026-04-27,9,Filter papers,4,180,unpaid
+5114,2026-04-28,24,Mug,6,570,paid
+5115,2026-04-29,14,Filter papers,4,180,paid
+5116,2026-04-30,20,Coffee beans 1 kg,3,720,paid
+5117,2026-05-01,41,Coffee beans 1 kg,3,720,unpaid
+5118,2026-05-02,18,Coffee beans 1 kg,2,480,unpaid
+5119,2026-05-03,14,French press,3,1560,paid
+5120,2026-05-04,35,Mug,2,190,paid
+5121,2026-05-05,42,Mug,4,380,paid
+5122,2026-05-06,37,Coffee beans 1 kg,4,960,paid
+5123,2026-05-07,48,Mug,1,95,paid
+5124,2026-05-08,33,Grinder,4,5400,paid
+5125,2026-05-09,25,Filter papers,6,270,paid
+5126,2026-05-10,18,French press,3,1560,unpaid
+5127,2026-05-11,33,Mug,5,475,paid
+5128,2026-05-12,55,Mug,5,475,refunded
+5129,2026-05-13,5,Grinder,6,8100,paid
+5130,2026-05-14,60,Coffee beans 1 kg,4,960,unpaid
+5131,2026-05-15,11,Grinder,4,5400,unpaid
+5132,2026-05-16,39,Mug,5,475,paid
+5133,2026-05-17,19,Grinder,4,5400,paid
+5134,2026-05-18,24,Mug,3,285,paid
+5135,2026-05-19,18,Grinder,6,8100,paid
+5136,2026-05-20,46,French press,6,3120,paid
+5137,2026-05-21,50,Coffee beans 1 kg,1,240,paid
+5138,2026-05-22,11,Coffee beans 1 kg,6,1440,paid
+5139,2026-05-23,58,Grinder,1,1350,paid
+5140,2026-05-24,38,Grinder,1,1350,refunded
+5141,2026-05-25,91,French press,1,520,unpaid
+5142,2026-05-26,31,Grinder,6,8100,paid
+5143,2026-05-27,34,Filter papers,1,45,paid
+5144,2026-05-28,53,Grinder,2,2700,paid
+5145,2026-05-29,40,Coffee beans 1 kg,1,240,paid
+5146,2026-05-30,56,Coffee beans 1 kg,2,480,paid
+5147,2026-05-31,8,Mug,2,190,paid
+5148,2026-06-01,27,Filter papers,6,270,paid
+5149,2026-06-02,38,French press,6,3120,paid
+5150,2026-06-03,34,French press,6,3120,paid
+5151,2026-06-04,47,Filter papers,3,135,paid
+5152,2026-06-05,33,Grinder,1,1350,unpaid
+5153,2026-06-06,55,Mug,5,475,paid
+5154,2026-06-07,44,French press,5,2600,paid
+5155,2026-06-08,41,Mug,2,190,paid
+5156,2026-06-09,16,Filter papers,2,90,paid
+5157,2026-06-10,3,Filter papers,6,270,paid
+5158,2026-06-11,17,Coffee beans 1 kg,3,720,paid
+5159,2026-06-12,7,Mug,1,95,paid
+5160,2026-06-13,49,French press,1,520,paid
+5161,2026-06-14,16,Filter papers,5,225,paid
+5162,2026-06-15,31,French press,4,2080,paid
+5163,2026-06-16,32,French press,3,1560,paid
+5164,2026-06-17,29,Coffee beans 1 kg,1,240,paid
+5165,2026-06-18,29,Mug,2,190,paid
+5166,2026-06-19,52,French press,4,2080,paid
+5167,2026-06-20,54,Filter papers,6,270,refunded
+5168,2026-06-21,36,French press,3,1560,paid
+5169,2026-06-22,42,Filter papers,4,180,paid
+5170,2026-06-23,57,Coffee beans 1 kg,4,960,paid
+5171,2026-06-24,28,Mug,1,95,paid
+5172,2026-06-25,30,Grinder,6,8100,paid
+5173,2026-06-26,20,Coffee beans 1 kg,1,240,paid
+5174,2026-06-27,45,Mug,1,95,paid
+5175,2026-06-28,57,French press,3,1560,paid
+5176,2026-06-29,47,French press,6,3120,paid
+5177,2026-06-30,46,Coffee beans 1 kg,3,720,paid
+5178,2026-07-01,59,Mug,6,570,paid
+5179,2026-07-02,30,Mug,3,285,paid
+5180,2026-07-03,58,Grinder,6,8100,paid
+5181,2026-07-04,54,Coffee beans 1 kg,3,720,paid
+5182,2026-07-05,26,French press,6,3120,paid
+5183,2026-07-06,37,Filter papers,6,270,paid
+5184,2026-07-07,10,Grinder,5,6750,paid
+5185,2026-07-08,12,Mug,2,190,paid
+5186,2026-07-09,52,Grinder,3,4050,paid
+5187,2026-07-10,35,Mug,1,95,paid
+5188,2026-07-11,42,French press,1,520,paid
+5189,2026-07-12,38,Grinder,1,1350,paid
+5190,2026-07-13,22,Mug,1,95,paid
+5191,2026-07-14,6,Coffee beans 1 kg,3,720,paid
+5192,2026-07-15,48,Filter papers,1,45,paid
+5193,2026-07-16,46,Grinder,2,2700,paid
+5194,2026-07-17,49,Mug,3,285,paid
+5195,2026-07-18,52,French press,3,1560,refunded
+5196,2026-07-19,32,Filter papers,4,180,paid
+5197,2026-07-20,40,Coffee beans 1 kg,6,1440,unpaid
+5198,2026-07-21,23,Grinder,6,8100,unpaid
+5199,2026-07-22,57,Grinder,1,1350,paid
+5200,2026-07-23,93,Mug,6,570,paid
+5201,2026-07-24,27,Coffee beans 1 kg,1,240,unpaid
+5202,2026-07-25,48,Filter papers,2,90,paid
+5203,2026-07-26,11,Grinder,6,8100,paid
+5204,2026-07-27,34,Grinder,4,5400,paid
+5205,2026-07-28,20,Coffee beans 1 kg,4,960,paid
+5206,2026-07-29,10,French press,6,3120,paid
+5207,2026-07-30,49,Filter papers,1,45,paid
+5208,2026-07-31,59,Mug,4,380,paid
+5209,2026-08-01,13,French press,1,520,paid
+5210,2026-08-02,16,Filter papers,5,225,paid
+5211,2026-08-03,33,Grinder,5,6750,paid
+5212,2026-08-04,26,Filter papers,3,135,paid
+5213,2026-08-05,36,French press,6,3120,unpaid
+5214,2026-08-06,55,Mug,4,380,paid
+5215,2026-08-07,43,Grinder,3,4050,paid
+5216,2026-08-08,56,Coffee beans 1 kg,4,960,paid
+5217,2026-08-09,9,Coffee beans 1 kg,2,480,paid
+5218,2026-08-10,51,Grinder,5,6750,paid
+5219,2026-08-11,43,French press,1,520,unpaid
+5220,2026-08-12,58,Coffee beans 1 kg,4,960,paid
+5221,2026-08-13,27,Filter papers,6,270,paid
+5222,2026-08-14,11,Filter papers,4,180,paid
+5223,2026-08-15,59,Filter papers,3,135,unpaid
+5224,2026-08-16,41,Mug,2,190,paid
+5225,2026-08-17,34,Mug,3,285,paid
+5226,2026-08-18,50,Filter papers,5,225,paid
+5227,2026-08-19,53,Filter papers,2,90,paid
+5228,2026-08-20,40,French press,3,1560,paid
+5229,2026-08-21,45,Coffee beans 1 kg,4,960,paid
+5230,2026-08-22,55,Mug,5,475,paid
+5231,2026-08-23,27,Coffee beans 1 kg,2,480,paid
+5232,2026-08-24,14,Coffee beans 1 kg,4,960,paid
+5233,2026-08-25,32,Grinder,5,6750,paid
+5234,2026-08-26,20,French press,3,1560,paid
+5235,2026-08-27,30,Mug,3,285,paid
+5236,2026-08-28,5,Coffee beans 1 kg,3,720,paid
+5237,2026-08-29,26,Coffee beans 1 kg,6,1440,paid
+5238,2026-08-30,29,Coffee beans 1 kg,6,1440,paid
+5239,2026-08-31,46,Grinder,6,8100,paid
+5240,2026-09-01,8,French press,5,2600,paid
+5241,2026-09-02,14,Coffee beans 1 kg,6,1440,unpaid
+5242,2026-09-03,41,Filter papers,3,135,paid
+5243,2026-09-04,20,Mug,6,570,unpaid
+5244,2026-09-05,43,Grinder,5,6750,paid
+5245,2026-09-06,25,Filter papers,2,90,paid
+5246,2026-09-07,18,French press,3,1560,paid
+5247,2026-09-08,53,French press,4,2080,paid
+5248,2026-09-09,40,Coffee beans 1 kg,2,480,paid
+5249,2026-09-10,13,Filter papers,2,90,paid
+5250,2026-09-11,46,Grinder,5,6750,paid
+5251,2026-09-12,92,Filter papers,1,45,refunded
+5252,2026-09-13,50,Grinder,4,5400,paid
+5253,2026-09-14,9,Grinder,5,6750,paid
+5254,2026-09-15,25,Filter papers,6,270,paid
+5255,2026-09-16,1,Grinder,5,6750,paid
+5256,2026-09-17,21,Mug,6,570,refunded
+5257,2026-09-18,39,Filter papers,6,270,paid
+5258,2026-09-19,13,French press,3,1560,paid
+5259,2026-09-20,36,Grinder,1,1350,paid
+5260,2026-09-21,51,Mug,3,285,paid
+5261,2026-09-22,46,Coffee beans 1 kg,5,1200,paid
+5262,2026-09-23,36,Mug,3,285,paid
+5263,2026-09-24,33,Mug,5,475,paid
+5264,2026-09-25,46,Filter papers,5,225,paid
+5265,2026-09-26,2,Filter papers,5,225,paid
+5266,2026-09-27,9,Filter papers,1,45,paid
+5267,2026-09-28,45,Mug,4,380,paid
+5268,2026-09-29,18,Coffee beans 1 kg,3,720,paid
+5269,2026-09-30,47,Coffee beans 1 kg,4,960,paid
+5270,2026-10-01,35,Mug,5,475,paid
+5271,2026-10-02,11,Mug,3,285,unpaid
+5272,2026-10-03,10,French press,5,2600,paid
+5273,2026-10-04,44,Coffee beans 1 kg,3,720,unpaid
+5274,2026-10-05,24,Filter papers,5,225,paid
+5275,2026-10-06,36,Filter papers,5,225,paid
+5276,2026-10-07,26,Grinder,1,1350,paid
+5277,2026-10-08,49,Filter papers,3,135,paid
+5278,2026-10-09,38,Grinder,5,6750,paid
+5279,2026-10-10,13,Coffee beans 1 kg,2,480,paid
+5280,2026-10-11,34,Coffee beans 1 kg,2,480,paid
+5281,2026-10-12,12,Mug,4,380,paid
+5282,2026-10-13,16,Filter papers,3,135,paid
+5283,2026-10-14,42,French press,1,520,paid
+5284,2026-10-15,32,Filter papers,4,180,paid
+5285,2026-10-16,27,Grinder,3,4050,unpaid
+5286,2026-10-17,49,Mug,4,380,paid
+5287,2026-10-18,27,Grinder,6,8100,paid
+5288,2026-10-19,8,Coffee beans 1 kg,5,1200,unpaid
+5289,2026-10-20,91,Mug,3,285,paid
+5290,2026-10-21,21,Grinder,1,1350,unpaid
+5291,2026-10-22,40,French press,6,3120,unpaid
+5292,2026-10-23,21,Grinder,5,6750,paid
+5293,2026-10-24,57,French press,5,2600,paid
+5294,2026-10-25,16,Coffee beans 1 kg,4,960,paid
+5295,2026-10-26,31,Grinder,1,1350,paid
+5296,2026-10-27,35,Mug,2,190,paid
+5297,2026-10-28,57,Grinder,2,2700,paid
+5298,2026-10-29,27,French press,5,2600,paid
+5299,2026-10-30,42,Filter papers,2,90,paid
+5300,2026-10-31,58,Mug,1,95,paid

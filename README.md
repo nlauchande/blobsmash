@@ -22,6 +22,9 @@ returning or installed visitors get a one-line link instead. The video streams
 on play and isn't kept for offline use. Predict a column is optional: its files
 are downloaded, and kept for offline use, only once someone opens it.
 
+**New to blobsmash?** [The user guides](docs/help/README.md) walk through every tool, with
+sample files to try.
+
 ## Architecture
 
 blobsmash is a static page with no backend. Three rules shape it.

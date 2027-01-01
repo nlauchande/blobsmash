@@ -1,0 +1,121 @@
+member_id,plan,months_as_member,visits_last_month,complaints,city
+2001,Family,2,5,0,Maputo
+2002,Family,5,3,2,Durban
+2003,Plus,54,13,1,Maputo
+2004,Basic,9,8,0,Maputo
+2005,Basic,55,15,1,Cape Town
+2006,Family,18,7,2,Pretoria
+2007,Family,59,3,1,Durban
+2008,Plus,43,10,0,Maputo
+2009,Plus,16,5,0,Pretoria
+2010,Plus,48,0,0,Maputo
+2011,Basic,34,7,0,Maputo
+2012,Basic,38,0,0,Durban
+2013,Basic,20,3,0,Cape Town
+2014,Plus,23,11,0,Durban
+2015,Plus,56,2,0,Maputo
+2016,Basic,45,4,0,Johannesburg
+2017,Plus,55,10,1,Durban
+2018,Basic,9,7,2,Cape Town
+2019,Basic,9,12,0,Pretoria
+2020,Family,47,7,0,Maputo
+2021,Plus,39,5,1,Pretoria
+2022,Plus,33,0,0,Cape Town
+2023,Family,11,2,0,Johannesburg
+2024,Basic,31,6,0,Pretoria
+2025,Basic,56,2,0,Pretoria
+2026,Plus,51,5,0,Cape Town
+2027,Basic,18,13,0,Cape Town
+2028,Family,52,1,0,Johannesburg
+2029,Plus,21,10,0,Cape Town
+2030,Family,20,2,2,Cape Town
+2031,Basic,15,14,0,Johannesburg
+2032,Basic,33,9,0,Pretoria
+2033,Plus,21,2,0,Cape Town
+2034,Basic,37,0,2,Maputo
+2035,Family,39,12,0,Pretoria
+2036,Family,38,0,0,Cape Town
+2037,Basic,17,13,1,Cape Town
+2038,Plus,49,7,0,Cape Town
+2039,Basic,26,12,0,Maputo
+2040,Basic,2,2,0,Johannesburg
+2041,Basic,35,0,1,Pretoria
+2042,Basic,57,7,1,Cape Town
+2043,Basic,39,9,1,Pretoria
+2044,Basic,8,5,1,Cape Town
+2045,Family,52,0,2,Pretoria
+2046,Plus,42,13,0,Durban
+2047,Family,24,2,0,Pretoria
+2048,Family,3,17,1,Durban
+2049,Basic,59,10,0,Durban
+2050,Basic,51,10,0,Durban
+2051,Basic,31,2,0,Pretoria
+2052,Family,25,6,0,Johannesburg
+2053,Plus,52,4,0,Johannesburg
+2054,Basic,6,3,1,Maputo
+2055,Basic,2,11,2,Cape Town
+2056,Family,52,0,0,Cape Town
+2057,Plus,23,5,0,Cape Town
+2058,Basic,44,8,2,Pretoria
+2059,Family,47,6,1,Johannesburg
+2060,Plus,53,5,3,Johannesburg
+2061,Family,13,0,0,Pretoria
+2062,Plus,33,11,0,Durban
+2063,Family,42,7,0,Pretoria
+2064,Plus,47,4,0,Cape Town
+2065,Family,51,3,1,Pretoria
+2066,Basic,45,0,0,Johannesburg
+2067,Family,31,6,1,Durban
+2068,Family,59,7,0,Cape Town
+2069,Plus,21,9,0,Pretoria
+2070,Plus,37,4,1,Maputo
+2071,Basic,50,16,1,Maputo
+2072,Basic,11,0,0,Cape Town
+2073,Basic,52,2,0,Cape Town
+2074,Family,31,6,0,Johannesburg
+2075,Plus,4,11,0,Cape Town
+2076,Plus,12,7,2,Durban
+2077,Basic,26,9,2,Durban
+2078,Family,8,0,0,Johannesburg
+2079,Plus,40,12,0,Johannesburg
+2080,Family,12,8,1,Maputo
+2081,Plus,4,10,0,Johannesburg
+2082,Basic,60,7,0,Durban
+2083,Basic,24,2,0,Pretoria
+2084,Plus,9,2,1,Maputo
+2085,Family,8,13,1,Johannesburg
+2086,Basic,24,4,0,Johannesburg
+2087,Plus,47,0,0,Pretoria
+2088,Basic,45,6,0,Maputo
+2089,Plus,29,9,1,Durban
+2090,Basic,49,2,0,Maputo
+2091,Basic,57,13,0,Johannesburg
+2092,Plus,20,12,0,Cape Town
+2093,Plus,25,6,0,Durban
+2094,Plus,3,12,0,Maputo
+2095,Basic,41,3,1,Durban
+2096,Basic,60,10,1,Durban
+2097,Basic,35,14,0,Cape Town
+2098,Family,51,9,2,Cape Town
+2099,Basic,44,8,0,Maputo
+2100,Family,12,8,0,Durban
+2101,Plus,40,5,0,Cape Town
+2102,Basic,3,9,0,Durban
+2103,Basic,7,8,0,Maputo
+2104,Plus,24,9,0,Durban
+2105,Family,12,3,2,Pretoria
+2106,Plus,25,3,0,Johannesburg
+2107,Basic,33,7,1,Maputo
+2108,Basic,41,0,0,Durban
+2109,Basic,23,9,2,Johannesburg
+2110,Basic,9,3,0,Durban
+2111,Plus,5,8,0,Pretoria
+2112,Family,23,4,1,Durban
+2113,Basic,13,5,1,Maputo
+2114,Family,10,4,2,Maputo
+2115,Basic,38,9,3,Maputo
+2116,Basic,32,0,1,Maputo
+2117,Basic,7,0,0,Durban
+2118,Plus,20,8,0,Johannesburg
+2119,Basic,25,2,2,Maputo
+2120,Plus,18,5,1,Durban
