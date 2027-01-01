@@ -1,6 +1,6 @@
 # Intent: 0019-find-rows-layout
 
-Status: draft
+Status: approved
 <!-- draft -> approved: a human approves the intent and the spec together. -->
 **Owner (human):** @nlauchande
 **Date:** 2027-01-01
