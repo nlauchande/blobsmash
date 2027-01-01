@@ -11,9 +11,16 @@ and PR 38 (the guides) is merged.
 5. `check.cjs`. Rows 7 to 10.
 
 ## Files touched
-- `tools/help.ts`, `vite.config.ts`, `package.json` (`marked`, build only)
+- `tools/help.ts`, `src/help.ts`, `src/help.css`, `vite.config.ts`, `package.json` (`marked`, build only)
 - `index.html`, `combine.html`, `filter.html`, `match.html`, `learn.html`, `odd.html`, `src/style.css`
 - `public/help/`, `changes/0025-help-pages/`, `README.md`
+
+## Notes from building
+- "Help" in a tool's header opens in a new tab too, for the same reason as the link to its guide: an open file
+  isn't lost.
+- `src/help.ts` also shows "This clip needs a connection" when a clip can't load.
+- The clips came to 14 to 25 seconds and 3.1 MB in all, with 0.5 MB of still pictures, which are kept for
+  offline use.
 
 ## Risks
 - The guides and the tools drift apart. Row 7 compares them.
