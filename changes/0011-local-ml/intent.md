@@ -28,7 +28,8 @@ kind that shouldn't be uploaded, so running locally is the main point.
 - They open a second file and download it with a prediction column added.
 - They are warned about what makes such results misleading: a column that gives the answer away,
   little data, one-sided answers, too many answers.
-- It is the third task on the home page, between Match and Combine.
+- It is the third task on the home page, between Match and Combine, and marked optional. People who
+  never open it download nothing for it.
 - Nothing leaves the browser, the CSP is unchanged, and it works offline after the first use.
 - Comfortable up to a few hundred thousand rows; larger files are sampled, with a visible note.
 

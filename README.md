@@ -19,7 +19,8 @@ with a note. A link such as `blobsmash.com/#csv` opens with CSVs picked.
 and you can install it as an app from your browser's menu. The intro's thumbnail
 opens a 51-second narrated demo (`public/demo/`, `src/ui/demo.ts`) in an overlay;
 returning or installed visitors get a one-line link instead. The video streams
-on play and is the one file not kept for offline use.
+on play and isn't kept for offline use. Predict a column is optional: its files
+are downloaded, and kept for offline use, only once someone opens it.
 
 ## Architecture
 
