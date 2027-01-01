@@ -1,0 +1,17 @@
+{
+  "name": "blobsmash-browser-checks",
+  "private": true,
+  "description": "Runs Filter, Combine and Match in Playwright's Chromium, Firefox and WebKit against the built site.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node run.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "hyparquet-writer": "0.18.12"
+  }
+}
