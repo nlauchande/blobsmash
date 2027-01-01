@@ -126,3 +126,11 @@
   .lx .lx__tasks { grid-template-columns: 1fr; }
   .lx__matters li { grid-template-columns: 1fr; gap: 0.15rem; }
 }
+
+/* What a saved model holds, and a model opened from a file. */
+.drop #open-model { margin-top: 0.25rem; }
+#save-model { margin-top: 0.75rem; }
+#learn-instead { margin-top: 0.75rem; }
+.lx__held { margin: 0.5rem 0 0; max-height: 14rem; overflow: auto; font-size: 0.88rem; }
+.lx__held dt { font-weight: 600; overflow-wrap: anywhere; }
+.lx__held dd { margin: 0 0 0.5rem; color: var(--muted); overflow-wrap: anywhere; }

@@ -1,8 +1,11 @@
 import '../style.css';
 import './filter.css';
+import './find.css';
 import { formatBytes, plural, toFilename } from '../format';
+import { takeFiles } from '../handover';
 import { registerServiceWorker } from '../pwa';
 import { offerRetry } from '../ui/retry';
+import { showNumbers } from './amounts';
 import { EngineError } from './engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from './engine';
 import {
@@ -42,6 +45,9 @@ const sheetSelect = $<HTMLSelectElement>('sheet');
 const EXCEL_MAX_ROWS = 1_048_575;
 const PREVIEW_ROWS = 100;
 
+/** Find rows shows its two columns from here on, as in find.css. */
+const wide = matchMedia('(min-width: 60rem)');
+
 const engine = new Engine();
 let file: File | undefined;
 let opened: Opened | undefined;
@@ -79,6 +85,7 @@ async function openFile(next: File, sheet?: number) {
     file = undefined;
     work.hidden = true;
     drop.hidden = false;
+    document.body.classList.remove('is-open');
     const message = error instanceof Error ? error.message : String(error);
     say(error instanceof OpenError ? message : `Couldn’t read ${next.name}: ${message}`, true);
     if (error instanceof EngineError) offerRetry(status, () => void openFile(next, sheet));
@@ -88,17 +95,19 @@ async function openFile(next: File, sheet?: number) {
   say('');
   drop.hidden = true;
   work.hidden = false;
+  document.body.classList.add('is-open');
   $('file-name').textContent = next.name;
   $('file-meta').textContent = [
     formatBytes(next.size),
     plural(opened.total, 'row'),
-    plural(opened.columns.length, 'column'),
     opened.note,
   ]
     .filter(Boolean)
     .join(' · ');
   renderSheets(opened);
   if (sheet === undefined) filenameInput.value = `${next.name.replace(/\.[^.]+$/, '')}-filtered`;
+  if (sheet === undefined) $<HTMLDetailsElement>('columns').open = wide.matches;
+  $('columns-count').textContent = plural(opened.columns.length, 'column');
   renderChips(opened.columns);
   document.querySelectorAll('datalist').forEach((list) => list.remove());
   criteria = [blankCriterion()];
@@ -124,7 +133,6 @@ function renderChips(columns: Column[]) {
     ...columns.map((c) => {
       const li = document.createElement('li');
       li.className = 'fx__chip';
-      li.dataset.family = c.family;
       li.title = c.type;
       li.append(c.name, Object.assign(document.createElement('small'), { textContent: FAMILY_LABEL[c.family] }));
       return li;
@@ -177,14 +185,17 @@ function renderRule(criterion: Criterion, index: number): HTMLLIElement {
     void refresh();
   };
 
-  li.append(colSelect, opSelect);
-
-  if (!NO_VALUE.has(criterion.op)) {
-    const input = valueInput(criterion, column, 'value');
-    li.append(input);
+  // The remove button stays beside the value, or beside the comparison when that needs no value.
+  const last = Object.assign(document.createElement('div'), { className: 'fx__rule-last' });
+  if (NO_VALUE.has(criterion.op)) {
+    li.append(colSelect, last);
+    last.append(opSelect);
+  } else {
+    li.append(colSelect, opSelect, last);
+    last.append(valueInput(criterion, column, 'value'));
     if (criterion.op === 'between') {
-      li.append(Object.assign(document.createElement('span'), { className: 'fx__and', textContent: 'and' }));
-      li.append(valueInput(criterion, column, 'value2'));
+      last.append(Object.assign(document.createElement('span'), { className: 'fx__and', textContent: 'and' }));
+      last.append(valueInput(criterion, column, 'value2'));
     }
   }
 
@@ -198,7 +209,7 @@ function renderRule(criterion: Criterion, index: number): HTMLLIElement {
     renderRules();
     void refresh();
   };
-  li.append(remove);
+  last.append(remove);
 
   const problem = document.createElement('p');
   problem.className = 'fx__rule-problem';
@@ -220,7 +231,7 @@ function valueInput(criterion: Criterion, column: Column, key: 'value' | 'value2
   if (column.family === 'text' && criterion.op !== 'in') void suggest(input, column);
   input.oninput = () => {
     criterion[key] = input.value;
-    const problem = input.parentElement!.querySelector('.fx__rule-problem')!;
+    const problem = input.closest('.fx__rule')!.querySelector('.fx__rule-problem')!;
     const why = problemWith(criterion, column);
     problem.textContent = why && why !== 'Type a value' ? why : '';
     scheduleRefresh();
@@ -270,18 +281,15 @@ async function refresh() {
   const where = currentWhere();
   sqlPre.textContent = displaySql(file.name, where);
   page.classList.add('is-busy');
-  const started = performance.now();
   try {
     const matched = await engine.count(where);
     const rows = await engine.preview(where, PREVIEW_ROWS);
     if (mine !== generation) return;
-    const ms = Math.round(performance.now() - started);
     lastMatched = matched;
     countEl.innerHTML = '';
     countEl.append(
       Object.assign(document.createElement('strong'), { textContent: fmt.format(matched) }),
       ` of ${big(opened.total)} rows match`,
-      Object.assign(document.createElement('small'), { textContent: `${ms} ms` }),
     );
     renderPreview(rows);
     previewNote.textContent =
@@ -301,19 +309,20 @@ async function refresh() {
 }
 
 function renderPreview({ header, rows }: Rows) {
-  const families = header.map((h) => columnNamed(h)?.family);
+  /** The shown values of each number column; undefined for the others. */
+  const numbers = header.map((h, i) => (columnNamed(h)?.family === 'number' ? showNumbers(rows.map((row) => row[i]!)) : undefined));
   const head = document.createElement('thead');
   const tr = document.createElement('tr');
-  tr.append(...header.map((h) => Object.assign(document.createElement('th'), { textContent: h, scope: 'col' })));
+  tr.append(...header.map((h, i) => Object.assign(document.createElement('th'), { textContent: h, scope: 'col', className: numbers[i] ? 'is-num' : '' })));
   head.append(tr);
   const body = document.createElement('tbody');
-  for (const row of rows) {
+  for (const [n, row] of rows.entries()) {
     const r = document.createElement('tr');
     row.forEach((value, i) => {
       const td = document.createElement('td');
-      td.textContent = value;
+      td.textContent = numbers[i]?.[n] ?? value;
       td.title = value;
-      if (families[i] === 'number') td.className = 'is-num';
+      if (numbers[i]) td.className = 'is-num';
       r.append(td);
     });
     body.append(r);
@@ -401,3 +410,4 @@ window.addEventListener('drop', (e) => {
 });
 
 registerServiceWorker(() => {});
+void takeFiles(([first]) => void openFile(first!), (message) => say(message));

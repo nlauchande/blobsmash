@@ -1,0 +1,184 @@
+/* Find rows only (filter.css is shared with Match and Predict a column). `is-open`: a file is open. */
+
+body.is-open main.fx,
+body.is-open:has(main.fx) > :is(.top, .foot) {
+  max-width: 72rem;
+}
+
+.is-open .intro {
+  padding-block: 0.25rem 1rem;
+}
+
+.is-open .intro h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.is-open .intro p {
+  display: none;
+}
+
+.is-open .fx__work {
+  margin-top: 0;
+}
+
+.fx__file .btn {
+  min-height: 0;
+  margin-top: 0.5rem;
+  padding: 0;
+}
+
+/* ── Columns ──────────────────────────────────────────────────────────────── */
+
+.fx__cols summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fx__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.fx__chip small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ── A condition: column, comparison, then the value with its remove button ── */
+
+.fx__rules {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx__rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.fx__rule select {
+  width: 100%;
+  min-width: 0;
+}
+
+.fx__rule-last {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.fx__rule-last input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.fx__rule-last .icon-btn {
+  flex: none;
+}
+
+.fx__and {
+  color: var(--muted);
+}
+
+.fx__rule-problem {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.fx__rule-problem:empty {
+  display: none;
+}
+
+.fx__rules-foot .btn {
+  padding-inline: 0;
+}
+
+/* ── Result ───────────────────────────────────────────────────────────────── */
+
+.fx__result .fx__actions {
+  gap: 0.6rem;
+  align-items: flex-end;
+  margin-top: 0.9rem;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.fx__actions .btn--primary {
+  flex: 0 1 10.5rem;
+}
+
+@media (max-width: 30rem) {
+  .fx__actions .btn {
+    flex: 1 1 8rem;
+    padding-inline: 0.5rem;
+  }
+
+  .fx__actions .btn--primary {
+    flex-basis: 100%;
+  }
+}
+
+@media (min-width: 60rem) {
+  .fx__work {
+    grid-template-columns: 20.5rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 1rem 1.25rem;
+    align-items: start;
+  }
+
+  .fx__result {
+    position: sticky;
+    top: 1rem;
+    grid-row: 1 / 4;
+    grid-column: 2;
+  }
+
+  /* As tall as the window allows, so the downloads under it stay in view. */
+  .fx__result .fx__table-wrap {
+    min-height: 16rem;
+    max-height: calc(100dvh - 24rem);
+  }
+
+  .fx__chips {
+    flex-flow: column;
+    gap: 0;
+    max-height: 16rem;
+    overflow: auto;
+  }
+
+  .fx__chip {
+    flex: none;
+    justify-content: space-between;
+    padding: 0.35rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+}

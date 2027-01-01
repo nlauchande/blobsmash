@@ -7,7 +7,7 @@
     <meta name="description" content="Open a CSV, Excel, Parquet or JSON file, even one too big for Excel, and pick out the rows you need with a few pickers. It all runs in your browser; nothing is uploaded." />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f3f3f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -49,17 +49,12 @@
       <p class="status" id="status" role="status"></p>
 
       <section class="fx__work" id="work" hidden>
-        <!-- 1. The file and its columns -->
+        <!-- 1. The file -->
         <div class="fx__card fx__file">
-          <div class="fx__file-head">
-            <div>
-              <p class="fx__name" id="file-name"></p>
-              <p class="fx__meta" id="file-meta"></p>
-              <label class="fx__sheet" id="sheet-field" hidden>Sheet <select id="sheet"></select></label>
-            </div>
-            <button class="btn btn--quiet" id="another" type="button">Open another file</button>
-          </div>
-          <ul class="fx__chips" id="chips" aria-label="Columns"></ul>
+          <p class="fx__name" id="file-name"></p>
+          <p class="fx__meta" id="file-meta"></p>
+          <label class="fx__sheet" id="sheet-field" hidden>Sheet <select id="sheet"></select></label>
+          <div><button class="btn btn--quiet" id="another" type="button">Open another file</button></div>
         </div>
 
         <!-- 2. Conditions -->
@@ -83,7 +78,13 @@
           </div>
         </div>
 
-        <!-- 3. Live count, preview, download -->
+        <!-- 3. The columns. main.ts opens the list where there is room beside the rows -->
+        <details class="fx__card fx__cols" id="columns">
+          <summary id="columns-count"></summary>
+          <ul class="fx__chips" id="chips" aria-label="Columns"></ul>
+        </details>
+
+        <!-- 4. Live count, preview, download -->
         <div class="fx__card fx__result">
           <p class="fx__count" id="count" aria-live="polite"></p>
           <div class="fx__table-wrap"><table class="fx__table" id="preview"></table></div>
@@ -94,8 +95,8 @@
               <span class="field__box"><input id="filename" type="text" value="filtered" autocomplete="off" spellcheck="false" maxlength="120" /></span>
             </label>
             <button class="btn btn--primary" id="dl-csv" type="button">Download CSV</button>
-            <button class="btn btn--quiet" id="dl-xlsx" type="button">Download Excel</button>
-            <button class="btn btn--quiet" id="dl-json" type="button">Download JSON</button>
+            <button class="btn" id="dl-xlsx" type="button">Download Excel</button>
+            <button class="btn" id="dl-json" type="button">Download JSON</button>
           </form>
         </div>
       </section>

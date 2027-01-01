@@ -1,10 +1,18 @@
+/*! Gabarito, copyright 2023 The Gabarito Project Authors. SIL Open Font License 1.1: https://scripts.sil.org/OFL */
+@font-face {
+  font-family: 'Gabarito';
+  src: url('./fonts/gabarito.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
 :root {
-  --paper: #f4f1ea;
-  --surface: #fffdf8;
+  --paper: #f3f3f9;
+  --surface: #ffffff;
   --ink: #1a1822;
   --muted: #625e70;
-  --line: #dbd6ca;
-  --control: #858073;
+  --line: #d9d8e6;
+  --control: #8a87a3;
   --accent: #ff5533;
   --accent-ink: #1a1822;
   --indigo: #2b23c9;
@@ -17,6 +25,7 @@
   --shadow: 0 1px 2px rgb(26 24 34 / 6%), 0 8px 24px rgb(26 24 34 / 8%);
   --radius: 14px;
   --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Gabarito', var(--font);
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
@@ -63,6 +72,12 @@ body {
   color: var(--ink);
   font: 16px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.brand {
+  font-family: var(--display);
 }
 
 [hidden] {
@@ -123,7 +138,7 @@ body:has(main.fx) > :is(.top, .foot) {
   gap: 0.5rem;
   font-weight: 800;
   font-size: 1.2rem;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
   text-decoration: none;
 }
 
@@ -183,7 +198,7 @@ main {
   font-size: clamp(2.1rem, 7.5vw, 3.5rem);
   font-weight: 800;
   line-height: 1.02;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
@@ -434,7 +449,6 @@ main {
   margin: 0 0 1rem;
   font-size: clamp(1.35rem, 4vw, 1.75rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
 }
 
 .how__grid {
@@ -457,7 +471,7 @@ main {
   display: block;
   margin-bottom: 0.6rem;
   fill: none;
-  stroke: var(--accent);
+  stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -485,6 +499,37 @@ main {
 .how__proof strong {
   color: var(--ink);
   font-weight: 650;
+}
+
+/* The home page makes one claim instead of the cards that Combine has. */
+main:has(.tasks) .how {
+  display: grid;
+  gap: 1rem 2.5rem;
+  color: var(--muted);
+}
+
+main:has(.tasks) .how h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 5vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+main:has(.tasks) .how p + p {
+  margin-top: 0.7rem;
+}
+
+main:has(.tasks) .how strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+@media (min-width: 40rem) {
+  main:has(.tasks) .how {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* ── Buttons ───────────────────────────────────────────────────────────── */
@@ -629,9 +674,7 @@ main {
   border: 2.5px dashed var(--accent);
   border-radius: 22px;
   background: var(--surface);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font: 800 1.5rem/1.5 var(--display);
 }
 
 .update {
@@ -1281,76 +1324,115 @@ html.is-sorting * {
 
 /* ── Home: the list of tasks; tool pages link back to it ──────────────────── */
 
-.tasks ul {
-  margin: 0 0 1.5rem;
-  padding: 0;
-  list-style: none;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
+main:has(.tasks),
+body:has(.tasks) > :is(.top, .foot) {
+  max-width: 50rem;
 }
 
-.tasks li + li {
-  border-top: 1px solid var(--line);
+.tasks ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .tasks a {
   display: flex;
-  gap: 0.9rem;
+  gap: 1.3rem;
   align-items: center;
-  min-height: 44px;
-  padding: 1rem 1.1rem;
-  font-size: 1.05rem;
-  font-weight: 700;
+  padding: 1rem 1.4rem;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
   text-decoration: none;
 }
 
 .tasks a:hover {
-  background: var(--paper);
-}
-
-.tasks a:focus-visible {
-  outline-offset: -3px;
+  border-color: var(--control);
 }
 
 .tasks span {
   flex: 1;
+  font: 700 1.45rem/1.3 var(--display);
+  letter-spacing: -0.012em;
 }
 
 .tasks small {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 400;
+  margin-top: 0.15rem;
   color: var(--muted);
+  font: 400 0.95rem/1.4 var(--font);
+  letter-spacing: 0;
 }
 
 .tasks svg {
   flex: none;
-  box-sizing: content-box;
-  padding: 7px;
-  border-radius: 10px;
-  background: var(--paper);
+}
+
+/* Made from the two circles of the logo: pick out, overlap, join. */
+.tasks__picture {
+  width: 84px;
+  height: 56px;
+}
+
+.tasks__go {
   fill: none;
-  stroke: currentColor;
+  stroke: var(--muted);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.tasks li:first-child a > svg:first-child {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.tasks .tasks__go {
-  padding: 0;
-  background: none;
-  color: var(--muted);
-}
-
 .tasks a:hover .tasks__go {
-  color: var(--ink);
+  stroke: var(--ink);
+}
+
+/* What was dropped, above the tasks that fit it. */
+.got {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.got .btn {
+  flex: none;
+  padding-inline: 0;
+}
+
+.drop-hint {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+@media (hover: none) {
+  .drop-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .tasks a {
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .tasks__picture {
+    width: 58px;
+    height: 40px;
+  }
+
+  .tasks span {
+    font-size: 1.2rem;
+  }
+
+  .tasks small {
+    font-size: 0.88rem;
+  }
 }
 
 .back {

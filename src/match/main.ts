@@ -11,6 +11,7 @@ import { formatBytes, plural, toFilename } from '../format';
 import { EngineError } from '../filter/engine-file';
 import { Engine, OpenError, sourceKind, type Opened, type Rows } from '../filter/engine';
 import { quoteIdent, type Column } from '../filter/query';
+import { takeFiles } from '../handover';
 import { registerServiceWorker } from '../pwa';
 import { offerRetry } from '../ui/retry';
 import type { BigExcelRequest } from './big-excel-worker';
@@ -928,3 +929,4 @@ async function dropped(files: File[], onto?: Side) {
 }
 
 registerServiceWorker(() => {});
+void takeFiles((files) => void dropped(files), (message) => say(message));

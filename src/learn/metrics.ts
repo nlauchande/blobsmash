@@ -40,6 +40,9 @@ export interface RegressionReport {
 
 export type Report = ClassificationReport | RegressionReport;
 
+/** The parts of a report that say nothing about single rows: what a saved model keeps. */
+export type Score = Omit<ClassificationReport, 'confusion' | 'classes'> | Omit<RegressionReport, 'sample'>;
+
 /** 95% Wilson interval for `right` out of `n`. */
 export function wilson(right: number, n: number): [number, number] {
   if (n === 0) return [0, 1];

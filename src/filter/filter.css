@@ -1,4 +1,4 @@
-/* Filter rows (prototype). Builds on the shared look in ../style.css. */
+/* Shared by Find rows, Match and Predict a column. Builds on ../style.css. */
 
 .fx #status:not(:empty) {
   margin: 1rem 0;
@@ -50,52 +50,13 @@
   font-size: 0.85rem;
 }
 
-.fx__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.85rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fx__chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-  font-size: 0.85rem;
-}
-
-.fx__chip small {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.fx__chip[data-family='number'] small { color: var(--indigo); }
-.fx__chip[data-family='date'] small { color: var(--success); }
-.fx__chip[data-family='boolean'] small { color: var(--accent); }
-
-.fx__rule {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
 .fx input[type='text']:not(.field__box input),
 .fx select {
   min-height: 2.5rem;
   padding: 0 0.7rem;
   border: 1.5px solid var(--control);
   border-radius: 10px;
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
 }
@@ -106,27 +67,6 @@
 }
 
 .fx__lead select { margin-inline: 0.25rem; }
-
-.fx__rules {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fx__rule select[data-role='column'] { flex: 0 1 14rem; min-width: 0; }
-.fx__rule select[data-role='op'] { flex: 0 1 10rem; min-width: 0; }
-.fx__rule input { flex: 1 1 9rem; min-width: 0; }
-.fx__rule .fx__and { color: var(--muted); }
-
-.fx__rule-problem {
-  flex-basis: 100%;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.fx__rule-problem:empty { display: none; }
 
 .fx__rules-foot {
   display: flex;
@@ -168,17 +108,7 @@
 
 .fx__count {
   margin-bottom: 0.75rem;
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.fx__count strong { color: var(--accent); }
-
-.fx__count small {
-  margin-left: 0.4rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font: 700 1.35rem/1.5 var(--display);
 }
 
 .fx__table-wrap {
@@ -213,7 +143,7 @@
   font-weight: 700;
 }
 
-.fx__table td.is-num { text-align: right; }
+.fx__table :is(th, td).is-num { text-align: right; }
 .fx__table td.is-null { color: var(--muted); }
 
 .fx__preview-note { margin-top: 0.4rem; }
