@@ -9,6 +9,7 @@ import '../match/match.css';
 import './learn.css';
 import { Engine, OpenError, type Opened, type Rows } from '../filter/engine';
 import { formatBytes, plural, toFilename } from '../format';
+import { takeFiles } from '../handover';
 import { registerServiceWorker } from '../pwa';
 import {
   afterTraining,
@@ -668,3 +669,4 @@ window.addEventListener('drop', (e) => {
 });
 
 registerServiceWorker(() => {});
+void takeFiles(([first]) => void open(first!), (message) => say(message));

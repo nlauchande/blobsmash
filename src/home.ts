@@ -22,7 +22,7 @@ export function describeDrop(files: { name: string }[], tasks: number): { name: 
   return { name, rest: ` ${one ? 'opens' : 'open'} with ${tasks === 1 ? 'this' : 'these'}` };
 }
 
-const PAGES: Record<Task, string> = { find: './filter.html', match: './match.html', combine: './combine.html' };
+const PAGES: Record<Task, string> = { find: './filter.html', match: './match.html', predict: './learn.html', combine: './combine.html' };
 
 /** Dropping files on the page leaves only the tasks that fit, and the one chosen opens with them. */
 function setUpDrop(): void {

@@ -42,6 +42,7 @@ async function main() {
       };
       await tasks('Find rows', '#file-name:not(:empty)');
       await tasks('Match two', '#slot-a [data-name]:not(:empty)');
+      await tasks('Predict', '#file-name:not(:empty)');
       await tasks('Combine', '#files li');
       await page.goto(`${url}/`);
       await drop(page, CSV, OTHER);
@@ -62,7 +63,7 @@ async function main() {
       say((await tab.locator('#file-name:not(:empty)').textContent()) === 'bank.csv', 'drop: it opens in a new tab too', 'it does not');
     },
     async noworker() {
-      for (const [name, where] of [['Find rows', '#status'], ['Match two', '#status'], ['Combine', '#status']]) {
+      for (const [name, where] of [['Find rows', '#status'], ['Match two', '#status'], ['Predict', '#status'], ['Combine', '#status']]) {
         const page = await open('', { worker: false });
         await drop(page, CSV);
         await task(page, name).click();

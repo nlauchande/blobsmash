@@ -17,11 +17,16 @@ Risk: routine
 | D7 | How a dropped file reaches the tool | The home page hands it to the site's own service worker, which keeps it in memory, gives it once to the tool that opens, and forgets it after a minute | A file can't be passed through a link. Tried in Chromium: a 700 MB file took under 0.1 s, as it isn't copied. Nothing is written to disk |
 | D8 | The privacy claim | "Each tool works offline once you have used it" goes with the headline | Find rows and Match load their 8 MB engine on first use, so the bare claim would be false on a first visit |
 
+**Changed on 2027-01-01, approved by Natu:** Predict a column joined the home page with 0011, so this change
+covers four tasks instead of three. `look.test.ts` (four pictures) and `fits.test.ts` (one data file also fits
+Predict a column) were edited for it, and nothing else in them.
+
 ## Behaviour
 1. **All pages** take the colours and the heading font, the browser's own bar and the installed app's
    start screen included.
-2. **Home, tasks:** the same three links, names and lines, as three panels with pictures. Find rows: a small
-   circle taken out of a big one. Match: two circles that overlap. Combine: two halves joined.
+2. **Home, tasks:** the same four links, names and lines, as panels with pictures. Find rows: a small
+   circle taken out of a big one. Match: two circles that overlap.
+   Predict a column: a full circle and a dashed one, known and guessed. Combine: two halves joined.
 3. **Home, drop:** while a file is held over the page, it says "Drop to see what fits". After the drop, the
    list shows only the tasks that fit, under a line such as "invoice-list.parquet opens with these", with
    "Clear" to get the whole list back. Choosing a task opens it with the file or files loaded.
@@ -29,8 +34,8 @@ Risk: routine
 
    | Dropped | Tasks |
    |---|---|
-   | One CSV or Excel file | Find rows, Match, Combine |
-   | One Parquet, JSON or text file | Find rows, Match |
+   | One CSV or Excel file | Find rows, Match, Predict a column, Combine |
+   | One Parquet, JSON or text file | Find rows, Match, Predict a column |
    | One PDF, image or old `.xls` file | Combine |
    | Two files Match can read | Match, and Combine when both are CSVs or both are workbooks |
    | Several files of one kind Combine takes | Combine |
@@ -60,7 +65,7 @@ Rows 1 to 5 map to tests in `tests/acceptance/0020-look-and-home/`. Rows 6 to 11
 | 3 | Given every page and the app manifest, then their theme colours are the page's background | `look.test.ts` |
 | 4 | Given the home page, then it has the new claim, when it holds, and a picture for each task | `look.test.ts` |
 | 5 | Given each row of the table above, then the tasks offered are those | `fits.test.ts` |
-| 6 | Given a CSV dropped on the home page, when Find rows, Match or Combine is chosen, then it opens with that file | `check.cjs` drop |
+| 6 | Given a CSV dropped on the home page, when any of the four tasks is chosen, then it opens with that file | `check.cjs` drop |
 | 7 | Given the service worker isn't there, then the tool asks for the file again | `check.cjs` noworker |
 | 8 | Given a dropped file that was opened, when the page is reloaded, then the file is gone, and nothing was stored | `check.cjs` once |
 | 9 | Given the network is off after Find rows was used once, then home, Find rows and the heading font work | `check.cjs` offline |

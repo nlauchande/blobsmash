@@ -4,13 +4,14 @@ import { tasksFor } from '../../../src/fits';
 
 const fits = (...names: string[]) => tasksFor(names.map((name) => ({ name, type: '' })));
 
+// Predict a column joined the list with 0011 (edit approved by Natu, 2027-01-01).
 describe('tasks that fit', () => {
-  it.each(['a.csv', 'a.TSV', 'a.xlsx', 'a.xlsm'])('one %s: all three', (name) => {
-    expect(fits(name)).toEqual(['find', 'match', 'combine']);
+  it.each(['a.csv', 'a.TSV', 'a.xlsx', 'a.xlsm'])('one %s: all four', (name) => {
+    expect(fits(name)).toEqual(['find', 'match', 'predict', 'combine']);
   });
 
-  it.each(['a.parquet', 'a.pq', 'a.json', 'a.jsonl', 'a.ndjson', 'a.txt'])('one %s: find rows or match', (name) => {
-    expect(fits(name)).toEqual(['find', 'match']);
+  it.each(['a.parquet', 'a.pq', 'a.json', 'a.jsonl', 'a.ndjson', 'a.txt'])('one %s: find rows, match or predict', (name) => {
+    expect(fits(name)).toEqual(['find', 'match', 'predict']);
   });
 
   it.each(['a.pdf', 'a.jpg', 'a.png', 'a.heic', 'a.xls'])('one %s: combine', (name) => {
