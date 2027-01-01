@@ -19,7 +19,7 @@ describe('home page', () => {
     const expected = [
       ['./filter.html', 'Find rows in a big file', 'CSV, Excel, Parquet or JSON, even too big for Excel'],
       ['./match.html', 'Match two files', 'Look things up, compare two lists, or reconcile them'],
-      ['./learn.html', 'Predict a column', 'Learn from a file and fill in another'],
+      ['./learn.html', 'Predict a column', 'Optional. Learns from your file, on your device, to fill in another'],
       ['./combine.html', 'Combine files into one', 'CSVs, Excel workbooks, or PDFs and images'],
     ];
     rows.forEach((row, i) => {

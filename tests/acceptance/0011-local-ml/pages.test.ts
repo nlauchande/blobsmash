@@ -9,7 +9,7 @@ const ROOT = join(import.meta.dirname, '..', '..', '..');
 const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), 'utf8');
 
 describe('learn page', () => {
-  it('is built, precached, links home, takes the formats, and adds no dependency', () => {
+  it('is built, kept for offline use once opened, links home, takes the formats, and adds no dependency', () => {
     const page = read('learn.html');
     expect(read('vite.config.ts')).toMatch(/learn: join\(import\.meta\.dirname, 'learn\.html'\)/);
     expect(page).toMatch(/<a class="back" href="\.\/">← All tasks<\/a>/);
@@ -27,7 +27,10 @@ describe('learn page', () => {
     const dir = mkdtempSync(join(tmpdir(), 'blobsmash-0011-'));
     try {
       for (const file of ['index.html', 'learn.html']) writeFileSync(join(dir, file), file);
-      expect(precacheManifest(dir).files).toContain('./learn.html');
+      // Optional: nobody downloads it until they open it (edit approved by Natu, 2027-01-01).
+      const { files, optional } = precacheManifest(dir);
+      expect(files).not.toContain('./learn.html');
+      expect(optional['./learn.html']).toContain('./learn.html');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

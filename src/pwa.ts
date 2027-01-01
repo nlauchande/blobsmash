@@ -39,6 +39,12 @@ export function registerServiceWorker(onUpdate: (apply: () => void) => void): vo
   });
 }
 
+/** Keeps an optional tool's files for offline use. Called by the tool's own page, so only people who open it download it. */
+export function keepForOffline(page: string): void {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  void navigator.serviceWorker.ready.then(({ active }) => active?.postMessage({ keep: page }));
+}
+
 interface LaunchParams {
   files: FileSystemFileHandle[];
 }

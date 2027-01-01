@@ -18,7 +18,8 @@ data; it is only held in their tab.
 | D3 | Test rows | **A fifth, same mix of answers, seeded** | Repeatable, and what people expect |
 | D4 | Large files | **At most 200,000 rows and 8M cells, picked at random, said on the page** | Keeps most trainings in seconds; the worst measured took 71 s. See "Timings" |
 | D5 | Page name and address | **"Predict a column.", `learn.html`** | Says what it does without "machine learning" |
-| D6 | Home page | **Third row, after Match** | Approved with this spec, along with the edits under "Earlier acceptance tests" |
+| D6 | Home page | **Third row, after Match, marked "Optional"** | Approved with this spec, along with the edits under "Earlier acceptance tests" |
+| D7 | Who downloads it | **Only people who open it.** Its files are left out of the offline copy made on the first visit, and kept from the first time the page is opened | Natu, 2027-01-01: "The ML component should be optional and dependant on the user." An exception to the precache rule in AGENTS.md, as for the DuckDB engine |
 
 ## Engine
 Measured on ten public datasets (nine from OpenML, one from scikit-learn) with **one shared split**: the one
@@ -203,18 +204,19 @@ Each one maps to a test in `tests/acceptance/0011-local-ml/`.
 | 14 | A repeatable random sample of answered rows only, capped by rows and cells | `sql.test.ts` › sample |
 | 15 | Odd values: thousands commas, times, 1.0 as 1, text among numbers | `sql.test.ts` › odd values |
 | 16 | Guesses land on the right rows; labels stay text; hostile names stay data | `sql.test.ts` › guesses |
-| 17 | The page is built, precached, links home, adds no dependency, and trains in a worker | `pages.test.ts` |
+| 17 | The page is built, kept for offline use once opened, links home, adds no dependency, and trains in a worker | `pages.test.ts` |
 
 The flows, timings, offline use and looks are checked in Chromium on the built site; commands and
 output go in the PR.
 
 ## Earlier acceptance tests
-Approving this spec also approved editing these two tests, and nothing else in them:
+Approving this spec also approved editing these tests, and nothing else in them:
 
 | Test | Edit |
 |---|---|
 | 0006 › `home.test.ts` › task list | Four rows instead of three, with Predict a column third |
 | 0007 › `pages.test.ts` › page | The home list's links include `./learn.html` |
+| 0011 › `pages.test.ts` › page | `learn.html` is in the optional list, not the first-visit list (D7) |
 
 ## Open questions
 1. **Home page row.** Settled on 2027-01-01: added, see D6.
