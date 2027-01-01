@@ -11,13 +11,15 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 
 describe('home page', () => {
   // Change 0007 adds Match two files as the second row (edit approved by Natu with 0007's spec, 2026-12-14).
-  it('task list: three rows in order, each a link with its name and line', () => {
+  // Change 0011 adds Predict a column as the third row (edit approved by Natu with 0011, 2027-01-01).
+  it('task list: four rows in order, each a link with its name and line', () => {
     const nav = /<nav class="tasks" aria-label="Tasks">([\s\S]*?)<\/nav>/.exec(home)?.[1] ?? '';
     const rows = [...nav.matchAll(/<li>\s*(<a\b[\s\S]*?<\/a>)\s*<\/li>/g)].map((m) => m[1]!);
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     const expected = [
       ['./filter.html', 'Find rows in a big file', 'CSV, Excel, Parquet or JSON, even too big for Excel'],
       ['./match.html', 'Match two files', 'Look things up, compare two lists, or reconcile them'],
+      ['./learn.html', 'Predict a column', 'Optional. Learns from your file, on your device, to fill in another'],
       ['./combine.html', 'Combine files into one', 'CSVs, Excel workbooks, or PDFs and images'],
     ];
     rows.forEach((row, i) => {

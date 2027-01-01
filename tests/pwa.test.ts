@@ -54,3 +54,26 @@ describe('precacheManifest', () => {
     expect(precacheManifest(dir, 'worker v1').version).not.toBe(first);
   });
 });
+
+describe('optional pages', () => {
+  it('lists only the files no other page needs, and leaves them out of the first visit', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'blobsmash-'));
+    try {
+      mkdirSync(join(dir, 'assets'));
+      const files = {
+        'index.html': 'src="./assets/shared-1.js"',
+        'learn.html': 'src="./assets/learn-1.js" src="./assets/shared-1.js"',
+        'assets/shared-1.js': '',
+        'assets/learn-1.js': 'new Worker("worker-1.js")',
+        'assets/worker-1.js': '',
+        'assets/old-1.js': '',
+      };
+      for (const [path, content] of Object.entries(files)) writeFileSync(join(dir, path), content);
+      const made = precacheManifest(dir);
+      expect(made.optional).toEqual({ './learn.html': ['./assets/learn-1.js', './assets/worker-1.js', './learn.html'] });
+      expect(made.files).toEqual(['./assets/old-1.js', './assets/shared-1.js', './']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

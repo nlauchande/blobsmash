@@ -9,7 +9,7 @@ import '../match/match.css';
 import './learn.css';
 import { Engine, OpenError, type Opened, type Rows } from '../filter/engine';
 import { formatBytes, plural, toFilename } from '../format';
-import { registerServiceWorker } from '../pwa';
+import { keepForOffline, registerServiceWorker } from '../pwa';
 import {
   afterTraining,
   beforeTraining,
@@ -668,3 +668,4 @@ window.addEventListener('drop', (e) => {
 });
 
 registerServiceWorker(() => {});
+keepForOffline('./learn.html');
