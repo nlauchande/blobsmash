@@ -1,0 +1,33 @@
+/* Find odd rows. Builds on ../style.css, ../filter/filter.css, ../match/match.css and ../learn/learn.css. */
+
+.ox .fx__table :is(.ox__why) {
+  min-width: 17rem;
+  max-width: 24rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ox__why button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--indigo);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ox__why button:hover { text-decoration-thickness: 2px; }
+
+.ox .fx__table tbody th { color: var(--muted); font-weight: 400; text-align: right; }
+.ox .fx__table .is-odd th { color: var(--ink); font-weight: 700; }
+.ox .fx__table .ox__cell { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+
+.ox__table { margin-top: 1rem; }
+.ox__which { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1.25rem 0 0; padding: 0; border: 0; }
+.ox__which legend { padding: 0; margin-bottom: 0.35rem; font-weight: 600; }
+.ox__which label { display: inline-flex; gap: 0.45rem; align-items: baseline; cursor: pointer; }

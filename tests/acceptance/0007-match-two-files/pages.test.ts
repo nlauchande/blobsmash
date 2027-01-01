@@ -26,7 +26,8 @@ describe('match page', () => {
     const nav = /<nav class="tasks" aria-label="Tasks">([\s\S]*?)<\/nav>/.exec(read('index.html'))?.[1] ?? '';
     const hrefs = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
     // Change 0011 adds learn.html (edit approved by Natu with 0011, 2027-01-01).
-    expect(hrefs).toEqual(['./filter.html', './match.html', './learn.html', './combine.html']);
+    // Change 0022 adds odd.html (edit approved by Natu with 0022, 2027-01-01).
+    expect(hrefs).toEqual(['./filter.html', './match.html', './learn.html', './odd.html', './combine.html']);
 
     for (const entry of [['src', 'main.ts'], ['src', 'home.ts']]) expect(read(...entry)).not.toMatch(/duckdb|\.\/match\//);
 

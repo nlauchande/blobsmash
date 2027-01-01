@@ -100,7 +100,8 @@ describe('home page', () => {
     const nav = /<nav class="tasks" aria-label="Tasks">([\s\S]*?)<\/nav>/.exec(home)?.[1] ?? '';
     const pictures = nav.match(/<svg class="tasks__picture"[^>]*>/g) ?? [];
     // Four since 0011 added Predict a column (edit approved by Natu, 2027-01-01).
-    expect(pictures).toHaveLength(4);
+    // Five since 0022 added Find odd rows (edit approved by Natu with 0022, 2027-01-01).
+    expect(pictures).toHaveLength(5);
     for (const picture of pictures) expect(picture).toMatch(/aria-hidden="true"/);
   });
 });
