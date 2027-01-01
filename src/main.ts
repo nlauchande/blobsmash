@@ -11,6 +11,7 @@ import {
   OUTPUT_EXTENSION,
   type Kind,
 } from './kinds';
+import { takeFiles } from './handover';
 import { inspect, merge } from './pdf/client';
 import type { InspectResult, PageSize, Problem, Rotation } from './pdf/core';
 import { openPreview, type Preview } from './pdf/preview';
@@ -950,3 +951,4 @@ registerServiceWorker((apply) => {
   $<HTMLButtonElement>('reload').addEventListener('click', apply, { once: true });
 });
 handleLaunchedFiles(addFiles);
+void takeFiles(addFiles, (message) => setStatus(message));

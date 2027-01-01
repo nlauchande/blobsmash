@@ -2,6 +2,7 @@ import '../style.css';
 import './filter.css';
 import './find.css';
 import { formatBytes, plural, toFilename } from '../format';
+import { takeFiles } from '../handover';
 import { registerServiceWorker } from '../pwa';
 import { offerRetry } from '../ui/retry';
 import { showNumbers } from './amounts';
@@ -409,3 +410,4 @@ window.addEventListener('drop', (e) => {
 });
 
 registerServiceWorker(() => {});
+void takeFiles(([first]) => void openFile(first!), (message) => say(message));

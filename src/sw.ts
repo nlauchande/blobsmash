@@ -1,8 +1,9 @@
 /**
  * Keeps a copy of the whole site in the browser so blobsmash works offline
  * after the first visit. Built to sw.js by tools/pwa.ts, which prepends the
- * PRECACHE list. It only ever reads from this site's own origin: it never
- * sees the PDFs you open, which stay in the page's memory.
+ * PRECACHE list. It only ever reads from this site's own origin. Files you
+ * open in a tool never reach it. Files dropped on the home page do: it holds
+ * them in memory until the tool you choose takes them, and stores nothing.
  *
  * This file is a classic script (no imports or exports), as service workers
  * are most widely supported that way.
@@ -48,12 +49,39 @@ worker.addEventListener('activate', (event) => {
   );
 });
 
-// The page asks for this when the person chooses to load a new version.
+/** Files on their way from the home page to a tool (src/handover.ts), and how to stop waiting for it. */
+const held = new Map<string, { files: File[]; forget: () => void }>();
+const HOLD_MS = 60_000;
+
 worker.addEventListener('message', (event) => {
-  if (event.data === 'skip-waiting') void worker.skipWaiting();
-  // An optional tool was opened: keep its files, so it works offline from now on.
-  const files = PRECACHE.optional[event.data?.keep];
-  if (files) event.waitUntil(caches.open(CACHE).then(async (cache) => (await cache.match(scoped(event.data.keep))) ?? keep(files)).catch(() => {}));
+  const { data } = event;
+  const [port] = event.ports;
+  // The page asks for this when the person chooses to load a new version.
+  if (data === 'skip-waiting') void worker.skipWaiting();
+  else if (data?.hold) {
+    held.get(data.hold)?.forget();
+    // Waiting keeps the browser from stopping the worker while it has the files.
+    event.waitUntil(
+      new Promise<void>((resolve) => {
+        const forget = () => {
+          clearTimeout(timer);
+          held.delete(data.hold);
+          resolve();
+        };
+        const timer = setTimeout(forget, HOLD_MS);
+        held.set(data.hold, { files: data.files, forget });
+      }),
+    );
+    port?.postMessage(true);
+  } else if (data?.take) {
+    const found = held.get(data.take);
+    found?.forget();
+    port?.postMessage(found?.files);
+  } else if (PRECACHE.optional[data?.keep]) {
+    // An optional tool was opened: keep its files, so it works offline from now on.
+    const files = PRECACHE.optional[data.keep]!;
+    event.waitUntil(caches.open(CACHE).then(async (cache) => (await cache.match(scoped(data.keep))) ?? keep(files)).catch(() => {}));
+  }
 });
 
 worker.addEventListener('fetch', (event) => {
