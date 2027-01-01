@@ -10,7 +10,7 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f3f3f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#15141b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -36,48 +36,53 @@
       <section class="intro">
         <h1>What do you need to do?</h1>
         <p>
-          Pick a task, then add your files. It all happens in this tab —
-          <strong>nothing is uploaded</strong>.
+          Your files stay on this computer. <strong>Nothing is uploaded.</strong>
         </p>
         <a class="demo-thumb" href="#demo">
           <img src="./demo/thumb.jpg" alt="The demo: three PDFs merged into one, shown page by page" width="480" height="270" />
           <span class="demo-thumb__label"><span class="demo-thumb__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5v14l11-7z" /></svg></span>Watch the demo · 0:51</span>
         </a>
-
       </section>
 
+      <div role="status">
+        <p class="got" id="got" hidden>
+          <span id="got-text"></span>
+          <button class="btn btn--quiet" id="got-clear" type="button">Clear</button>
+        </p>
+      </div>
       <nav class="tasks" aria-label="Tasks">
         <ul>
           <li>
             <a href="./filter.html">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>
+              <svg class="tasks__picture" viewBox="0 0 84 56" aria-hidden="true"><circle cx="22" cy="28" r="20" fill="var(--accent)" /><path d="M47 28h8" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" /><circle cx="69" cy="28" r="7.5" fill="var(--indigo)" /></svg>
               <span>Find rows in a big file<small>CSV, Excel, Parquet or JSON, even too big for Excel</small></span>
               <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
           </li>
           <li>
             <a href="./match.html">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="9" cy="12" r="6" /><circle cx="15" cy="12" r="6" /></svg>
+              <svg class="tasks__picture" viewBox="0 0 84 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="var(--accent)" /><circle cx="54" cy="28" r="22" fill="var(--indigo)" /><path d="M41 10.3a22 22 0 0 1 0 35.4a22 22 0 0 1 0-35.4z" fill="var(--both)" stroke="var(--surface)" stroke-width="2" /></svg>
               <span>Match two files<small>Look things up, compare two lists, or reconcile them</small></span>
               <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
           </li>
           <li>
             <a href="./learn.html">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" /></svg>
+              <svg class="tasks__picture" viewBox="0 0 84 56" aria-hidden="true"><circle cx="22" cy="28" r="20" fill="var(--accent)" /><circle cx="63" cy="28" r="17.5" fill="none" stroke="var(--indigo)" stroke-width="5" stroke-dasharray="9.2 4.55" /></svg>
               <span>Predict a column<small>Optional. Learns from your file, on your device, to fill in another</small></span>
               <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
           </li>
           <li>
             <a href="./combine.html">
-              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="3" width="10" height="13" rx="1.5" /><rect x="10" y="8" width="10" height="13" rx="1.5" /></svg>
+              <svg class="tasks__picture" viewBox="0 0 84 56" aria-hidden="true"><path d="M18 8h23v40H18A16 16 0 0 1 2 32v-8A16 16 0 0 1 18 8z" fill="var(--accent)" /><path d="M41 8h23a16 16 0 0 1 16 16v8a16 16 0 0 1-16 16H41z" fill="var(--indigo)" /></svg>
               <span>Combine files into one<small>CSVs, Excel workbooks, or PDFs and images</small></span>
               <svg class="tasks__go" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
           </li>
         </ul>
       </nav>
+      <p class="drop-hint" id="drop-hint">Not sure which? Drop a file anywhere on this page to see what fits it.</p>
 
       <section class="demo" id="demo" role="dialog" aria-modal="true" aria-labelledby="demo-title">
         <div class="demo__box">
@@ -97,49 +102,17 @@
       </section>
 
       <section class="how" aria-labelledby="how-title">
-        <h2 id="how-title">Built so your files stay yours</h2>
-        <ul class="how__grid">
-          <li class="how__card">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <path d="M12 3 4.5 6v5.5c0 4.5 3.1 8 7.5 9.5 4.4-1.5 7.5-5 7.5-9.5V6z" />
-              <path d="m9 12 2.25 2.25L15.25 10" />
-            </svg>
-            <h3>Private by design</h3>
-            <p>
-              No uploads, no accounts, no cookies, no analytics. This site is only static files, so
-              there is no server that could receive your files.
-            </p>
-          </li>
-          <li class="how__card">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
-              <path d="M9.5 3.5v3m5-3v3m-5 11v3m5-3v3m-11-11h3m-3 5h3m11-5h3m-3 5h3" />
-            </svg>
-            <h3>Processed locally</h3>
-            <p>
-              Your browser reads, unlocks, previews and merges the files in this tab. Passwords you
-              type stay in memory and are gone when you close it. After your first visit it works
-              offline too, and you can install it as an app.
-            </p>
-          </li>
-          <li class="how__card">
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8" />
-              <path d="m6.5 17.5 11-11" />
-            </svg>
-            <h3>Zero tokens</h3>
-            <p>
-              No AI model, no API keys, no sign-in, no usage credits. Nothing is sent away to be
-              processed, so there is nothing to meter, bill or leak.
-            </p>
-          </li>
-        </ul>
-        <p class="how__proof">
-          <strong>Check it yourself.</strong> The page is locked down so it can only fetch its own
-          code from this site. Open your browser's network tab and merge something: your files never
-          appear in it. Or
-          <a href="https://github.com/nlauchande/blobsmash#architecture" rel="noopener">read how it works</a>.
-        </p>
+        <h2 id="how-title">Turn off your wifi. It still works.</h2>
+        <div>
+          <p>
+            <strong>There is no server to receive your files.</strong> The page can only load its own code, and
+            your browser does the work. No account, no cookies, no analytics.
+          </p>
+          <p>
+            Each tool works offline once you have used it, and you can install blobsmash as an app.
+            <a href="https://github.com/nlauchande/blobsmash#architecture" rel="noopener">See how it works</a>
+          </p>
+        </div>
       </section>
     </main>
 
@@ -177,6 +150,8 @@
       <p>A new version of blobsmash is ready.</p>
       <button class="btn btn--quiet" id="reload" type="button">Reload</button>
     </div>
+
+    <div class="overlay" id="overlay" hidden><p>Drop to see what fits</p></div>
 
     <script type="module" src="/src/home.ts"></script>
   </body>

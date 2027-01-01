@@ -288,10 +288,6 @@
   color: var(--success);
 }
 
-.mx__group--missing b {
-  color: var(--accent);
-}
-
 /* A result: the answer first, then the rows behind it. */
 .mx__result {
   display: grid;
@@ -375,8 +371,11 @@
   fill: var(--indigo);
 }
 
+/* The edge tells the overlap apart without relying on colour. */
 .mx__circle-both {
   fill: var(--both);
+  stroke: var(--paper);
+  stroke-width: 3;
 }
 
 .mx__on-a {
@@ -393,10 +392,8 @@
 
 .mx__gap b {
   display: block;
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font: 800 clamp(1.7rem, 6vw, 2.3rem) / 1.15 var(--display);
+  letter-spacing: -0.012em;
   font-variant-numeric: tabular-nums;
 }
 

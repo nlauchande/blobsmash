@@ -43,7 +43,9 @@ PDF is handed straight back as a download.
 **Works offline.** A service worker ([`src/sw.ts`](src/sw.ts)) saves a copy of
 the site's own files (code, pdf.js fonts, character maps and decoders, about
 6 MB) in the browser on the first visit, then serves the site from that copy.
-It only ever reads this site's files, never your PDFs. A web app manifest
+It only ever reads this site's files. A file dropped on the home page passes
+through its memory on the way to the tool you choose, and is never stored
+([`src/handover.ts`](src/handover.ts)). A web app manifest
 makes it installable, and the installed app can open PDFs from your file
 manager on Chromium desktop browsers. When a new version is deployed, the page
 offers a reload instead of interrupting you.
@@ -92,6 +94,10 @@ One file's problem never blocks the rest of the merge.
 file without code. Pick a column; it suggests predicting a category or a number, leaves out
 columns that can't help, and shows how good the guesses are on rows it kept aside, next to a
 simple guess. Then it fills in that column for a second file.
+
+A trained model can be saved as a `.blobsmash` file and opened later, without training again. It is
+plain JSON and holds no rows, but it does hold the column names, category values and number limits
+the model uses; the page lists those values before you save.
 
 The models (boosted decision trees and straight-line models) are plain TypeScript in
 [`src/learn/`](src/learn/), run in a Web Worker, and add no dependency. How they compare with
@@ -142,6 +148,7 @@ and reload.
 | `src/pdf/preview.ts` | Page thumbnails via pdf.js, loaded on demand. |
 | `src/ui/sortable.ts` | Pointer-based drag-to-reorder (mouse, touch and pen). |
 | `src/main.ts` | The page: file list, reordering, merge and download. |
+| `src/home.ts`, `src/fits.ts`, `src/handover.ts` | The home page: which tasks fit a dropped file, and passing it to the one chosen. |
 | `src/sw.ts`, `src/pwa.ts` | Offline support: the service worker, and registering it and offering updates. |
 | `tools/pwa.ts` | Vite plugin that builds the service worker and its list of files to cache. |
 | `tests/` | Vitest unit tests, with encrypted fixtures made by an independent tool. |
