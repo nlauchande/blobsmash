@@ -1,0 +1,158 @@
+/* The help pages: a guide, with the list of guides beside it or, on a phone, after it. */
+main.hp,
+body:has(main.hp) > :is(.top, .foot) {
+  max-width: 64rem;
+}
+
+.hp__guide {
+  min-width: 0;
+  max-width: 42rem;
+  line-height: 1.6;
+}
+
+.hp__guide > * {
+  margin: 0 0 1rem;
+}
+
+.hp__guide h1 {
+  margin: 0.5rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.hp__guide h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  scroll-margin-top: 1rem;
+}
+
+.hp__guide :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+
+.hp__guide li + li {
+  margin-top: 0.4rem;
+}
+
+.hp__guide code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line);
+  border-radius: 0.35em;
+  background: var(--surface);
+  font: 0.9em var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.hp__guide blockquote {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hp__guide blockquote p {
+  margin: 0;
+}
+
+.hp__open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.hp__open .btn {
+  text-decoration: none;
+}
+
+.hp__table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hp__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.hp__table :is(th, td) {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.hp__table th {
+  font-weight: 600;
+}
+
+.hp__table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.hp__clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.hp__clip figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hp__list {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.hp__list p {
+  font: 700 1.1rem var(--display);
+}
+
+.hp__list ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hp__list a {
+  display: block;
+  padding: 0.4rem 0;
+  text-decoration: none;
+}
+
+.hp__list a:hover {
+  text-decoration: underline;
+}
+
+.hp__list a[aria-current] {
+  font-weight: 700;
+}
+
+@media (min-width: 56rem) {
+  main.hp {
+    display: grid;
+    grid-template-columns: minmax(0, 42rem) 13rem;
+    justify-content: space-between;
+    align-items: start;
+  }
+
+  .hp__list {
+    position: sticky;
+    top: 1.5rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+  }
+}

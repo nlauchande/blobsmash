@@ -1,0 +1,61 @@
+customer_id,name,email,city,type
+00001,Pedro Hall,pedro.hall@example.com,Cape Town,Trade
+00002,Vusi Costa,vusi.costa@example.com,Durban,Trade
+00003,Pedro Silva,pedro.silva@example.com,Johannesburg,Retail
+00004,Sipho Gomes,sipho.gomes@example.com,Cape Town,Retail
+00005,Grace Khumalo,grace.khumalo@example.com,Johannesburg,Retail
+00006,Grace Fonseca,grace.fonseca@example.com,Maputo,Retail
+00007,Sipho Khumalo,sipho.khumalo@example.com,Durban,Retail
+00008,Rosa Evans,rosa.evans@example.com,Cape Town,Retail
+00009,Grace Gomes,grace.gomes@example.com,Cape Town,Retail
+00010,David Evans,david.evans@example.com,Maputo,Retail
+00011,Pedro Evans,pedro.evans@example.com,Pretoria,Retail
+00012,Kabelo Gomes,kabelo.gomes@example.com,Maputo,Trade
+00013,Elsa Reid,elsa.reid@example.com,Durban,Trade
+00014,David Costa,david.costa@example.com,Durban,Retail
+00015,Tania Gomes,tania.gomes@example.com,Maputo,Retail
+00016,Ben Hall,ben.hall@example.com,Maputo,Retail
+00017,Nuno Khumalo,nuno.khumalo@example.com,Durban,Retail
+00018,Farai Gomes,farai.gomes@example.com,Johannesburg,Trade
+00019,Amina Khumalo,amina.khumalo@example.com,Johannesburg,Retail
+00020,Tania Banda,tania.banda@example.com,Durban,Retail
+00021,Carla Dube,carla.dube@example.com,Maputo,Trade
+00022,Carla Banda,carla.banda@example.com,Pretoria,Retail
+00023,Ben Evans,ben.evans@example.com,Cape Town,Retail
+00024,Ines Evans,ines.evans@example.com,Durban,Retail
+00025,Ben Banda,ben.banda@example.com,Johannesburg,Retail
+00026,Pedro Reid,pedro.reid@example.com,Pretoria,Retail
+00027,Lerato Dube,lerato.dube@example.com,Johannesburg,Retail
+00028,Pedro Banda,pedro.banda@example.com,Cape Town,Retail
+00029,Grace Ndlovu,grace.ndlovu@example.com,Cape Town,Retail
+00030,Sipho Ndlovu,sipho.ndlovu@example.com,Pretoria,Trade
+00031,Hugo Tembo,hugo.tembo@example.com,Durban,Retail
+00032,Kabelo Banda,kabelo.banda@example.com,Pretoria,Retail
+00033,Sipho Banda,sipho.banda@example.com,Johannesburg,Trade
+00034,Amina Dube,amina.dube@example.com,Maputo,Retail
+00035,Carla Silva,carla.silva@example.com,Pretoria,Retail
+00036,Pedro Moyo,pedro.moyo@example.com,Pretoria,Retail
+00037,Joao Khumalo,joao.khumalo@example.com,Maputo,Retail
+00038,Nuno Silva,nuno.silva@example.com,Durban,Retail
+00039,Tania Reid,tania.reid@example.com,Durban,Trade
+00040,Carla Reid,carla.reid@example.com,Durban,Trade
+00041,Ines Ndlovu,ines.ndlovu@example.com,Durban,Retail
+00042,Kabelo Pereira,kabelo.pereira@example.com,Pretoria,Retail
+00043,Hugo Reid,hugo.reid@example.com,Maputo,Retail
+00044,Joao Reid,joao.reid@example.com,Pretoria,Retail
+00045,Carla Gomes,carla.gomes@example.com,Maputo,Retail
+00046,Vusi Evans,vusi.evans@example.com,Cape Town,Retail
+00047,David Ndlovu,david.ndlovu@example.com,Cape Town,Trade
+00048,Nuno Ndlovu,nuno.ndlovu@example.com,Johannesburg,Retail
+00049,Joao Silva,joao.silva@example.com,Maputo,Retail
+00050,Nuno Dube,nuno.dube@example.com,Maputo,Trade
+00051,Carla Fonseca,carla.fonseca@example.com,Maputo,Retail
+00052,Amina Lopes,amina.lopes@example.com,Pretoria,Retail
+00053,Amina Banda,amina.banda@example.com,Cape Town,Retail
+00054,Hugo Fonseca,hugo.fonseca@example.com,Durban,Retail
+00055,Hugo Dube,hugo.dube@example.com,Pretoria,Trade
+00056,Ben Pereira,ben.pereira@example.com,Pretoria,Trade
+00057,Rosa Banda,rosa.banda@example.com,Cape Town,Retail
+00058,Maria Reid,maria.reid@example.com,Durban,Retail
+00059,Nuno Lopes,nuno.lopes@example.com,Cape Town,Retail
+00060,Olga Fonseca,olga.fonseca@example.com,Johannesburg,Retail

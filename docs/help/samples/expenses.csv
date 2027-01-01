@@ -1,0 +1,601 @@
+date,supplier,category,amount
+2026-01-02,Shell Garage,Fuel,817.07
+2026-01-02,Sparkle Cleaning,Cleaning,1660.78
+2026-01-03,Paper Plus,Stationery,222.52
+2026-01-03,QuickNet,Internet,1056.70
+2026-01-04,Paper Plus,Stationery,223.40
+2026-01-04,Fresh Market,Food,366.14
+2026-01-05,City Power,Electricity,1903.78
+2026-01-05,Fresh Market,Food,379.25
+2026-01-06,Shell Garage,Fuel,729.69
+2026-01-06,Sparkle Cleaning,Cleaning,1562.42
+2026-01-07,City Power,Electricity,1822.64
+2026-01-07,Sparkle Cleaning,Cleaning,1648.58
+2026-01-08,Metro Water,Water,595.77
+2026-01-08,Paper Plus,Stationery,229.35
+2026-01-09,City Power,Electricity,2171.23
+2026-01-09,Metro Water,Water,584.13
+2026-01-10,Paper Plus,Stationery,284.27
+2026-01-10,Paper Plus,Stationery,224.58
+2026-01-11,City Power,Electricity,1917.48
+2026-01-11,QuickNet,Internet,1283.22
+2026-01-12,Shell Garage,Fuel,865.43
+2026-01-12,Ubuntu Couriers,Delivery,203.02
+2026-01-13,Shell Garage,Fuel,865.83
+2026-01-13,Ubuntu Couriers,Delivery,189.54
+2026-01-14,QuickNet,Internet,1306.80
+2026-01-14,Ubuntu Couriers,Delivery,160.09
+2026-01-15,Ubuntu Couriers,Delivery,186.27
+2026-01-15,Fresh Market,Food,482.10
+2026-01-16,Metro Water,Water,633.90
+2026-01-16,City Power,Electricity,2191.44
+2026-01-17,Metro Water,Water,639.10
+2026-01-17,Ubuntu Couriers,Delivery,188.97
+2026-01-18,City Power,Electricity,2197.28
+2026-01-18,Paper Plus,Stationery,231.15
+2026-01-19,Metro Water,Water,578.98
+2026-01-19,City Power,Electricity,2186.17
+2026-01-20,Metro Water,Water,703.22
+2026-01-20,QuickNet,Internet,1170.06
+2026-01-21,Fresh Market,Food,492.95
+2026-01-21,Ubuntu Couriers,Delivery,176.45
+2026-01-22,Fresh Market,Food,379.11
+2026-01-22,Fresh Market,Food,369.50
+2026-01-23,Paper Plus,Stationery,261.64
+2026-01-23,Fresh Market,Food,375.41
+2026-01-24,City Power,Electricity,2391.71
+2026-01-24,Shell Garage,Fuel,919.93
+2026-01-25,Metro Water,Water,709.39
+2026-01-25,Shell Garage,Fuel,968.66
+2026-01-26,Paper Plus,Stationery,272.20
+2026-01-26,Metro Water,Water,679.95
+2026-01-27,City Power,Electricity,2410.24
+2026-01-27,Paper Plus,Stationery,241.99
+2026-01-28,Metro Water,Water,681.97
+2026-01-28,Fresh Market,Food,379.94
+2026-01-29,Sparkle Cleaning,Cleaning,1469.56
+2026-01-29,Paper Plus,Stationery,293.39
+2026-01-30,Paper Plus,Stationery,229.67
+2026-01-30,Paper Plus,Stationery,228.17
+2026-01-31,Fresh Market,Food,493.10
+2026-01-31,Paper Plus,Stationery,262.54
+2026-02-01,City Power,Electricity,2103.82
+2026-02-01,Shell Garage,Fuel,831.82
+2026-02-02,Paper Plus,Stationery,246.15
+2026-02-02,Shell Garage,Fuel,834.20
+2026-02-03,Metro Water,Water,594.04
+2026-02-03,Fresh Market,Food,404.21
+2026-02-04,Fresh Market,Food,422.15
+2026-02-04,Ubuntu Couriers,Delivery,190.35
+2026-02-05,QuickNet,Internet,1173.34
+2026-02-05,City Power,Electricity,1930.62
+2026-02-06,Metro Water,Water,645.00
+2026-02-06,Metro Water,Water,706.83
+2026-02-07,Paper Plus,Stationery,226.41
+2026-02-07,City Power,Electricity,1795.95
+2026-02-08,Metro Water,Water,644.93
+2026-02-08,QuickNet,Internet,1190.28
+2026-02-09,Fresh Market,Food,395.94
+2026-02-09,Paper Plus,Stationery,273.64
+2026-02-10,Sparkle Cleaning,Cleaning,1587.49
+2026-02-10,Ubuntu Couriers,Delivery,191.19
+2026-02-11,City Power,Electricity,1969.18
+2026-02-11,Sparkle Cleaning,Cleaning,1371.53
+2026-02-12,City Power,Electricity,2389.33
+2026-02-12,Shell Garage,Fuel,931.28
+2026-02-13,Metro Water,Water,549.66
+2026-02-13,QuickNet,Internet,1237.77
+2026-02-14,City Power,Electricity,2405.67
+2026-02-14,Fresh Market,Food,407.17
+2026-02-15,Ubuntu Couriers,Delivery,188.04
+2026-02-15,City Power,Electricity,2307.43
+2026-02-16,QuickNet,Internet,1272.37
+2026-02-16,Ubuntu Couriers,Delivery,207.00
+2026-02-17,Shell Garage,Fuel,907.99
+2026-02-17,QuickNet,Internet,1376.08
+2026-02-18,Ubuntu Couriers,Delivery,165.88
+2026-02-18,City Power,Electricity,2406.23
+2026-02-19,Shell Garage,Fuel,814.93
+2026-02-19,QuickNet,Internet,1047.39
+2026-02-20,Paper Plus,Stationery,278.45
+2026-02-20,Fresh Market,Food,386.65
+2026-02-21,Ubuntu Couriers,Delivery,154.41
+2026-02-21,Shell Garage,Fuel,802.89
+2026-02-22,QuickNet,Internet,1098.14
+2026-02-22,Ubuntu Couriers,Delivery,157.11
+2026-02-23,Shell Garage,Fuel,727.01
+2026-02-23,Paper Plus,Stationery,248.67
+2026-02-24,Fresh Market,Food,463.27
+2026-02-24,Sparkle Cleaning,Cleaning,1336.24
+2026-02-25,Paper Plus,Stationery,256.99
+2026-02-25,QuickNet,Internet,1143.38
+2026-02-26,Paper Plus,Stationery,233.85
+2026-02-26,Sparkle Cleaning,Cleaning,1397.70
+2026-02-27,Ubuntu Couriers,Delivery,192.62
+2026-02-27,Fresh Market,Food,390.20
+2026-02-28,City Power,Electricity,2212.79
+2026-02-28,Paper Plus,Stationery,227.48
+2026-03-01,Ubuntu Couriers,Delivery,200.99
+2026-03-01,Paper Plus,Stationery,261.54
+2026-03-02,Ubuntu Couriers,Delivery,201.41
+2026-03-02,Paper Plus,Stationery,289.51
+2026-03-03,Metro Water,Water,551.73
+2026-03-03,Paper Plus,Stationery,249.27
+2026-03-04,Sparkle Cleaning,Cleaning,1611.37
+2026-03-04,Paper Plus,Stationery,235.37
+2026-03-05,QuickNet,Internet,1374.75
+2026-03-05,Sparkle Cleaning,Cleaning,1389.20
+2026-03-06,Metro Water,Water,669.95
+2026-03-06,Sparkle Cleaning,Cleaning,1521.62
+2026-03-07,Fresh Market,Food,375.36
+2026-03-07,Fresh Market,Food,408.09
+2026-03-08,Paper Plus,Stationery,224.44
+2026-03-08,Fresh Market,Food,412.62
+2026-03-09,QuickNet,Internet,1167.87
+2026-03-09,Fresh Market,Food,392.65
+2026-03-10,Paper Plus,Stationery,251.56
+2026-03-10,City Power,Electricity,2293.09
+2026-03-11,City Power,Electricity,2323.34
+2026-03-11,Ubuntu Couriers,Delivery,179.41
+2026-03-12,Fresh Market,Food,382.89
+2026-03-12,Fresh Market,Food,424.72
+2026-03-13,Ubuntu Couriers,Delivery,201.77
+2026-03-13,Paper Plus,Stationery,264.12
+2026-03-14,Ubuntu Couriers,Delivery,168.16
+2026-03-14,Metro Water,Water,706.27
+2026-03-15,Shell Garage,Fuel,763.57
+2026-03-15,Shell Garage,Fuel,834.32
+2026-03-16,Ubuntu Couriers,Delivery,159.18
+2026-03-16,Sparkle Cleaning,Cleaning,1717.71
+2026-03-17,City Power,Electricity,2030.06
+2026-03-17,Metro Water,Water,552.33
+2026-03-18,Metro Water,Water,620.78
+2026-03-18,QuickNet,Internet,1182.94
+2026-03-19,Metro Water,Water,678.74
+2026-03-19,Shell Garage,Fuel,975.82
+2026-03-20,Fresh Market,Food,400.89
+2026-03-20,Ubuntu Couriers,Delivery,163.71
+2026-03-21,Shell Garage,Fuel,848.84
+2026-03-21,City Power,Electricity,2125.89
+2026-03-22,Sparkle Cleaning,Cleaning,1708.70
+2026-03-22,QuickNet,Internet,1090.24
+2026-03-23,Ubuntu Couriers,Delivery,179.73
+2026-03-23,Metro Water,Water,638.36
+2026-03-24,Sparkle Cleaning,Cleaning,1393.31
+2026-03-24,Metro Water,Water,630.46
+2026-03-25,Paper Plus,Stationery,273.68
+2026-03-25,Ubuntu Couriers,Delivery,160.52
+2026-03-26,Shell Garage,Fuel,847.42
+2026-03-26,Metro Water,Water,569.26
+2026-03-27,City Power,Electricity,2105.75
+2026-03-27,Metro Water,Water,645.24
+2026-03-28,City Power,Electricity,2257.87
+2026-03-28,Shell Garage,Fuel,751.94
+2026-03-29,Ubuntu Couriers,Delivery,172.95
+2026-03-29,Shell Garage,Fuel,954.81
+2026-03-30,Ubuntu Couriers,Delivery,169.21
+2026-03-30,Shell Garage,Fuel,755.47
+2026-03-31,Fresh Market,Food,373.47
+2026-03-31,Shell Garage,Fuel,958.70
+2026-04-01,Fresh Market,Food,410.26
+2026-04-01,Fresh Market,Food,455.46
+2026-04-02,Shell Garage,Fuel,835.60
+2026-04-02,Ubuntu Couriers,Delivery,159.75
+2026-04-03,QuickNet,Internet,1076.31
+2026-04-03,Sparkle Cleaning,Cleaning,1352.27
+2026-04-04,Sparkle Cleaning,Cleaning,1311.19
+2026-04-04,Ubuntu Couriers,Delivery,170.13
+2026-04-05,Shell Garage,Fuel,892.13
+2026-04-05,Ubuntu Couriers,Delivery,189.26
+2026-04-06,City Power,Electricity,2019.20
+2026-04-06,Sparkle Cleaning,Cleaning,1603.30
+2026-04-07,Paper Plus,Stationery,260.48
+2026-04-07,City Power,Electricity,2302.12
+2026-04-08,Paper Plus,Stationery,239.86
+2026-04-08,QuickNet,Internet,1097.37
+2026-04-09,Metro Water,Water,715.52
+2026-04-09,QuickNet,Internet,1129.18
+2026-04-10,Metro Water,Water,703.49
+2026-04-10,City Power,Electricity,2020.18
+2026-04-11,Metro Water,Water,735.60
+2026-04-11,Ubuntu Couriers,Delivery,193.96
+2026-04-12,Metro Water,Water,709.41
+2026-04-12,Metro Water,Water,649.18
+2026-04-13,Sparkle Cleaning,Cleaning,1300.03
+2026-04-13,Shell Garage,Fuel,725.45
+2026-04-14,Shell Garage,Fuel,971.83
+2026-04-14,QuickNet,Internet,1044.60
+2026-04-15,Sparkle Cleaning,Cleaning,1506.47
+2026-04-15,Fresh Market,Food,435.05
+2026-04-16,Paper Plus,Stationery,261.52
+2026-04-16,QuickNet,Internet,1104.82
+2026-04-17,Metro Water,Water,659.77
+2026-04-17,Fresh Market,Food,4315.60
+2026-04-18,Paper Plus,Stationery,231.51
+2026-04-18,Metro Water,Water,724.08
+2026-04-19,Paper Plus,Stationery,245.88
+2026-04-19,Paper Plus,Stationery,253.34
+2026-04-20,City Power,Electricity,2354.47
+2026-04-20,Fresh Market,Food,436.65
+2026-04-21,Paper Plus,Stationery,221.23
+2026-04-21,Paper Plus,Stationery,258.57
+2026-04-22,Fresh Market,Food,450.12
+2026-04-22,Metro Water,Water,730.28
+2026-04-23,Shell Garage,Fuel,764.01
+2026-04-23,City Power,Electricity,2221.24
+2026-04-24,Metro Water,Water,650.37
+2026-04-24,QuickNet,Internet,1073.96
+2026-04-25,Paper Plus,Stationery,248.63
+2026-04-25,QuickNet,Internet,1302.08
+2026-04-26,Fresh Market,Food,436.42
+2026-04-26,Shell Garage,Fuel,873.16
+2026-04-27,Shell Garage,Fuel,936.48
+2026-04-27,QuickNet,Internet,1092.07
+2026-04-28,Ubuntu Couriers,Delivery,175.09
+2026-04-28,Paper Plus,Stationery,242.75
+2026-04-29,Ubuntu Couriers,Delivery,169.50
+2026-04-29,Sparkle Cleaning,Cleaning,1619.95
+2026-04-30,Ubuntu Couriers,Delivery,203.21
+2026-04-30,City Power,Electricity,2294.24
+2026-05-01,Fresh Market,Food,483.70
+2026-05-01,Sparkle Cleaning,Cleaning,1412.37
+2026-05-02,City Power,Electricity,1799.66
+2026-05-02,Paper Plus,Stationery,235.88
+2026-05-03,QuickNet,Internet,1137.67
+2026-05-03,Sparkle Cleaning,Cleaning,1717.32
+2026-05-04,Shell Garage,Fuel,893.12
+2026-05-04,Metro Water,Water,733.78
+2026-05-05,Paper Plus,Stationery,250.66
+2026-05-05,City Power,Electricity,2011.72
+2026-05-06,Sparkle Cleaning,Cleaning,1412.99
+2026-05-06,Sparkle Cleaning,Cleaning,1458.54
+2026-05-07,Shell Garage,Fuel,962.44
+2026-05-07,Metro Water,Water,651.21
+2026-05-08,City Power,Electricity,2157.57
+2026-05-08,Sparkle Cleaning,Cleaning,1468.39
+2026-05-09,Ubuntu Couriers,Delivery,199.70
+2026-05-09,City Power,Electricity,2267.81
+2026-05-10,Fresh Market,Food,461.39
+2026-05-10,City Power,Electricity,1955.35
+2026-05-11,Paper Plus,Stationery,221.15
+2026-05-11,Sparkle Cleaning,Cleaning,1673.90
+2026-05-12,Sparkle Cleaning,Cleaning,1519.02
+2026-05-12,Paper Plus,Stationery,263.64
+2026-05-13,Fresh Market,Food,370.01
+2026-05-13,Metro Water,Water,557.18
+2026-05-14,Shell Garage,Fuel,942.19
+2026-05-14,Sparkle Cleaning,Cleaning,1561.83
+2026-05-15,QuickNet,Internet,1189.83
+2026-05-15,Ubuntu Couriers,Delivery,161.07
+2026-05-16,City Power,Electricity,1997.83
+2026-05-16,Ubuntu Couriers,Delivery,182.51
+2026-05-17,Sparkle Cleaning,Cleaning,1414.90
+2026-05-17,QuickNet,Internet,1274.20
+2026-05-18,City Power,Electricity,2298.47
+2026-05-18,Paper Plus,Stationery,275.76
+2026-05-19,City Power,Electricity,1861.04
+2026-05-19,Shell Garage,Fuel,765.89
+2026-05-20,Metro Water,Water,558.82
+2026-05-20,Ubuntu Couriers,Delivery,175.90
+2026-05-21,Paper Plus,Stationery,255.36
+2026-05-21,Sparkle Cleaning,Cleaning,1436.84
+2026-05-22,Ubuntu Couriers,Delivery,179.45
+2026-05-22,Sparkle Cleaning,Cleaning,1333.87
+2026-05-23,Shell Garage,Fuel,959.66
+2026-05-23,Metro Water,Water,599.71
+2026-05-24,Shell Garage,Fuel,972.10
+2026-05-24,Paper Plus,Stationery,240.52
+2026-05-25,Ubuntu Couriers,Delivery,205.36
+2026-05-25,City Power,Electricity,2414.47
+2026-05-26,QuickNet,Internet,1108.13
+2026-05-26,Fresh Market,Food,480.63
+2026-05-27,City Power,Electricity,1844.61
+2026-05-27,Sparkle Cleaning,Cleaning,1379.42
+2026-05-28,Ubuntu Couriers,Delivery,173.52
+2026-05-28,Sparkle Cleaning,Cleaning,1431.26
+2026-05-29,Sparkle Cleaning,Cleaning,1675.19
+2026-05-29,QuickNet,Internet,1192.68
+2026-05-30,Shell Garage,Fuel,900.90
+2026-05-30,Fresh Market,Food,449.29
+2026-05-31,Ubuntu Couriers,Delivery,155.92
+2026-05-31,Fresh Market,Food,454.94
+2026-06-01,City Power,Electricity,1934.66
+2026-06-01,Paper Plus,Stationery,281.21
+2026-06-02,Fresh Market,Food,408.35
+2026-06-02,City Power,Electricity,1893.59
+2026-06-03,Sparkle Cleaning,Cleaning,1533.05
+2026-06-03,Ubuntu Couriers,Delivery,181.13
+2026-06-04,Ubuntu Couriers,Delivery,166.98
+2026-06-04,Shell Garage,Fuel,754.11
+2026-06-05,QuickNet,Internet,1325.30
+2026-06-05,City Power,Electricity,1810.02
+2026-06-06,Paper Plus,Stationery,293.68
+2026-06-06,City Power,Electricity,2130.06
+2026-06-07,Metro Water,Water,558.33
+2026-06-07,Metro Water,Water,585.94
+2026-06-08,City Power,Electricity,1921.97
+2026-06-08,City Power,Electricity,1944.23
+2026-06-09,Ubuntu Couriers,Delivery,171.49
+2026-06-09,Paper Plus,Stationery,236.11
+2026-06-10,Metro Water,Water,556.76
+2026-06-10,Metro Water,Water,555.73
+2026-06-11,Ubuntu Couriers,Delivery,168.29
+2026-06-11,Metro Water,Water,572.52
+2026-06-12,Paper Plus,Stationery,259.90
+2026-06-12,City Power,Electricity,2354.28
+2026-06-13,Shell Garage,Fuel,795.43
+2026-06-13,Sparkle Cleaning,Cleaning,1574.60
+2026-06-14,Sparkle Cleaning,Cleaning,1521.41
+2026-06-14,Metro Water,Water,680.48
+2026-06-15,Paper Plus,Stationery,275.15
+2026-06-15,Shell Garage,Fuel,863.85
+2026-06-16,City Power,Electricity,1821.18
+2026-06-16,City Power,Electricity,2100.85
+2026-06-17,Ubuntu Couriers,Delivery,175.52
+2026-06-17,Ubuntu Couriers,Delivery,185.20
+2026-06-18,Ubuntu Couriers,Delivery,205.42
+2026-06-18,Fresh Market,Food,460.43
+2026-06-19,Ubuntu Couriers,Delivery,165.71
+2026-06-19,City Power,Electricity,2138.68
+2026-06-20,Shell Garage,Fuel,777.03
+2026-06-20,Metro Water,Water,629.45
+2026-06-21,City Power,Electricity,2404.97
+2026-06-21,City Power,Electricity,2221.53
+2026-06-22,Paper Plus,Stationery,242.22
+2026-06-22,QuickNet,Internet,1130.07
+2026-06-23,Shell Garage,Fuel,968.43
+2026-06-23,City Power,Electricity,1972.95
+2026-06-24,QuickNet,Internet,1079.36
+2026-06-24,Sparkle Cleaning,Cleaning,1645.61
+2026-06-25,QuickNet,Internet,1313.00
+2026-06-25,Shell Garage,Fuel,762.60
+2026-06-26,City Power,Electricity,2303.30
+2026-06-26,Paper Plus,Stationery,284.08
+2026-06-27,Fresh Market,Food,470.44
+2026-06-27,Shell Garage,Fuel,951.51
+2026-06-28,Shell Garage,Fuel,969.33
+2026-06-28,Fresh Market,Food,459.20
+2026-06-29,Ubuntu Couriers,Delivery,195.61
+2026-06-29,Sparkle Cleaning,Cleaning,1440.24
+2026-06-30,Shell Garage,Fuel,810.96
+2026-06-30,Paper Plus,Stationery,254.22
+2026-07-01,Paper Plus,Stationery,268.69
+2026-07-01,Paper Plus,Stationery,264.91
+2026-07-02,Metro Water,Water,622.97
+2026-07-02,City Power,Electricity,2169.90
+2026-07-03,Ubuntu Couriers,Delivery,200.93
+2026-07-03,Fresh Market,Food,400.62
+2026-07-04,Sparkle Cleaning,Cleaning,1553.31
+2026-07-04,Shell Garage,Fuel,741.24
+2026-07-05,City Power,Electricity,2104.07
+2026-07-05,Ubuntu Couriers,Delivery,202.09
+2026-07-06,QuickNet,Internet,1119.03
+2026-07-06,Metro Water,Water,562.24
+2026-07-07,Paper Plus,Stationery,298.05
+2026-07-07,Paper Plus,Stationery,269.76
+2026-07-08,Sparkle Cleaning,Cleaning,1567.18
+2026-07-08,Metro Water,Water,723.62
+2026-07-09,Fresh Market,Food,366.52
+2026-07-09,Fresh Market,Food,387.38
+2026-07-10,Fresh Market,Food,434.16
+2026-07-10,City Power,Electricity,2219.70
+2026-07-11,Shell Garage,Fuel,830.81
+2026-07-11,Shell Garage,Fuel,738.05
+2026-07-12,Paper Plus,Stationery,281.23
+2026-07-12,Metro Water,Water,688.22
+2026-07-13,Ubuntu Couriers,Delivery,202.22
+2026-07-13,Ubuntu Couriers,Delivery,190.90
+2026-07-14,Shell Garage,Fuel,887.44
+2026-07-14,Paper Plus,Stationery,293.30
+2026-07-15,Shell Garage,Fuel,948.38
+2026-07-15,Ubuntu Couriers,Delivery,195.16
+2026-07-16,Fresh Market,Food,390.89
+2026-07-16,City Power,Electricity,2362.16
+2026-07-17,Fresh Market,Food,491.40
+2026-07-17,QuickNet,Internet,1308.45
+2026-07-18,Metro Water,Water,617.96
+2026-07-18,Sparkle Cleaning,Cleaning,1610.29
+2026-07-19,QuickNet,Internet,1268.01
+2026-07-19,QuickNet,Internet,1246.04
+2026-07-20,Ubuntu Couriers,Delivery,183.59
+2026-07-20,Sparkle Cleaning,Cleaning,1507.73
+2026-07-21,Shell Garage,Fuel,969.51
+2026-07-21,City Power,Electricity,2258.93
+2026-07-22,City Power,Fuel,2088.40
+2026-07-22,Metro Water,Water,559.09
+2026-07-23,QuickNet,Internet,1082.82
+2026-07-23,Ubuntu Couriers,Delivery,174.40
+2026-07-24,Fresh Market,Food,486.06
+2026-07-24,Ubuntu Couriers,Delivery,182.21
+2026-07-25,Sparkle Cleaning,Cleaning,1525.81
+2026-07-25,QuickNet,Internet,1105.14
+2026-07-26,Shell Garage,Fuel,880.62
+2026-07-26,Ubuntu Couriers,Delivery,169.75
+2026-07-27,City Power,Electricity,1965.13
+2026-07-27,Ubuntu Couriers,Delivery,156.28
+2026-07-28,Ubuntu Couriers,Delivery,195.83
+2026-07-28,Fresh Market,Food,420.37
+2026-07-29,City Power,Electricity,1903.61
+2026-07-29,QuickNet,Internet,1213.80
+2026-07-30,City Power,Electricity,1913.02
+2026-07-30,Ubuntu Couriers,Delivery,171.60
+2026-07-31,Metro Water,Water,685.78
+2026-07-31,City Power,Electricity,2023.70
+2026-08-01,Fresh Market,Food,391.93
+2026-08-01,Metro Water,Water,708.86
+2026-08-02,Fresh Market,Food,392.25
+2026-08-02,QuickNet,Internet,1175.27
+2026-08-03,QuickNet,Internet,1304.92
+2026-08-03,Ubuntu Couriers,Delivery,159.13
+2026-08-04,Shell Garage,Fuel,961.89
+2026-08-04,Metro Water,Water,559.68
+2026-08-05,Paper Plus,Stationery,241.11
+2026-08-05,QuickNet,Internet,1280.17
+2026-08-06,Sparkle Cleaning,Cleaning,1640.50
+2026-08-06,Paper Plus,Stationery,230.29
+2026-08-07,QuickNet,Internet,1365.09
+2026-08-07,Metro Water,Water,720.24
+2026-08-08,Ubuntu Couriers,Delivery,194.46
+2026-08-08,Sparkle Cleaning,Cleaning,1307.93
+2026-08-09,Sparkle Cleaning,Cleaning,1614.35
+2026-08-09,Paper Plus,Stationery,263.29
+2026-08-10,Shell Garage,Fuel,763.30
+2026-08-10,Ubuntu Couriers,Delivery,197.14
+2026-08-11,Metro Water,Water,569.59
+2026-08-11,Metro Water,Water,635.80
+2026-08-12,Paper Plus,Stationery,229.84
+2026-08-12,Sparkle Cleaning,Cleaning,1476.36
+2026-08-13,Paper Plus,Stationery,272.46
+2026-08-13,Metro Water,Water,638.37
+2026-08-14,Paper Plus,Stationery,252.82
+2026-08-14,Metro Water,Water,632.27
+2026-08-15,Metro Water,Water,722.86
+2026-08-15,QuickNet,Internet,1249.36
+2026-08-16,City Power,Electricity,2017.57
+2026-08-16,Metro Water,Water,596.24
+2026-08-17,QuickNet,Internet,1291.84
+2026-08-17,Fresh Market,Food,384.00
+2026-08-18,Sparkle Cleaning,Cleaning,1641.88
+2026-08-18,Paper Plus,Stationery,223.36
+2026-08-19,Paper Plus,Stationery,295.12
+2026-08-19,Ubuntu Couriers,Delivery,188.52
+2026-08-20,Fresh Market,Food,444.71
+2026-08-20,City Power,Electricity,1961.87
+2026-08-21,City Power,Electricity,2229.79
+2026-08-21,Paper Plus,Stationery,297.03
+2026-08-22,Ubuntu Couriers,Delivery,165.31
+2026-08-22,City Power,Electricity,2177.65
+2026-08-23,City Power,Electricity,1893.20
+2026-08-23,Metro Water,Water,675.17
+2026-08-24,Metro Water,Water,672.49
+2026-08-24,Metro Water,Water,706.88
+2026-08-25,Ubuntu Couriers,Delivery,204.06
+2026-08-25,QuickNet,Internet,1316.85
+2026-08-26,Paper Plus,Stationery,230.95
+2026-08-26,QuickNet,Internet,1173.44
+2026-08-27,QuickNet,Internet,1131.03
+2026-08-27,Paper Plus,Stationery,225.27
+2026-08-28,Metro Water,Water,564.21
+2026-08-28,Metro Water,Water,708.81
+2026-08-29,Fresh Market,Food,367.42
+2026-08-29,City Power,Electricity,2414.96
+2026-08-30,City Power,Electricity,1917.66
+2026-08-30,Ubuntu Couriers,Delivery,179.68
+2026-08-31,City Power,Electricity,2332.09
+2026-08-31,Fresh Market,Food,443.66
+2026-09-01,Metro Water,Water,714.74
+2026-09-01,Paper Plus,Stationery,227.54
+2026-09-02,City Power,Electricity,1906.29
+2026-09-02,Sparkle Cleaning,Cleaning,1471.03
+2026-09-03,Shell Garage,Fuel,860.36
+2026-09-03,QuickNet,Internet,1264.86
+2026-09-04,City Power,Electricity,1999.75
+2026-09-04,Ubuntu Couriers,Delivery,206.57
+2026-09-05,Shell Garage,Fuel,884.11
+2026-09-05,City Power,Electricity,2343.85
+2026-09-06,Sparkle Cleaning,Cleaning,1485.90
+2026-09-06,Metro Water,Water,586.40
+2026-09-07,Paper Plus,Stationery,232.54
+2026-09-07,Shell Garage,Fuel,973.97
+2026-09-08,Ubuntu Couriers,Delivery,165.51
+2026-09-08,Sparkle Cleaning,Cleaning,1405.43
+2026-09-09,QuickNet,Internet,1288.75
+2026-09-09,Sparkle Cleaning,Cleaning,1722.95
+2026-09-10,Sparkle Cleaning,Cleaning,1678.54
+2026-09-10,Shell Garage,Fuel,875.66
+2026-09-11,Ubuntu Couriers,Delivery,157.62
+2026-09-11,Ubuntu Couriers,Delivery,165.95
+2026-09-12,Paper Plus,Stationery,284.87
+2026-09-12,QuickNet,Internet,1138.84
+2026-09-13,Metro Water,Water,613.39
+2026-09-13,QuickNet,Internet,1283.67
+2026-09-14,Paper Plus,Stationery,228.38
+2026-09-14,QuickNet,Internet,1033.65
+2026-09-15,Sparkle Cleaning,Cleaning,1535.34
+2026-09-15,Shell Garage,Fuel,883.76
+2026-09-16,QuickNet,Internet,1228.02
+2026-09-16,Ubuntu Couriers,Delivery,178.42
+2026-09-17,QuickNet,Internet,1084.82
+2026-09-17,Sparkle Cleaning,Cleaning,1660.31
+2026-09-18,Fresh Market,Food,481.20
+2026-09-18,Shell Garage,Fuel,948.59
+2026-09-19,Metro Water,Water,590.49
+2026-09-19,Sparkle Cleaning,Cleaning,1511.16
+2026-09-20,Ubuntu Couriers,Delivery,190.18
+2026-09-20,Ubuntu Couriers,Delivery,172.77
+2026-09-21,Paper Plus,Stationery,250.32
+2026-09-21,Fresh Market,Food,480.50
+2026-09-22,City Power,Electricity,2400.12
+2026-09-22,City Power,Electricity,2308.82
+2026-09-23,Metro Water,Water,596.57
+2026-09-23,QuickNet,Internet,1073.76
+2026-09-24,Shell Garage,Fuel,874.70
+2026-09-24,Fresh Market,Food,436.44
+2026-09-25,Ubuntu Couriers,Delivery,154.57
+2026-09-25,Metro Water,Water,668.11
+2026-09-26,Ubuntu Couriers,Delivery,153.05
+2026-09-26,City Power,Electricity,2187.69
+2026-09-27,City Power,Electricity,2118.35
+2026-09-27,Paper Plus,Stationery,237.48
+2026-09-28,Sparkle Cleaning,Cleaning,1627.60
+2026-09-28,Paper Plus,Stationery,263.31
+2026-09-29,Shell Garage,Fuel,796.46
+2026-09-29,Metro Water,Water,563.52
+2026-09-30,Sparkle Cleaning,Cleaning,1554.92
+2026-09-30,QuickNet,Internet,1297.05
+2026-10-01,Sparkle Cleaning,Cleaning,1650.23
+2026-10-01,City Power,Electricity,1976.95
+2026-10-02,Sparkle Cleaning,Cleaning,1497.37
+2026-10-02,Sparkle Cleaning,Cleaning,1279.43
+2026-10-03,Metro Water,Water,561.19
+2026-10-03,Fresh Market,Food,456.69
+2026-10-04,QuickNet,Internet,1347.48
+2026-10-04,Metro Water,Water,626.53
+2026-10-05,Fresh Market,Food,466.76
+2026-10-05,Metro Water,Water,715.66
+2026-10-06,Paper Plus,Stationery,294.71
+2026-10-06,Paper Plus,Stationery,261.10
+2026-10-07,Shell Garage,Fuel,860.24
+2026-10-07,Ubuntu Couriers,Delivery,182.87
+2026-10-08,Metro Water,Water,574.59
+2026-10-08,Metro Water,Water,673.75
+2026-10-09,Fresh Market,Food,398.33
+2026-10-09,QuickNet,Internet,1151.59
+2026-10-10,Fresh Market,Food,400.05
+2026-10-10,Paper Plus,Stationery,291.78
+2026-10-11,Metro Water,Water,714.68
+2026-10-11,Ubuntu Couriers,Delivery,170.84
+2026-10-12,Shell Garage,Fuel,828.16
+2026-10-12,Metro Water,Water,706.17
+2026-10-13,Sparkle Cleaning,Cleaning,1629.40
+2026-10-13,City Power,Electricity,2307.10
+2026-10-14,Fresh Market,Food,411.81
+2026-10-14,QuickNet,Internet,1202.67
+2026-10-15,Metro Water,Water,716.13
+2026-10-15,City Power,Electricity,1997.02
+2026-10-16,Sparkle Cleaning,Cleaning,1635.88
+2026-10-16,Metro Water,Water,567.79
+2026-10-17,Metro Water,Water,566.95
+2026-10-17,Paper Plus,Stationery,290.66
+2026-10-18,Ubuntu Couriers,Delivery,181.95
+2026-10-18,Shell Garage,Fuel,756.83
+2026-10-19,QuickNet,Internet,1141.46
+2026-10-19,Ubuntu Couriers,Delivery,202.05
+2026-10-20,Shell Garage,Fuel,883.39
+2026-10-20,Fresh Market,Food,453.73
+2026-10-21,Paper Plus,Stationery,251.13
+2026-10-21,Ubuntu Couriers,Delivery,192.73
+2026-10-22,Sparkle Cleaning,Cleaning,1383.40
+2026-10-22,Fresh Market,Food,373.12
+2026-10-23,Ubuntu Couriers,Delivery,185.47
+2026-10-23,Metro Water,Water,589.59
+2026-10-24,Metro Water,Water,650.29
+2026-10-24,Fresh Market,Food,381.88
+2026-10-25,Sparkle Cleaning,Cleaning,1706.41
+2026-10-25,Fresh Market,Food,446.48
+2026-10-26,Ubuntu Couriers,Delivery,180.20
+2026-10-26,QuickNet,Internet,1297.80
+2026-10-27,Sparkle Cleaning,Cleaning,1439.38
+2026-10-27,Paper Plus,Stationery,292.66
+2026-10-28,Paper Plus,Stationery,279.61
+2026-10-28,Ubuntu Couriers,Delivery,187.57

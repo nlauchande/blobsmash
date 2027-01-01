@@ -22,6 +22,9 @@ returning or installed visitors get a one-line link instead. The video streams
 on play and isn't kept for offline use. Predict a column is optional: its files
 are downloaded, and kept for offline use, only once someone opens it.
 
+**New to blobsmash?** [The user guides](https://blobsmash.com/help.html) walk through every tool, with
+sample files and short clips. Their text is in [`docs/help/`](docs/help/); the build turns it into pages.
+
 ## Architecture
 
 blobsmash is a static page with no backend. Three rules shape it.
@@ -161,6 +164,7 @@ and reload.
 | `src/home.ts`, `src/fits.ts`, `src/handover.ts` | The home page: which tasks fit a dropped file, and passing it to the one chosen. |
 | `src/sw.ts`, `src/pwa.ts` | Offline support: the service worker, and registering it and offering updates. |
 | `tools/pwa.ts` | Vite plugin that builds the service worker and its list of files to cache. |
+| `tools/help.ts`, `docs/help/`, `public/help/` | The help pages: the plugin that makes them, their text and sample files, and the clips. After a change to the look, record the clips again with `changes/0025-help-pages/clips.mjs`. |
 | `tests/` | Vitest unit tests, with encrypted fixtures made by an independent tool. |
 
 ### Why the `@cantoo/pdf-lib` fork

@@ -1,0 +1,801 @@
+member_id,plan,months_as_member,visits_last_month,complaints,city,renewed
+1001,Basic,22,15,0,Maputo,yes
+1002,Plus,4,4,0,Pretoria,no
+1003,Basic,12,3,0,Cape Town,yes
+1004,Basic,23,7,0,Pretoria,yes
+1005,Family,31,7,1,Maputo,yes
+1006,Basic,41,9,2,Durban,no
+1007,Plus,27,12,2,Pretoria,yes
+1008,Plus,12,9,0,Pretoria,no
+1009,Basic,46,7,0,Johannesburg,yes
+1010,Basic,16,8,0,Johannesburg,yes
+1011,Plus,29,14,0,Pretoria,yes
+1012,Family,20,11,1,Maputo,yes
+1013,Basic,10,4,0,Maputo,yes
+1014,Basic,45,6,0,Pretoria,yes
+1015,Basic,47,3,1,Pretoria,no
+1016,Basic,26,8,0,Johannesburg,yes
+1017,Basic,19,3,0,Cape Town,no
+1018,Basic,31,10,1,Johannesburg,yes
+1019,Plus,5,9,1,Johannesburg,yes
+1020,Plus,41,5,0,Maputo,yes
+1021,Plus,32,10,0,Johannesburg,yes
+1022,Family,60,8,0,Durban,yes
+1023,Plus,46,7,2,Durban,no
+1024,Plus,17,8,1,Cape Town,no
+1025,Family,8,6,0,Maputo,yes
+1026,Plus,38,8,0,Johannesburg,yes
+1027,Plus,5,10,0,Johannesburg,yes
+1028,Basic,57,7,1,Maputo,yes
+1029,Basic,58,3,1,Cape Town,no
+1030,Family,27,10,0,Cape Town,yes
+1031,Family,57,0,0,Durban,yes
+1032,Plus,18,10,0,Maputo,no
+1033,Plus,10,4,1,Durban,no
+1034,Family,60,5,0,Pretoria,yes
+1035,Plus,42,7,0,Cape Town,yes
+1036,Basic,21,5,1,Durban,no
+1037,Family,53,8,1,Johannesburg,yes
+1038,Plus,19,10,1,Pretoria,yes
+1039,Basic,42,7,2,Durban,no
+1040,Basic,5,10,2,Johannesburg,yes
+1041,Basic,29,0,0,Maputo,no
+1042,Plus,4,6,0,Pretoria,no
+1043,Plus,45,2,0,Johannesburg,yes
+1044,Basic,55,10,1,Durban,yes
+1045,Plus,27,5,1,Durban,yes
+1046,Plus,40,5,0,Durban,no
+1047,Basic,31,0,0,Johannesburg,no
+1048,Family,41,2,0,Durban,yes
+1049,Basic,46,15,0,Pretoria,yes
+1050,Family,8,6,0,Cape Town,yes
+1051,Plus,55,3,0,Johannesburg,yes
+1052,Family,47,7,1,Pretoria,yes
+1053,Basic,45,7,0,Cape Town,yes
+1054,Plus,58,10,2,Maputo,yes
+1055,Basic,21,9,0,Maputo,yes
+1056,Basic,15,4,0,Johannesburg,yes
+1057,Plus,36,8,1,Cape Town,yes
+1058,Basic,31,7,3,Durban,no
+1059,Family,27,2,0,Durban,yes
+1060,Plus,43,7,0,Johannesburg,yes
+1061,Basic,52,0,0,Cape Town,no
+1062,Basic,35,9,1,Johannesburg,yes
+1063,Family,49,5,0,Durban,yes
+1064,Basic,24,6,1,Johannesburg,no
+1065,Plus,51,11,1,Cape Town,no
+1066,Family,31,4,1,Maputo,yes
+1067,Basic,59,6,0,Maputo,yes
+1068,Plus,33,6,1,Johannesburg,no
+1069,Plus,29,5,0,Johannesburg,yes
+1070,Basic,48,9,0,Durban,yes
+1071,Basic,44,8,0,Johannesburg,yes
+1072,Basic,2,10,0,Cape Town,yes
+1073,Basic,21,14,0,Durban,yes
+1074,Basic,49,4,0,Johannesburg,yes
+1075,Basic,15,0,1,Cape Town,no
+1076,Plus,59,7,2,Johannesburg,no
+1077,Family,1,10,2,Cape Town,yes
+1078,Plus,40,11,2,Maputo,yes
+1079,Family,37,8,0,Maputo,yes
+1080,Basic,25,6,0,Pretoria,yes
+1081,Family,33,11,0,Pretoria,yes
+1082,Plus,4,4,0,Maputo,yes
+1083,Family,17,6,3,Maputo,yes
+1084,Family,9,3,0,Durban,no
+1085,Basic,42,7,1,Pretoria,yes
+1086,Basic,17,4,0,Cape Town,no
+1087,Basic,17,3,0,Maputo,yes
+1088,Basic,18,6,0,Pretoria,yes
+1089,Family,49,4,2,Pretoria,no
+1090,Basic,5,7,1,Durban,yes
+1091,Basic,3,15,1,Cape Town,yes
+1092,Family,40,2,0,Pretoria,yes
+1093,Basic,32,17,0,Johannesburg,yes
+1094,Basic,47,12,0,Maputo,yes
+1095,Plus,53,5,1,Durban,no
+1096,Basic,12,9,0,Pretoria,yes
+1097,Plus,9,6,1,Johannesburg,yes
+1098,Basic,1,10,1,Johannesburg,no
+1099,Plus,50,5,0,Pretoria,yes
+1100,Basic,30,8,0,Cape Town,yes
+1101,Basic,46,2,0,Johannesburg,no
+1102,Family,6,9,0,Maputo,yes
+1103,Basic,48,4,0,Johannesburg,yes
+1104,Plus,29,8,0,Cape Town,yes
+1105,Plus,16,10,0,Johannesburg,yes
+1106,Basic,53,7,0,Cape Town,yes
+1107,Plus,14,10,0,Pretoria,yes
+1108,Basic,23,9,1,Durban,yes
+1109,Family,24,9,1,Pretoria,yes
+1110,Basic,15,11,3,Maputo,no
+1111,Basic,15,3,0,Maputo,no
+1112,Basic,51,1,0,Pretoria,yes
+1113,Basic,24,9,1,Cape Town,yes
+1114,Plus,42,2,1,Maputo,no
+1115,Plus,8,4,2,Cape Town,no
+1116,Basic,27,7,1,Cape Town,yes
+1117,Basic,33,5,0,Cape Town,yes
+1118,Plus,20,6,0,Durban,yes
+1119,Family,27,0,0,Cape Town,yes
+1120,Basic,55,9,1,Pretoria,yes
+1121,Basic,37,2,0,Cape Town,yes
+1122,Basic,52,6,1,Maputo,yes
+1123,Family,34,4,0,Pretoria,yes
+1124,Basic,55,4,0,Johannesburg,yes
+1125,Family,17,1,0,Maputo,yes
+1126,Basic,57,5,0,Pretoria,no
+1127,Plus,7,4,0,Cape Town,yes
+1128,Family,31,9,0,Maputo,yes
+1129,Basic,8,14,0,Maputo,yes
+1130,Basic,26,9,1,Johannesburg,yes
+1131,Family,24,4,1,Johannesburg,yes
+1132,Basic,7,7,1,Johannesburg,no
+1133,Plus,24,12,0,Pretoria,yes
+1134,Family,12,5,0,Johannesburg,yes
+1135,Family,6,8,1,Johannesburg,yes
+1136,Basic,19,12,0,Durban,yes
+1137,Basic,22,9,1,Johannesburg,yes
+1138,Family,49,7,0,Pretoria,yes
+1139,Basic,9,12,1,Durban,yes
+1140,Family,1,4,0,Cape Town,yes
+1141,Family,6,0,1,Maputo,no
+1142,Plus,29,9,2,Cape Town,no
+1143,Basic,54,2,1,Maputo,yes
+1144,Basic,42,12,2,Durban,yes
+1145,Basic,21,0,0,Johannesburg,no
+1146,Family,3,5,2,Durban,no
+1147,Family,60,2,0,Maputo,yes
+1148,Basic,48,7,1,Johannesburg,yes
+1149,Family,23,9,0,Pretoria,yes
+1150,Family,29,1,0,Pretoria,yes
+1151,Family,46,10,0,Johannesburg,yes
+1152,Basic,27,6,0,Cape Town,yes
+1153,Family,17,2,2,Cape Town,no
+1154,Family,27,11,0,Cape Town,yes
+1155,Basic,49,2,0,Johannesburg,yes
+1156,Family,36,2,0,Durban,yes
+1157,Basic,49,4,1,Durban,no
+1158,Plus,56,9,0,Durban,yes
+1159,Plus,58,10,0,Johannesburg,yes
+1160,Plus,54,6,0,Johannesburg,yes
+1161,Plus,35,11,0,Durban,yes
+1162,Plus,5,3,0,Johannesburg,no
+1163,Basic,10,8,1,Pretoria,no
+1164,Plus,11,5,0,Maputo,no
+1165,Family,24,4,0,Johannesburg,yes
+1166,Plus,14,2,0,Johannesburg,no
+1167,Basic,5,8,0,Cape Town,yes
+1168,Basic,37,6,0,Johannesburg,yes
+1169,Basic,56,13,0,Maputo,yes
+1170,Basic,58,14,0,Durban,yes
+1171,Basic,45,4,2,Cape Town,no
+1172,Basic,32,10,0,Maputo,yes
+1173,Plus,58,5,0,Durban,yes
+1174,Basic,10,6,2,Cape Town,no
+1175,Plus,51,1,2,Cape Town,no
+1176,Basic,11,3,0,Johannesburg,no
+1177,Basic,2,5,1,Pretoria,no
+1178,Basic,50,8,0,Cape Town,no
+1179,Family,14,14,0,Durban,yes
+1180,Basic,1,5,0,Pretoria,yes
+1181,Family,47,3,1,Maputo,yes
+1182,Basic,10,12,0,Maputo,yes
+1183,Plus,59,5,0,Pretoria,yes
+1184,Basic,57,9,0,Durban,yes
+1185,Basic,33,3,1,Pretoria,yes
+1186,Basic,44,12,0,Cape Town,yes
+1187,Basic,9,4,3,Maputo,no
+1188,Basic,27,9,0,Durban,yes
+1189,Basic,19,0,0,Cape Town,yes
+1190,Family,3,3,3,Maputo,no
+1191,Family,10,9,3,Johannesburg,no
+1192,Basic,60,7,0,Johannesburg,yes
+1193,Basic,13,7,2,Maputo,no
+1194,Basic,47,13,2,Durban,no
+1195,Basic,5,13,0,Johannesburg,yes
+1196,Plus,8,6,0,Pretoria,no
+1197,Basic,29,7,0,Durban,yes
+1198,Plus,59,2,3,Pretoria,no
+1199,Family,22,5,1,Pretoria,yes
+1200,Family,39,5,0,Durban,yes
+1201,Family,31,7,0,Johannesburg,yes
+1202,Family,12,6,1,Durban,no
+1203,Family,2,8,1,Cape Town,yes
+1204,Plus,12,14,0,Johannesburg,yes
+1205,Plus,22,6,1,Johannesburg,no
+1206,Basic,21,12,0,Pretoria,yes
+1207,Plus,27,2,0,Maputo,yes
+1208,Basic,60,9,0,Pretoria,no
+1209,Plus,19,7,0,Pretoria,yes
+1210,Plus,45,0,0,Cape Town,no
+1211,Family,1,4,1,Pretoria,no
+1212,Basic,44,11,1,Maputo,yes
+1213,Basic,37,9,0,Maputo,yes
+1214,Basic,4,2,3,Johannesburg,no
+1215,Basic,4,13,0,Maputo,yes
+1216,Basic,17,10,2,Pretoria,yes
+1217,Family,23,0,2,Durban,no
+1218,Plus,54,3,2,Durban,no
+1219,Basic,29,10,1,Johannesburg,yes
+1220,Basic,52,0,0,Maputo,yes
+1221,Plus,16,13,0,Pretoria,yes
+1222,Basic,26,8,3,Durban,no
+1223,Basic,19,9,1,Johannesburg,no
+1224,Basic,40,4,1,Cape Town,yes
+1225,Basic,27,7,0,Maputo,yes
+1226,Basic,32,0,0,Johannesburg,yes
+1227,Basic,57,10,0,Pretoria,yes
+1228,Basic,45,13,0,Johannesburg,yes
+1229,Basic,45,9,0,Cape Town,yes
+1230,Plus,19,12,3,Cape Town,no
+1231,Basic,18,9,0,Pretoria,yes
+1232,Basic,49,19,0,Pretoria,yes
+1233,Basic,28,6,3,Johannesburg,no
+1234,Family,55,8,0,Durban,yes
+1235,Family,59,8,0,Maputo,yes
+1236,Plus,36,6,0,Maputo,no
+1237,Basic,34,9,1,Durban,yes
+1238,Plus,18,8,0,Cape Town,yes
+1239,Family,30,17,0,Johannesburg,yes
+1240,Basic,4,11,0,Maputo,yes
+1241,Family,29,15,0,Durban,yes
+1242,Basic,42,0,1,Pretoria,no
+1243,Basic,6,6,0,Maputo,yes
+1244,Family,5,4,1,Pretoria,yes
+1245,Plus,16,9,2,Cape Town,yes
+1246,Basic,2,3,1,Pretoria,no
+1247,Plus,48,0,0,Cape Town,no
+1248,Basic,29,11,0,Maputo,yes
+1249,Family,28,4,2,Pretoria,no
+1250,Family,30,12,1,Pretoria,yes
+1251,Family,25,4,2,Cape Town,no
+1252,Basic,19,2,1,Pretoria,no
+1253,Plus,43,4,0,Cape Town,yes
+1254,Plus,47,7,0,Maputo,yes
+1255,Basic,27,4,1,Durban,no
+1256,Basic,20,10,1,Maputo,yes
+1257,Family,38,9,0,Johannesburg,yes
+1258,Family,38,7,0,Pretoria,yes
+1259,Plus,11,9,1,Pretoria,no
+1260,Plus,18,6,0,Maputo,yes
+1261,Family,60,1,0,Maputo,yes
+1262,Basic,7,0,0,Pretoria,no
+1263,Plus,29,0,0,Cape Town,yes
+1264,Basic,20,2,1,Durban,no
+1265,Basic,18,10,0,Maputo,yes
+1266,Plus,10,11,1,Pretoria,yes
+1267,Basic,12,15,1,Johannesburg,yes
+1268,Basic,4,8,1,Johannesburg,no
+1269,Plus,14,4,0,Durban,no
+1270,Plus,45,4,0,Pretoria,yes
+1271,Basic,33,9,1,Johannesburg,yes
+1272,Plus,59,6,1,Maputo,yes
+1273,Basic,12,12,0,Pretoria,yes
+1274,Plus,14,3,2,Durban,no
+1275,Basic,4,7,2,Cape Town,no
+1276,Basic,44,13,0,Cape Town,yes
+1277,Family,49,12,0,Cape Town,yes
+1278,Basic,59,6,0,Cape Town,yes
+1279,Plus,45,6,0,Cape Town,yes
+1280,Basic,24,5,0,Johannesburg,yes
+1281,Basic,1,10,0,Cape Town,yes
+1282,Family,7,7,1,Durban,yes
+1283,Family,57,12,1,Pretoria,yes
+1284,Family,53,1,0,Johannesburg,yes
+1285,Basic,34,0,0,Johannesburg,yes
+1286,Basic,3,0,1,Johannesburg,no
+1287,Family,24,12,1,Maputo,yes
+1288,Basic,33,1,2,Durban,no
+1289,Family,16,3,0,Johannesburg,yes
+1290,Plus,19,6,3,Cape Town,no
+1291,Family,8,9,1,Cape Town,yes
+1292,Family,58,7,0,Pretoria,yes
+1293,Basic,38,6,1,Durban,no
+1294,Plus,42,5,3,Pretoria,yes
+1295,Basic,15,5,0,Johannesburg,yes
+1296,Basic,58,0,3,Durban,no
+1297,Basic,53,7,0,Cape Town,yes
+1298,Basic,46,4,1,Cape Town,no
+1299,Plus,57,0,1,Durban,no
+1300,Basic,8,8,2,Cape Town,no
+1301,Plus,20,1,0,Durban,no
+1302,Basic,42,12,0,Johannesburg,yes
+1303,Basic,13,6,1,Maputo,yes
+1304,Basic,55,5,3,Maputo,no
+1305,Family,21,5,0,Cape Town,yes
+1306,Basic,4,7,0,Pretoria,yes
+1307,Basic,22,0,0,Cape Town,no
+1308,Basic,50,13,0,Maputo,yes
+1309,Basic,5,0,0,Maputo,no
+1310,Family,28,4,1,Johannesburg,no
+1311,Plus,4,6,0,Cape Town,no
+1312,Family,16,8,0,Cape Town,yes
+1313,Basic,22,0,0,Durban,yes
+1314,Family,13,1,0,Durban,yes
+1315,Family,34,8,0,Maputo,yes
+1316,Basic,33,9,0,Maputo,yes
+1317,Basic,40,14,0,Pretoria,yes
+1318,Plus,19,8,2,Durban,yes
+1319,Basic,52,5,2,Cape Town,yes
+1320,Plus,20,3,0,Cape Town,no
+1321,Plus,60,3,1,Cape Town,no
+1322,Family,8,2,2,Johannesburg,no
+1323,Plus,44,15,3,Maputo,yes
+1324,Basic,37,4,0,Maputo,yes
+1325,Family,9,7,1,Johannesburg,yes
+1326,Family,39,1,0,Maputo,yes
+1327,Plus,56,10,0,Pretoria,yes
+1328,Plus,55,6,0,Pretoria,yes
+1329,Basic,47,7,1,Johannesburg,yes
+1330,Basic,33,7,0,Durban,yes
+1331,Family,12,5,0,Pretoria,yes
+1332,Family,21,0,0,Pretoria,yes
+1333,Basic,51,1,1,Durban,no
+1334,Family,27,0,1,Pretoria,no
+1335,Basic,37,5,0,Cape Town,yes
+1336,Plus,44,3,1,Pretoria,no
+1337,Basic,54,5,0,Cape Town,yes
+1338,Basic,11,8,0,Johannesburg,yes
+1339,Basic,39,4,0,Johannesburg,no
+1340,Basic,36,0,2,Pretoria,no
+1341,Family,19,3,0,Cape Town,yes
+1342,Plus,55,8,0,Pretoria,yes
+1343,Plus,18,8,1,Johannesburg,yes
+1344,Family,39,7,1,Maputo,no
+1345,Family,44,2,2,Cape Town,no
+1346,Family,3,7,0,Durban,yes
+1347,Basic,37,2,0,Johannesburg,yes
+1348,Basic,25,9,1,Cape Town,no
+1349,Basic,31,8,2,Cape Town,no
+1350,Basic,10,8,0,Durban,yes
+1351,Basic,4,6,0,Cape Town,yes
+1352,Plus,3,8,0,Durban,no
+1353,Plus,59,3,0,Maputo,yes
+1354,Basic,42,4,0,Durban,no
+1355,Family,40,7,2,Cape Town,no
+1356,Basic,16,8,1,Pretoria,no
+1357,Plus,56,6,2,Pretoria,no
+1358,Basic,49,9,0,Maputo,yes
+1359,Basic,60,6,0,Durban,yes
+1360,Family,53,2,0,Maputo,yes
+1361,Basic,24,9,0,Pretoria,yes
+1362,Family,40,8,0,Johannesburg,yes
+1363,Plus,51,3,0,Pretoria,no
+1364,Basic,52,11,1,Maputo,yes
+1365,Basic,3,6,3,Durban,no
+1366,Family,20,10,1,Durban,no
+1367,Plus,34,8,1,Maputo,yes
+1368,Basic,57,5,0,Maputo,no
+1369,Plus,52,5,0,Maputo,yes
+1370,Plus,41,11,0,Cape Town,yes
+1371,Basic,5,12,0,Maputo,yes
+1372,Plus,21,10,0,Maputo,yes
+1373,Basic,17,10,0,Cape Town,yes
+1374,Basic,42,6,0,Durban,yes
+1375,Plus,11,5,2,Cape Town,no
+1376,Basic,42,10,0,Johannesburg,yes
+1377,Family,11,0,0,Durban,no
+1378,Basic,56,6,3,Johannesburg,yes
+1379,Plus,9,1,1,Pretoria,no
+1380,Plus,55,8,1,Cape Town,yes
+1381,Basic,25,13,0,Pretoria,yes
+1382,Family,12,11,0,Durban,yes
+1383,Basic,3,6,0,Pretoria,yes
+1384,Family,35,12,0,Durban,yes
+1385,Family,25,3,0,Maputo,no
+1386,Basic,14,3,0,Maputo,yes
+1387,Basic,58,7,2,Cape Town,yes
+1388,Plus,42,7,0,Maputo,yes
+1389,Plus,50,3,3,Durban,no
+1390,Family,34,10,0,Cape Town,yes
+1391,Plus,58,0,0,Johannesburg,yes
+1392,Plus,8,11,1,Cape Town,yes
+1393,Basic,54,4,0,Cape Town,yes
+1394,Basic,50,4,0,Cape Town,yes
+1395,Plus,25,4,0,Maputo,yes
+1396,Basic,31,13,1,Johannesburg,yes
+1397,Basic,5,11,0,Johannesburg,yes
+1398,Basic,52,4,0,Johannesburg,no
+1399,Basic,5,10,0,Maputo,yes
+1400,Basic,33,1,0,Johannesburg,no
+1401,Family,52,0,0,Durban,yes
+1402,Plus,39,11,0,Maputo,yes
+1403,Plus,4,5,0,Pretoria,yes
+1404,Basic,24,9,0,Cape Town,yes
+1405,Basic,32,7,0,Johannesburg,yes
+1406,Basic,16,5,1,Pretoria,yes
+1407,Basic,57,7,0,Cape Town,yes
+1408,Family,54,7,0,Maputo,yes
+1409,Basic,33,0,1,Maputo,no
+1410,Basic,58,13,1,Pretoria,yes
+1411,Family,36,8,0,Cape Town,yes
+1412,Plus,11,6,0,Maputo,yes
+1413,Basic,41,4,0,Maputo,no
+1414,Plus,50,14,3,Maputo,no
+1415,Basic,47,11,0,Maputo,yes
+1416,Basic,11,4,0,Maputo,no
+1417,Basic,8,7,0,Maputo,yes
+1418,Family,31,5,0,Johannesburg,no
+1419,Basic,60,6,1,Durban,yes
+1420,Family,42,0,1,Johannesburg,no
+1421,Basic,19,6,2,Cape Town,no
+1422,Basic,7,7,0,Cape Town,no
+1423,Plus,17,2,3,Pretoria,no
+1424,Plus,48,5,1,Pretoria,no
+1425,Basic,34,2,0,Durban,yes
+1426,Basic,48,3,3,Maputo,no
+1427,Basic,53,3,0,Cape Town,yes
+1428,Family,49,12,0,Pretoria,yes
+1429,Plus,29,8,1,Johannesburg,yes
+1430,Family,5,4,1,Maputo,no
+1431,Basic,14,9,0,Maputo,no
+1432,Basic,54,10,0,Maputo,yes
+1433,Basic,38,12,1,Pretoria,yes
+1434,Basic,20,3,0,Johannesburg,no
+1435,Basic,23,6,1,Pretoria,yes
+1436,Family,5,5,0,Cape Town,yes
+1437,Plus,39,1,0,Cape Town,no
+1438,Family,21,0,3,Pretoria,no
+1439,Family,3,8,2,Maputo,no
+1440,Plus,36,0,2,Cape Town,no
+1441,Basic,26,6,0,Maputo,yes
+1442,Family,6,8,0,Cape Town,yes
+1443,Basic,44,8,0,Pretoria,yes
+1444,Plus,58,11,0,Pretoria,yes
+1445,Plus,45,5,2,Pretoria,yes
+1446,Family,20,6,0,Durban,yes
+1447,Basic,7,13,1,Cape Town,yes
+1448,Family,39,0,0,Johannesburg,yes
+1449,Basic,18,11,1,Cape Town,yes
+1450,Basic,14,8,0,Pretoria,yes
+1451,Basic,55,2,2,Johannesburg,no
+1452,Basic,23,0,1,Cape Town,no
+1453,Basic,33,8,1,Durban,yes
+1454,Family,57,6,2,Maputo,yes
+1455,Basic,45,6,2,Cape Town,no
+1456,Family,12,12,0,Pretoria,yes
+1457,Plus,33,3,1,Johannesburg,no
+1458,Family,50,6,0,Durban,yes
+1459,Family,7,13,0,Durban,yes
+1460,Plus,46,5,1,Johannesburg,yes
+1461,Basic,6,7,0,Pretoria,yes
+1462,Plus,24,9,0,Durban,yes
+1463,Basic,7,3,0,Durban,yes
+1464,Basic,44,7,0,Durban,yes
+1465,Family,32,14,0,Johannesburg,yes
+1466,Basic,14,2,0,Cape Town,yes
+1467,Plus,59,5,0,Maputo,yes
+1468,Basic,55,8,0,Pretoria,yes
+1469,Plus,9,0,0,Cape Town,no
+1470,Plus,26,9,0,Pretoria,yes
+1471,Family,16,4,0,Durban,yes
+1472,Plus,55,0,0,Cape Town,yes
+1473,Basic,23,5,0,Maputo,no
+1474,Basic,25,7,0,Maputo,no
+1475,Family,14,9,0,Pretoria,yes
+1476,Basic,27,6,3,Cape Town,no
+1477,Basic,9,10,0,Maputo,yes
+1478,Basic,32,7,1,Durban,no
+1479,Basic,52,2,1,Durban,yes
+1480,Basic,13,0,0,Maputo,no
+1481,Plus,9,5,1,Johannesburg,yes
+1482,Basic,36,11,3,Pretoria,no
+1483,Plus,10,2,0,Cape Town,no
+1484,Basic,31,5,1,Maputo,yes
+1485,Basic,29,9,0,Maputo,yes
+1486,Family,44,0,1,Durban,yes
+1487,Basic,6,5,1,Pretoria,yes
+1488,Basic,29,5,1,Pretoria,no
+1489,Basic,42,2,0,Maputo,yes
+1490,Basic,48,4,0,Johannesburg,yes
+1491,Basic,14,3,0,Durban,yes
+1492,Basic,2,5,1,Maputo,yes
+1493,Basic,1,4,1,Pretoria,no
+1494,Plus,39,9,0,Durban,yes
+1495,Plus,56,8,0,Pretoria,yes
+1496,Basic,17,4,0,Cape Town,no
+1497,Basic,38,4,0,Durban,no
+1498,Plus,30,5,0,Cape Town,no
+1499,Basic,54,6,1,Pretoria,yes
+1500,Family,7,4,1,Johannesburg,yes
+1501,Basic,42,5,1,Durban,yes
+1502,Basic,28,8,1,Pretoria,yes
+1503,Basic,57,3,0,Pretoria,yes
+1504,Basic,19,3,0,Johannesburg,no
+1505,Family,60,5,0,Pretoria,yes
+1506,Plus,15,12,1,Cape Town,yes
+1507,Family,6,9,0,Durban,yes
+1508,Basic,30,12,0,Cape Town,yes
+1509,Basic,20,3,0,Johannesburg,no
+1510,Basic,32,3,0,Durban,no
+1511,Basic,32,3,0,Cape Town,yes
+1512,Basic,21,6,1,Maputo,no
+1513,Plus,32,2,1,Pretoria,no
+1514,Basic,56,3,0,Maputo,yes
+1515,Basic,26,3,0,Durban,yes
+1516,Basic,46,6,0,Pretoria,yes
+1517,Basic,19,13,0,Durban,yes
+1518,Basic,29,11,1,Maputo,no
+1519,Basic,55,4,1,Maputo,no
+1520,Family,1,10,0,Pretoria,yes
+1521,Basic,22,0,2,Durban,no
+1522,Family,19,4,0,Durban,yes
+1523,Plus,15,2,0,Maputo,no
+1524,Basic,60,9,0,Pretoria,yes
+1525,Family,24,6,0,Johannesburg,yes
+1526,Plus,40,13,0,Maputo,yes
+1527,Family,28,2,0,Durban,yes
+1528,Plus,6,4,3,Cape Town,no
+1529,Basic,56,8,1,Maputo,yes
+1530,Basic,30,4,3,Johannesburg,yes
+1531,Basic,4,3,0,Cape Town,no
+1532,Family,16,9,0,Maputo,yes
+1533,Basic,27,11,0,Maputo,yes
+1534,Basic,38,4,0,Durban,yes
+1535,Basic,22,0,0,Pretoria,yes
+1536,Basic,57,6,0,Maputo,yes
+1537,Basic,33,4,2,Cape Town,yes
+1538,Basic,35,4,0,Johannesburg,no
+1539,Basic,38,4,0,Pretoria,yes
+1540,Family,49,7,1,Durban,yes
+1541,Basic,53,8,0,Pretoria,yes
+1542,Plus,1,8,0,Maputo,yes
+1543,Basic,1,2,0,Johannesburg,no
+1544,Basic,21,7,0,Johannesburg,no
+1545,Family,15,7,0,Durban,yes
+1546,Plus,38,6,2,Cape Town,yes
+1547,Family,39,0,0,Johannesburg,yes
+1548,Family,7,6,0,Johannesburg,yes
+1549,Plus,28,11,0,Cape Town,yes
+1550,Basic,55,5,1,Durban,no
+1551,Family,20,6,1,Cape Town,yes
+1552,Basic,30,7,0,Cape Town,yes
+1553,Basic,50,8,1,Pretoria,yes
+1554,Basic,34,2,0,Durban,yes
+1555,Family,51,3,0,Pretoria,yes
+1556,Basic,13,4,1,Pretoria,no
+1557,Basic,38,11,1,Durban,yes
+1558,Plus,39,10,0,Durban,yes
+1559,Plus,58,4,0,Pretoria,yes
+1560,Basic,28,0,1,Pretoria,no
+1561,Plus,29,4,0,Johannesburg,yes
+1562,Family,36,2,0,Cape Town,no
+1563,Basic,42,0,0,Cape Town,no
+1564,Basic,18,8,1,Durban,yes
+1565,Basic,20,3,2,Cape Town,no
+1566,Family,15,11,0,Johannesburg,yes
+1567,Basic,60,8,3,Pretoria,no
+1568,Family,46,9,0,Maputo,yes
+1569,Plus,37,0,1,Cape Town,no
+1570,Family,24,2,0,Johannesburg,yes
+1571,Basic,14,10,2,Pretoria,yes
+1572,Family,38,3,0,Cape Town,yes
+1573,Basic,38,1,0,Cape Town,no
+1574,Family,30,10,1,Durban,yes
+1575,Plus,43,4,1,Durban,yes
+1576,Family,28,12,0,Cape Town,yes
+1577,Plus,25,4,0,Durban,yes
+1578,Basic,43,9,0,Johannesburg,yes
+1579,Basic,12,0,1,Johannesburg,no
+1580,Family,60,11,0,Pretoria,yes
+1581,Plus,2,4,0,Maputo,yes
+1582,Basic,28,9,0,Cape Town,yes
+1583,Basic,10,10,0,Maputo,yes
+1584,Plus,34,5,2,Johannesburg,no
+1585,Basic,16,13,1,Maputo,yes
+1586,Basic,46,9,1,Durban,yes
+1587,Basic,15,8,0,Pretoria,yes
+1588,Basic,59,9,1,Maputo,yes
+1589,Family,9,5,1,Pretoria,no
+1590,Plus,20,4,0,Cape Town,yes
+1591,Basic,53,12,1,Maputo,yes
+1592,Family,17,5,0,Johannesburg,yes
+1593,Family,31,14,0,Pretoria,yes
+1594,Basic,19,12,1,Maputo,yes
+1595,Plus,19,7,0,Maputo,yes
+1596,Basic,4,10,0,Johannesburg,yes
+1597,Basic,4,1,0,Pretoria,no
+1598,Plus,7,5,0,Durban,no
+1599,Basic,32,2,1,Pretoria,yes
+1600,Plus,31,9,1,Pretoria,no
+1601,Family,25,2,0,Maputo,yes
+1602,Basic,58,11,2,Pretoria,yes
+1603,Family,30,12,0,Cape Town,yes
+1604,Plus,12,9,0,Maputo,yes
+1605,Family,3,10,1,Durban,yes
+1606,Basic,7,1,2,Durban,no
+1607,Basic,11,2,0,Cape Town,no
+1608,Family,17,8,2,Durban,no
+1609,Plus,42,0,3,Johannesburg,no
+1610,Basic,48,4,0,Johannesburg,yes
+1611,Basic,52,5,3,Pretoria,no
+1612,Family,3,4,0,Durban,yes
+1613,Basic,50,10,0,Maputo,yes
+1614,Plus,12,0,3,Cape Town,no
+1615,Plus,25,6,0,Maputo,no
+1616,Basic,17,0,0,Cape Town,no
+1617,Family,48,2,0,Cape Town,yes
+1618,Basic,29,0,1,Johannesburg,no
+1619,Plus,9,5,1,Johannesburg,no
+1620,Basic,40,15,0,Maputo,yes
+1621,Plus,55,6,0,Johannesburg,no
+1622,Basic,60,10,1,Cape Town,yes
+1623,Basic,30,11,1,Johannesburg,yes
+1624,Basic,4,7,0,Pretoria,yes
+1625,Family,35,5,0,Johannesburg,yes
+1626,Basic,36,6,0,Johannesburg,yes
+1627,Basic,38,18,1,Johannesburg,yes
+1628,Family,14,6,1,Pretoria,yes
+1629,Plus,49,14,0,Johannesburg,yes
+1630,Basic,9,6,2,Maputo,no
+1631,Plus,34,8,0,Cape Town,yes
+1632,Plus,25,2,0,Cape Town,yes
+1633,Family,20,1,1,Cape Town,no
+1634,Plus,4,11,0,Johannesburg,yes
+1635,Basic,40,8,0,Durban,no
+1636,Plus,59,7,0,Cape Town,yes
+1637,Basic,51,7,0,Pretoria,yes
+1638,Family,28,11,0,Pretoria,yes
+1639,Family,49,8,2,Durban,yes
+1640,Basic,37,8,0,Johannesburg,yes
+1641,Family,36,5,1,Cape Town,yes
+1642,Plus,41,3,0,Pretoria,yes
+1643,Plus,13,5,0,Durban,yes
+1644,Basic,45,8,0,Johannesburg,yes
+1645,Family,59,14,0,Maputo,yes
+1646,Basic,41,9,0,Maputo,yes
+1647,Basic,27,12,3,Durban,no
+1648,Plus,59,5,1,Durban,yes
+1649,Basic,1,4,0,Durban,no
+1650,Basic,52,5,1,Pretoria,yes
+1651,Basic,33,3,0,Maputo,yes
+1652,Plus,4,3,0,Cape Town,no
+1653,Basic,10,9,0,Maputo,yes
+1654,Basic,20,6,1,Maputo,yes
+1655,Family,29,4,2,Maputo,no
+1656,Plus,30,4,2,Johannesburg,no
+1657,Basic,23,8,1,Maputo,yes
+1658,Basic,46,8,0,Maputo,yes
+1659,Plus,3,0,1,Cape Town,no
+1660,Family,59,1,0,Pretoria,yes
+1661,Basic,13,11,1,Maputo,yes
+1662,Basic,14,8,1,Maputo,yes
+1663,Family,47,5,3,Cape Town,no
+1664,Basic,29,7,0,Pretoria,yes
+1665,Family,45,9,1,Cape Town,no
+1666,Basic,3,3,0,Pretoria,no
+1667,Basic,15,0,1,Pretoria,no
+1668,Basic,43,2,0,Cape Town,yes
+1669,Plus,40,11,0,Durban,yes
+1670,Basic,34,7,1,Johannesburg,no
+1671,Basic,34,6,3,Johannesburg,no
+1672,Plus,37,3,0,Cape Town,yes
+1673,Basic,44,4,3,Johannesburg,no
+1674,Basic,43,7,0,Pretoria,yes
+1675,Basic,48,8,0,Durban,yes
+1676,Basic,30,5,1,Pretoria,yes
+1677,Plus,35,9,1,Cape Town,no
+1678,Plus,4,7,0,Johannesburg,yes
+1679,Basic,38,12,0,Johannesburg,yes
+1680,Basic,49,9,3,Durban,yes
+1681,Basic,14,11,0,Johannesburg,yes
+1682,Basic,27,9,0,Durban,yes
+1683,Basic,4,11,3,Maputo,yes
+1684,Basic,34,10,0,Maputo,yes
+1685,Plus,29,1,1,Pretoria,no
+1686,Plus,48,0,0,Cape Town,yes
+1687,Basic,27,1,0,Pretoria,no
+1688,Family,54,7,0,Johannesburg,yes
+1689,Basic,30,7,0,Durban,yes
+1690,Basic,25,8,0,Johannesburg,yes
+1691,Basic,49,10,0,Durban,yes
+1692,Family,37,1,1,Cape Town,yes
+1693,Plus,2,9,0,Johannesburg,yes
+1694,Basic,1,6,0,Cape Town,yes
+1695,Plus,55,5,0,Durban,yes
+1696,Plus,9,9,1,Johannesburg,yes
+1697,Basic,38,5,0,Cape Town,yes
+1698,Basic,56,4,3,Pretoria,no
+1699,Basic,1,6,1,Johannesburg,no
+1700,Plus,2,6,0,Pretoria,yes
+1701,Basic,6,0,0,Durban,yes
+1702,Plus,23,5,1,Maputo,no
+1703,Family,47,14,0,Johannesburg,yes
+1704,Plus,56,5,2,Maputo,no
+1705,Plus,38,3,1,Maputo,no
+1706,Plus,56,3,1,Pretoria,yes
+1707,Plus,59,6,1,Durban,yes
+1708,Plus,57,19,0,Maputo,yes
+1709,Plus,37,1,1,Durban,no
+1710,Basic,5,4,1,Durban,yes
+1711,Plus,6,12,0,Cape Town,yes
+1712,Family,28,2,0,Johannesburg,yes
+1713,Basic,57,4,0,Maputo,yes
+1714,Basic,38,7,2,Johannesburg,no
+1715,Basic,48,13,0,Cape Town,yes
+1716,Plus,10,5,0,Cape Town,yes
+1717,Basic,14,1,0,Durban,no
+1718,Plus,6,15,1,Maputo,yes
+1719,Basic,16,0,1,Maputo,no
+1720,Plus,21,11,0,Johannesburg,yes
+1721,Plus,56,11,1,Durban,yes
+1722,Basic,40,9,0,Durban,yes
+1723,Family,40,6,0,Johannesburg,yes
+1724,Basic,36,1,3,Cape Town,no
+1725,Plus,40,5,0,Johannesburg,yes
+1726,Family,6,2,2,Johannesburg,no
+1727,Basic,22,14,0,Johannesburg,yes
+1728,Basic,59,0,0,Pretoria,yes
+1729,Basic,24,10,2,Durban,no
+1730,Basic,19,12,1,Pretoria,no
+1731,Family,2,10,2,Pretoria,no
+1732,Basic,38,7,0,Pretoria,yes
+1733,Basic,17,6,2,Johannesburg,yes
+1734,Family,8,10,3,Pretoria,no
+1735,Basic,48,1,0,Pretoria,no
+1736,Basic,54,10,0,Cape Town,yes
+1737,Basic,31,11,0,Durban,no
+1738,Basic,59,9,0,Cape Town,yes
+1739,Family,1,6,3,Pretoria,no
+1740,Basic,21,2,1,Johannesburg,no
+1741,Basic,47,7,0,Pretoria,no
+1742,Basic,29,0,0,Maputo,no
+1743,Family,48,5,1,Durban,yes
+1744,Basic,56,2,0,Cape Town,yes
+1745,Plus,55,8,0,Durban,yes
+1746,Basic,42,8,2,Cape Town,no
+1747,Family,56,1,3,Pretoria,no
+1748,Basic,48,11,2,Johannesburg,yes
+1749,Basic,2,13,0,Johannesburg,yes
+1750,Plus,10,4,1,Durban,no
+1751,Basic,14,1,0,Pretoria,no
+1752,Basic,59,7,0,Maputo,yes
+1753,Basic,60,9,1,Cape Town,yes
+1754,Basic,47,4,0,Pretoria,yes
+1755,Family,58,14,1,Johannesburg,yes
+1756,Basic,11,10,0,Durban,yes
+1757,Basic,2,5,2,Durban,no
+1758,Plus,37,7,0,Maputo,yes
+1759,Family,5,11,0,Maputo,yes
+1760,Family,26,10,1,Maputo,yes
+1761,Family,9,9,1,Maputo,no
+1762,Plus,45,7,0,Maputo,yes
+1763,Basic,37,1,2,Durban,no
+1764,Basic,44,6,1,Cape Town,yes
+1765,Basic,32,6,2,Pretoria,no
+1766,Plus,30,10,0,Maputo,yes
+1767,Plus,29,7,0,Durban,yes
+1768,Family,46,2,1,Maputo,yes
+1769,Family,17,5,0,Pretoria,yes
+1770,Plus,48,6,0,Cape Town,yes
+1771,Basic,30,8,0,Pretoria,yes
+1772,Basic,37,10,0,Maputo,yes
+1773,Family,37,13,2,Maputo,yes
+1774,Plus,36,13,1,Durban,yes
+1775,Family,27,0,1,Pretoria,no
+1776,Basic,59,4,0,Johannesburg,yes
+1777,Plus,36,11,0,Maputo,yes
+1778,Basic,50,17,1,Maputo,yes
+1779,Family,48,6,2,Johannesburg,yes
+1780,Basic,25,11,1,Cape Town,yes
+1781,Basic,33,6,0,Johannesburg,yes
+1782,Plus,10,2,0,Johannesburg,no
+1783,Family,42,4,0,Cape Town,yes
+1784,Basic,49,6,2,Cape Town,no
+1785,Family,34,7,0,Durban,yes
+1786,Plus,51,9,0,Pretoria,yes
+1787,Family,31,8,0,Johannesburg,yes
+1788,Basic,6,0,0,Cape Town,no
+1789,Family,40,5,0,Durban,yes
+1790,Plus,17,11,0,Maputo,yes
+1791,Basic,59,5,0,Johannesburg,yes
+1792,Basic,45,4,0,Durban,yes
+1793,Basic,54,0,1,Maputo,no
+1794,Basic,24,9,0,Johannesburg,yes
+1795,Plus,47,3,0,Maputo,yes
+1796,Basic,23,6,0,Pretoria,yes
+1797,Basic,8,4,0,Maputo,no
+1798,Basic,12,7,1,Pretoria,yes
+1799,Basic,36,21,0,Durban,yes
+1800,Family,38,12,2,Cape Town,no
