@@ -23,23 +23,23 @@ export function describeDrop(files: { name: string }[], tasks: number): { name: 
 }
 
 const PAGES: Record<Task, string> = { find: './filter.html', match: './match.html', predict: './learn.html', combine: './combine.html' };
+/** Find odd rows opens the same files as Predict a column. */
+const ROWS: [Task, string][] = [...(Object.entries(PAGES) as [Task, string][]), ['predict', './odd.html']];
 
 /** Dropping files on the page leaves only the tasks that fit, and the one chosen opens with them. */
 function setUpDrop(): void {
   const $ = (id: string) => document.getElementById(id)!;
   const [overlay, got, line, clear, hint] = ['overlay', 'got', 'got-text', 'got-clear', 'drop-hint'].map($) as HTMLElement[];
   const hintText = hint!.textContent;
-  const links = new Map(
-    (Object.keys(PAGES) as Task[]).map((task) => [task, document.querySelector<HTMLAnchorElement>(`.tasks a[href="${PAGES[task]}"]`)!]),
-  );
+  const links = ROWS.map(([task, page]) => ({ task, page, link: document.querySelector<HTMLAnchorElement>(`.tasks a[href="${page}"]`)! }));
   let files: File[] = [];
 
   const show = (next: File[], said?: { name: string; rest: string }) => {
     files = next;
     const tasks = tasksFor(files);
-    for (const [task, link] of links) {
+    for (const { task, page, link } of links) {
       link.closest('li')!.hidden = tasks.length > 0 && !tasks.includes(task);
-      link.setAttribute('href', tasks.includes(task) ? linkWithFiles(PAGES[task]) : PAGES[task]);
+      link.setAttribute('href', tasks.includes(task) ? linkWithFiles(page) : page);
     }
     const { name, rest } = said ?? describeDrop(files, tasks.length);
     line!.replaceChildren(Object.assign(document.createElement('b'), { textContent: name }), rest);
@@ -49,10 +49,10 @@ function setUpDrop(): void {
 
   clear!.addEventListener('click', () => {
     show([]);
-    links.get('find')!.focus();
+    links[0]!.link.focus();
   });
 
-  for (const link of links.values()) {
+  for (const { link } of links) {
     const open = async (event: MouseEvent) => {
       if (files.length === 0 || event.button > 1) return;
       // With a key or the middle button the tool opens in its own tab, and this page stays.

@@ -13,7 +13,7 @@ export interface Precache {
 }
 
 /** The machine learning tools. Visitors who never open them download nothing for them. */
-const OPTIONAL_PAGES = ['learn.html'];
+const OPTIONAL_PAGES = ['learn.html', 'odd.html'];
 
 /**
  * The worker itself and dotfiles (such as pdfjs/.version) are never cached.

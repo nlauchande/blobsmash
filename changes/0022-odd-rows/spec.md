@@ -1,7 +1,9 @@
 # Spec: 0022-odd-rows
 
-Status: draft
+Status: approved
 Risk: routine
+
+*Approved by Natu on 2027-01-01, in the project chat, with all the open proposals.*
 <!-- draft -> approved (a human sets this here AND in intent.md; if sdlc.toml turns the lock on, they also run `python scripts/gate.py lock 0022-odd-rows`) -> done -->
 <!-- Risk: routine (the engineer approves) or higher (a tech lead approves). See AGENTS.md. -->
 

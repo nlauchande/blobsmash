@@ -83,6 +83,7 @@ export default defineConfig({
         filter: join(import.meta.dirname, 'filter.html'),
         match: join(import.meta.dirname, 'match.html'),
         learn: join(import.meta.dirname, 'learn.html'),
+        odd: join(import.meta.dirname, 'odd.html'),
       },
     },
   },

@@ -1,7 +1,9 @@
 # Intent: 0022-odd-rows
 
-Status: draft
+Status: approved
 <!-- draft -> approved: a human approves the intent and the spec together. -->
+*Approved by Natu on 2027-01-01, in the project chat, with all the open proposals.*
+
 **Owner (human):** @nlauchande
 **Date:** 2027-01-01
 

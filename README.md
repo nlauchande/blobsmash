@@ -103,6 +103,16 @@ The models (boosted decision trees and straight-line models) are plain TypeScrip
 [`src/learn/`](src/learn/), run in a Web Worker, and add no dependency. How they compare with
 scikit-learn is in [`changes/0011-local-ml/spec.md`](changes/0011-local-ml/spec.md).
 
+## Find odd rows
+
+[`odd.html`](https://blobsmash.com/odd.html) lists the rows of a file that are worth a look, each with
+a reason: "“amount” is 4200. Rows like this are usually around 420." It guesses every column from
+the others with the same trees as Predict a column, and ranks the rows by their worst miss. It finds
+wrong numbers better than wrong categories; the trials are in
+[`changes/0022-odd-rows/plan.md`](changes/0022-odd-rows/plan.md).
+
+Both tools are optional: nothing of them is downloaded until someone opens one.
+
 ## Development
 
 Requires Node 22.13 or newer.
