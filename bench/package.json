@@ -1,0 +1,9 @@
+{
+  "name": "blobsmash-bench",
+  "private": true,
+  "description": "The db-benchmark runner. Has no packages of its own: see README.md.",
+  "type": "module",
+  "imports": {
+    "#bench/*": "./*.ts"
+  }
+}

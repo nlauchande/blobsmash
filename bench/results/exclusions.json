@@ -1,0 +1,8 @@
+{
+  "why": "Another job on the same machine ran browsers without waiting its turn. Every run that overlaps one of these times is left out and made again, whatever it measured.",
+  "margin_seconds": 30,
+  "windows": [
+    { "from": "2026-12-23T06:52:26Z", "to": "2026-12-23T06:59:30Z" },
+    { "from": "2026-12-23T07:25:40Z", "to": "2026-12-23T07:26:54Z" }
+  ]
+}

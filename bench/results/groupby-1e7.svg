@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 810" width="880" height="810" role="img">
+<title>groupby, 1e7 rows: second time each question was asked</title>
+<style>
+  text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #666666 }
+  .strong { fill: #191919 } .title { font-size: 15px; font-weight: 600; fill: #191919 }
+  .surface { fill: #ffffff } .grid { stroke: #e6e6e6 } .band { fill: #f7f7f7 }
+  .c0 { --c: #8a8a8a } .c1 { --c: #257de0 } .c2 { --c: #f47230 } .c3 { --c: #00b894 }
+  .dot { fill: var(--c); stroke: var(--c); stroke-width: 2 } .hollow { fill: #ffffff }
+  .range { stroke: var(--c); stroke-width: 2 }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #9c9c9c } .strong, .title { fill: #efefef }
+    .surface { fill: #191919 } .grid { stroke: #333333 } .band { fill: #202020 } .hollow { fill: #191919 }
+    .c1 { --c: #338ced } .c2 { --c: #e76624 } .c3 { --c: #00a888 }
+  }
+</style>
+<rect class="surface" width="880" height="810"/>
+<text class="title" x="16" y="28">groupby, 1e7 rows: second time each question was asked</text>
+<g class="c1"><circle class="dot" cx="20" cy="55" r="4"/></g><text x="30" y="59">Blobsmash</text>
+<g class="c2"><circle class="dot" cx="117" cy="55" r="4"/></g><text x="127" y="59">pandas</text>
+<g class="c3"><circle class="dot" cx="193" cy="55" r="4"/></g><text x="203" y="59">Polars, 4 threads</text>
+<g class="c3"><circle class="dot hollow" cx="346" cy="55" r="4"/></g><text x="356" y="59">Polars, 1 thread</text>
+<g class="c0"><circle class="dot hollow" cx="492" cy="55" r="4"/></g><text x="502" y="59">native DuckDB, 1 thread</text>
+<rect class="band" x="0" y="84" width="880" height="68"/>
+<text class="strong" x="16" y="122">sum v1 by id1</text>
+<text class="strong" x="16" y="190">sum v1 by id1:id2</text>
+<rect class="band" x="0" y="220" width="880" height="68"/>
+<text class="strong" x="16" y="258">sum v1 mean v3 by id3</text>
+<text class="strong" x="16" y="326">mean v1:v3 by id4</text>
+<rect class="band" x="0" y="356" width="880" height="68"/>
+<text class="strong" x="16" y="394">sum v1:v3 by id6</text>
+<text class="strong" x="16" y="462">median v3 sd v3 by id4 id5</text>
+<rect class="band" x="0" y="492" width="880" height="68"/>
+<text class="strong" x="16" y="530">max v1 - min v2 by id3</text>
+<text class="strong" x="16" y="598">largest two v3 by id6</text>
+<rect class="band" x="0" y="628" width="880" height="68"/>
+<text class="strong" x="16" y="666">regression v1 v2 by id2 id4</text>
+<text class="strong" x="16" y="734">sum v3 count by id1:id6</text>
+<line class="grid" x1="216.0" x2="216.0" y1="84" y2="764"/>
+<text x="216.0" y="782" text-anchor="middle">0.01 s</text>
+<line class="grid" x1="412.0" x2="412.0" y1="84" y2="764"/>
+<text x="412.0" y="782" text-anchor="middle">0.1 s</text>
+<line class="grid" x1="608.0" x2="608.0" y1="84" y2="764"/>
+<text x="608.0" y="782" text-anchor="middle">1 s</text>
+<line class="grid" x1="804.0" x2="804.0" y1="84" y2="764"/>
+<text x="804.0" y="782" text-anchor="middle">10 s</text>
+<text x="16" y="800">Seconds, log scale: each grid line is 10 times the one before. Dot: median of the runs; line: lowest to highest. Left is faster.</text>
+<g class="c1"><title>Blobsmash, sum v1 by id1: 0.31 s (0.21 s to 0.36 s)</title><line class="range" x1="476.6" x2="520.3" y1="96" y2="96"/><circle class="dot" cx="509.4" cy="96" r="4"/></g>
+<text class="strong" x="529.3" y="100">0.31 s</text>
+<g class="c2"><title>pandas, sum v1 by id1: 0.18 s (0.17 s to 0.18 s)</title><line class="range" x1="459.3" x2="462.4" y1="107" y2="107"/><circle class="dot" cx="460.6" cy="107" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, sum v1 by id1: 0.043 s (0.041 s to 0.047 s)</title><line class="range" x1="336.7" x2="347.2" y1="118" y2="118"/><circle class="dot" cx="339.5" cy="118" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, sum v1 by id1: 0.089 s (0.086 s to 0.14 s)</title><line class="range" x1="399.1" x2="441.0" y1="129" y2="129"/><circle class="dot hollow" cx="402.3" cy="129" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, sum v1 by id1: 0.19 s (0.19 s to 0.19 s)</title><line class="range" x1="465.3" x2="468.1" y1="140" y2="140"/><circle class="dot hollow" cx="467.5" cy="140" r="4"/></g>
+<g class="c1"><title>Blobsmash, sum v1 by id1:id2: 0.43 s (0.38 s to 0.57 s)</title><line class="range" x1="524.8" x2="560.5" y1="164" y2="164"/><circle class="dot" cx="536.0" cy="164" r="4"/></g>
+<text class="strong" x="569.5" y="168">0.43 s</text>
+<g class="c2"><title>pandas, sum v1 by id1:id2: 0.41 s (0.39 s to 0.44 s)</title><line class="range" x1="527.9" x2="538.0" y1="175" y2="175"/><circle class="dot" cx="532.4" cy="175" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, sum v1 by id1:id2: 0.085 s (0.070 s to 0.086 s)</title><line class="range" x1="382.2" x2="398.9" y1="186" y2="186"/><circle class="dot" cx="398.3" cy="186" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, sum v1 by id1:id2: 0.15 s (0.15 s to 0.19 s)</title><line class="range" x1="446.3" x2="467.8" y1="197" y2="197"/><circle class="dot hollow" cx="448.4" cy="197" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, sum v1 by id1:id2: 0.39 s (0.38 s to 0.39 s)</title><line class="range" x1="525.3" x2="528.4" y1="208" y2="208"/><circle class="dot hollow" cx="527.2" cy="208" r="4"/></g>
+<g class="c1"><title>Blobsmash, sum v1 mean v3 by id3: 0.67 s (0.60 s to 0.74 s)</title><line class="range" x1="564.9" x2="582.5" y1="232" y2="232"/><circle class="dot" cx="574.1" cy="232" r="4"/></g>
+<text class="strong" x="591.5" y="236">0.67 s</text>
+<g class="c2"><title>pandas, sum v1 mean v3 by id3: 0.53 s (0.48 s to 0.62 s)</title><line class="range" x1="546.2" x2="566.9" y1="243" y2="243"/><circle class="dot" cx="554.6" cy="243" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, sum v1 mean v3 by id3: 0.34 s (0.31 s to 0.37 s)</title><line class="range" x1="508.0" x2="523.5" y1="254" y2="254"/><circle class="dot" cx="515.6" cy="254" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, sum v1 mean v3 by id3: 0.76 s (0.64 s to 1.25 s)</title><line class="range" x1="569.5" x2="627.3" y1="265" y2="265"/><circle class="dot hollow" cx="584.7" cy="265" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, sum v1 mean v3 by id3: 0.45 s (0.40 s to 0.47 s)</title><line class="range" x1="530.4" x2="543.3" y1="276" y2="276"/><circle class="dot hollow" cx="540.3" cy="276" r="4"/></g>
+<g class="c1"><title>Blobsmash, mean v1:v3 by id4: 0.14 s (0.14 s to 0.18 s)</title><line class="range" x1="437.8" x2="461.4" y1="300" y2="300"/><circle class="dot" cx="442.7" cy="300" r="4"/></g>
+<text class="strong" x="470.4" y="304">0.14 s</text>
+<g class="c2"><title>pandas, mean v1:v3 by id4: 0.32 s (0.25 s to 0.36 s)</title><line class="range" x1="490.4" x2="521.6" y1="311" y2="311"/><circle class="dot" cx="510.3" cy="311" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, mean v1:v3 by id4: 0.050 s (0.050 s to 0.057 s)</title><line class="range" x1="352.9" x2="364.0" y1="322" y2="322"/><circle class="dot" cx="353.5" cy="322" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, mean v1:v3 by id4: 0.13 s (0.12 s to 0.18 s)</title><line class="range" x1="424.1" x2="460.2" y1="333" y2="333"/><circle class="dot hollow" cx="437.3" cy="333" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, mean v1:v3 by id4: 0.10 s (0.087 s to 0.11 s)</title><line class="range" x1="399.9" x2="419.9" y1="344" y2="344"/><circle class="dot hollow" cx="412.0" cy="344" r="4"/></g>
+<g class="c1"><title>Blobsmash, sum v1:v3 by id6: 0.41 s (0.35 s to 0.43 s)</title><line class="range" x1="519.1" x2="537.0" y1="368" y2="368"/><circle class="dot" cx="531.3" cy="368" r="4"/></g>
+<text class="strong" x="546.0" y="372">0.41 s</text>
+<g class="c2"><title>pandas, sum v1:v3 by id6: 0.51 s (0.39 s to 0.56 s)</title><line class="range" x1="528.9" x2="558.7" y1="379" y2="379"/><circle class="dot" cx="550.3" cy="379" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, sum v1:v3 by id6: 0.11 s (0.11 s to 0.14 s)</title><line class="range" x1="420.5" x2="439.5" y1="390" y2="390"/><circle class="dot" cx="423.9" cy="390" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, sum v1:v3 by id6: 0.30 s (0.24 s to 0.39 s)</title><line class="range" x1="485.7" x2="528.4" y1="401" y2="401"/><circle class="dot hollow" cx="506.2" cy="401" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, sum v1:v3 by id6: 0.32 s (0.31 s to 0.32 s)</title><line class="range" x1="507.5" x2="511.4" y1="412" y2="412"/><circle class="dot hollow" cx="511.3" cy="412" r="4"/></g>
+<g class="c1"><title>Blobsmash, median v3 sd v3 by id4 id5: 0.60 s (0.58 s to 0.61 s)</title><line class="range" x1="561.7" x2="565.4" y1="436" y2="436"/><circle class="dot" cx="564.4" cy="436" r="4"/></g>
+<text class="strong" x="574.4" y="440">0.60 s</text>
+<g class="c2"><title>pandas, median v3 sd v3 by id4 id5: 0.62 s (0.61 s to 0.65 s)</title><line class="range" x1="566.0" x2="571.4" y1="447" y2="447"/><circle class="dot" cx="567.5" cy="447" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, median v3 sd v3 by id4 id5: 0.30 s (0.25 s to 0.32 s)</title><line class="range" x1="491.1" x2="510.4" y1="458" y2="458"/><circle class="dot" cx="504.5" cy="458" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, median v3 sd v3 by id4 id5: 1.05 s (0.82 s to 1.14 s)</title><line class="range" x1="590.8" x2="618.9" y1="469" y2="469"/><circle class="dot hollow" cx="612.3" cy="469" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, median v3 sd v3 by id4 id5: 0.68 s (0.55 s to 0.85 s)</title><line class="range" x1="557.5" x2="593.9" y1="480" y2="480"/><circle class="dot hollow" cx="575.1" cy="480" r="4"/></g>
+<g class="c1"><title>Blobsmash, max v1 - min v2 by id3: 0.58 s (0.58 s to 0.59 s)</title><line class="range" x1="560.9" x2="563.7" y1="504" y2="504"/><circle class="dot" cx="560.9" cy="504" r="4"/></g>
+<text class="strong" x="572.7" y="508">0.58 s</text>
+<g class="c2"><title>pandas, max v1 - min v2 by id3: 0.65 s (0.47 s to 0.82 s)</title><line class="range" x1="543.3" x2="591.1" y1="515" y2="515"/><circle class="dot" cx="570.9" cy="515" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, max v1 - min v2 by id3: 0.26 s (0.26 s to 0.37 s)</title><line class="range" x1="494.5" x2="522.5" y1="526" y2="526"/><circle class="dot" cx="494.7" cy="526" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, max v1 - min v2 by id3: 1.12 s (0.65 s to 2.57 s)</title><line class="range" x1="571.5" x2="688.3" y1="537" y2="537"/><circle class="dot hollow" cx="617.6" cy="537" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, max v1 - min v2 by id3: 0.56 s (0.39 s to 0.70 s)</title><line class="range" x1="528.9" x2="577.6" y1="548" y2="548"/><circle class="dot hollow" cx="558.4" cy="548" r="4"/></g>
+<g class="c1"><title>Blobsmash, largest two v3 by id6: 0.56 s (0.52 s to 0.76 s)</title><line class="range" x1="552.7" x2="585.1" y1="572" y2="572"/><circle class="dot" cx="558.0" cy="572" r="4"/></g>
+<text class="strong" x="594.1" y="576">0.56 s</text>
+<g class="c2"><title>pandas, largest two v3 by id6: 2.78 s (2.41 s to 3.11 s)</title><line class="range" x1="682.8" x2="704.6" y1="583" y2="583"/><circle class="dot" cx="695.0" cy="583" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, largest two v3 by id6: 0.49 s (0.47 s to 0.62 s)</title><line class="range" x1="544.2" x2="566.7" y1="594" y2="594"/><circle class="dot" cx="547.1" cy="594" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, largest two v3 by id6: 0.87 s (0.63 s to 0.88 s)</title><line class="range" x1="568.1" x2="597.2" y1="605" y2="605"/><circle class="dot hollow" cx="596.2" cy="605" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, largest two v3 by id6: 0.45 s (0.31 s to 0.54 s)</title><line class="range" x1="508.7" x2="555.2" y1="616" y2="616"/><circle class="dot hollow" cx="539.3" cy="616" r="4"/></g>
+<g class="c1"><title>Blobsmash, regression v1 v2 by id2 id4: 0.43 s (0.41 s to 0.48 s)</title><line class="range" x1="531.5" x2="546.0" y1="640" y2="640"/><circle class="dot" cx="535.9" cy="640" r="4"/></g>
+<text class="strong" x="555.0" y="644">0.43 s</text>
+<g class="c2"><title>pandas, regression v1 v2 by id2 id4: 2.55 s (2.41 s to 3.38 s)</title><line class="range" x1="683.0" x2="711.7" y1="651" y2="651"/><circle class="dot" cx="687.6" cy="651" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, regression v1 v2 by id2 id4: 0.094 s (0.090 s to 0.10 s)</title><line class="range" x1="402.9" x2="414.3" y1="662" y2="662"/><circle class="dot" cx="407.0" cy="662" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, regression v1 v2 by id2 id4: 0.22 s (0.20 s to 0.31 s)</title><line class="range" x1="470.8" x2="509.4" y1="673" y2="673"/><circle class="dot hollow" cx="477.7" cy="673" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, regression v1 v2 by id2 id4: 0.37 s (0.34 s to 0.39 s)</title><line class="range" x1="516.2" x2="528.4" y1="684" y2="684"/><circle class="dot hollow" cx="524.0" cy="684" r="4"/></g>
+<g class="c1"><title>Blobsmash, sum v3 count by id1:id6: 3.48 s (3.48 s to 3.57 s)</title><line class="range" x1="714.1" x2="716.3" y1="708" y2="708"/><circle class="dot" cx="714.2" cy="708" r="4"/></g>
+<text class="strong" x="725.3" y="712">3.48 s</text>
+<g class="c2"><title>pandas, sum v3 count by id1:id6: 5.23 s (4.19 s to 5.79 s)</title><line class="range" x1="730.0" x2="757.5" y1="719" y2="719"/><circle class="dot" cx="748.9" cy="719" r="4"/></g>
+<g class="c3"><title>Polars, 4 threads, sum v3 count by id1:id6: 0.70 s (0.67 s to 0.81 s)</title><line class="range" x1="574.3" x2="589.8" y1="730" y2="730"/><circle class="dot" cx="578.1" cy="730" r="4"/></g>
+<g class="c3"><title>Polars, 1 thread, sum v3 count by id1:id6: 3.07 s (1.98 s to 3.75 s)</title><line class="range" x1="666.0" x2="720.4" y1="741" y2="741"/><circle class="dot hollow" cx="703.4" cy="741" r="4"/></g>
+<g class="c0"><title>DuckDB, 1 thread, sum v3 count by id1:id6: 4.13 s (3.50 s to 4.66 s)</title><line class="range" x1="714.7" x2="739.0" y1="752" y2="752"/><circle class="dot hollow" cx="728.7" cy="752" r="4"/></g>
+</svg>
