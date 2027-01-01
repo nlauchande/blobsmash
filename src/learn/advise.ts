@@ -5,7 +5,7 @@
  */
 import { plural } from '../format';
 import { LEAST_ROWS, MOST_CLASSES, type Task } from './limits';
-import type { Report } from './metrics';
+import type { Report, Score } from './metrics';
 import { isTime, isUsable, type ColumnStats, type Reading } from './sql';
 import type { Trained } from './train';
 
@@ -163,7 +163,7 @@ export function isBetter(report: Report): boolean {
 }
 
 /** The result in one or two sentences, always next to the simple guess. */
-export function verdict(report: Report, target: string, format: (value: number) => string): { headline: string; compared: string } {
+export function verdict(report: Score, target: string, format: (value: number) => string): { headline: string; compared: string } {
   if (report.task === 'classification') {
     return {
       headline: `Right ${percent(report.accuracy)} of the time`,

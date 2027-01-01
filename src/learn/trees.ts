@@ -26,7 +26,7 @@ export interface TreeOptions {
   seed: number;
 }
 
-interface Tree {
+export interface Tree {
   /** Feature index per node, or -1 for a leaf. */
   feature: Int16Array;
   /** Numbers go left when their bin is at most this. */

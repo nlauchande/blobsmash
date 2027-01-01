@@ -95,6 +95,10 @@ file without code. Pick a column; it suggests predicting a category or a number,
 columns that can't help, and shows how good the guesses are on rows it kept aside, next to a
 simple guess. Then it fills in that column for a second file.
 
+A trained model can be saved as a `.blobsmash` file and opened later, without training again. It is
+plain JSON and holds no rows, but it does hold the column names, category values and number limits
+the model uses; the page lists those values before you save.
+
 The models (boosted decision trees and straight-line models) are plain TypeScript in
 [`src/learn/`](src/learn/), run in a Web Worker, and add no dependency. How they compare with
 scikit-learn is in [`changes/0011-local-ml/spec.md`](changes/0011-local-ml/spec.md).

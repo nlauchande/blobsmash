@@ -65,6 +65,9 @@ export class BinEncoder {
     return new BinEncoder(frame.columns.map(({ name, kind }) => ({ name, kind })), features);
   }
 
+  /** An encoder fitted earlier, from a saved model. */
+  static of = (specs: ColumnSpec[], features: BinnedFeature[]) => new BinEncoder(specs, features);
+
   /** How many bins a feature has, counting the one for blanks. */
   static size(feature: BinnedFeature): number {
     return (feature.categorical ? feature.known.size : feature.cuts.length + 1) + 1;
@@ -158,6 +161,9 @@ export class LinearEncoder {
     readonly features: LinearFeature[],
     readonly width: number,
   ) {}
+
+  /** An encoder fitted earlier, from a saved model. */
+  static of = (features: LinearFeature[], width: number) => new LinearEncoder(features, width);
 
   static fit(frame: Frame): LinearEncoder {
     const features: LinearFeature[] = [];

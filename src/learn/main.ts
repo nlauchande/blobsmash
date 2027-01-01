@@ -25,14 +25,15 @@ import {
   type Answers,
   type Notice,
 } from './advise';
-import type { ColumnSpec } from './frame';
 import type { Task } from './limits';
 import type { ClassificationReport, RegressionReport } from './metrics';
-import type { Request, Response, TrainedMessage } from './protocol';
+import type { OpenedMessage, Request, Response, TrainedMessage } from './protocol';
+import type { Held, Input } from './saved';
 import {
   answeredSql,
   answersSql,
   fitSql,
+  KIND,
   learnTableSql,
   profileSql,
   profileTableSql,
@@ -41,7 +42,6 @@ import {
   sliceSql,
   statsFrom,
   type ColumnStats,
-  type Reading,
   type Used,
 } from './sql';
 
@@ -86,6 +86,10 @@ let stopped = true;
 /** The trained model lives in this worker; ending the worker cancels or forgets it. */
 let worker: Worker | undefined;
 let trained: { message: TrainedMessage; target: string; inputs: Used[]; file: string } | undefined;
+/** What filling in a file needs to know about the model, trained here or opened from a file. */
+let ready: { target: string; inputs: Input[]; /** The answers, for categories. */ labels?: string[] } | undefined;
+/** The model as a file, made once it is trained. */
+let modelText = '';
 let secondFile: File | undefined;
 
 function say(message: string, error = false) {
@@ -258,8 +262,11 @@ function forget() {
   worker?.terminate();
   worker = undefined;
   trained = undefined;
+  ready = undefined;
+  modelText = '';
   secondFile = undefined;
-  for (const id of ['result', 'apply', 'busy', 'filled']) $(id).hidden = true;
+  for (const id of ['result', 'keep', 'apply', 'busy', 'filled', 'opened']) $(id).hidden = true;
+  for (const id of ['file-card', 'target-card']) $(id).hidden = false;
   if (file && targetSelect.value) $('go').hidden = false;
   notes($('apply-notes'), []);
   sayApply('');
@@ -287,15 +294,13 @@ function ask(to: Worker, request: Request): Promise<Response> {
       else resolve(data);
     };
     to.onerror = (event) => reject(new Error(event.message || 'The training worker stopped'));
-    to.postMessage(request, [request.csv]);
+    to.postMessage(request, 'csv' in request ? [request.csv] : 'bytes' in request ? [request.bytes] : []);
   });
 }
 
 /** The bytes as a buffer that can be handed to a worker. */
 const handOver = (bytes: Uint8Array): ArrayBuffer =>
   (bytes.byteLength === bytes.buffer.byteLength ? bytes.buffer : bytes.slice().buffer) as ArrayBuffer;
-
-const KIND: Record<Reading, ColumnSpec['kind']> = { number: 'number', time: 'number', date: 'date', category: 'category' };
 
 async function train() {
   const target = targetSelect.value;
@@ -320,6 +325,12 @@ async function train() {
     const message = (await ask(trainer, { type: 'train', csv: handOver(csv), specs, target, task })) as TrainedMessage;
     if (mine !== generation) return;
     trained = { message, target, inputs: used.slice(1), file: name };
+    const read = used.slice(1).map(({ column, reading }) => ({ name: column.name, reading }));
+    ready = { target, inputs: read, labels: message.report.task === 'classification' ? message.labels : undefined };
+    const saved = await ask(trainer, { type: 'save', target, inputs: read, trainedOn: today(), file: name });
+    if (mine !== generation || saved.type !== 'saved') return;
+    modelText = saved.text;
+    showHeld(saved.holds);
     showResult();
   } catch (error) {
     if (mine !== generation) return;
@@ -390,6 +401,7 @@ function showResult() {
     `The same file and settings always give the same result.`;
   $('apply-hint').textContent = `It needs the same columns as ${trained!.file}. You get it back with a “predicted ${target}” column added. The answers are guesses, about as good as the test above.`;
   $('result').hidden = false;
+  $('keep').hidden = false;
   $('apply').hidden = false;
   $('go').hidden = false;
   $('headline').focus({ preventScroll: true });
@@ -483,6 +495,77 @@ function scatter({ sample, testRows }: RegressionReport, target: string): Node {
   return box;
 }
 
+// ── Keeping a model, and opening one ─────────────────────────────────────────
+
+/** Much larger than any model made here; nothing bigger is worth reading. */
+const MODEL_MAX_BYTES = 50 * 1024 * 1024;
+const MODEL_ENDING = '.blobsmash';
+
+/** The date here, as YYYY-MM-DD. */
+function today(): string {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
+function showHeld(holds: Held[]) {
+  $('model-holds').textContent =
+    `Saves a small file (${formatBytes(new Blob([modelText]).size)}) to open here next time, without training again. It holds no rows. ` +
+    `It does hold the column names, the name of your file, and the limits between number ranges, which sit close to real values.${holds.length ? ' It also holds the values below, so share it with care.' : ''}`;
+  const count = holds.reduce((n, h) => n + h.values.length, 0);
+  $('model-values').hidden = count === 0;
+  $('model-values').querySelector('summary')!.textContent = `${plural(count, 'value')} from your data, in ${plural(holds.length, 'column')}`;
+  $('model-values-list').replaceChildren(...holds.flatMap((h) => [el('dt', { textContent: h.column }), el('dd', { textContent: h.values.join(', ') })]));
+}
+
+async function openModel(chosen: File) {
+  forget();
+  const mine = generation;
+  say(`Opening ${chosen.name}…`);
+  const opener = (worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
+  try {
+    if (chosen.size > MODEL_MAX_BYTES) throw new Expected(`“${chosen.name}” is too large to be a model file.`);
+    const bytes = await chosen.arrayBuffer();
+    if (mine !== generation) return;
+    const message = (await ask(opener, { type: 'open', bytes })) as OpenedMessage;
+    if (mine !== generation) return;
+    showOpened(message);
+    say('');
+  } catch (error) {
+    if (mine !== generation) return;
+    if (!(error instanceof Expected)) console.error(error);
+    if (file) forget();
+    else startAfresh();
+    say(error instanceof Expected ? error.message : explain(error, `Couldn’t open “${chosen.name}”.`), true);
+  }
+}
+
+function showOpened({ target, inputs: learned, score, labels, trainRows, trainedOn, file: from }: OpenedMessage) {
+  ready = { target, inputs: learned, labels: score.task === 'classification' ? labels : undefined };
+  const words = verdict(score, target, readable);
+  $('opened-what').textContent = `A saved model that predicts “${target}”`;
+  $('opened-headline').textContent = words.headline;
+  $('opened-compared').textContent = words.compared;
+  const day = new Date(`${trainedOn}T00:00`).toLocaleDateString(undefined, { dateStyle: 'long' });
+  $('opened-when').textContent = `Trained on ${day} on ${plural(trainRows, 'row')} of ${from}. If things have changed since then, its guesses may be worse than this.`;
+  $('apply-hint').textContent = `It needs these columns: ${learned.map((i) => i.name).join(', ')}. You get the file back with a “predicted ${target}” column added. The answers are guesses, about as good as the test above.`;
+  for (const id of ['drop', 'file-card', 'target-card', 'inputs-card', 'go']) $(id).hidden = true;
+  for (const id of ['work', 'opened', 'apply']) $(id).hidden = false;
+  $('opened-headline').focus();
+}
+
+/** A model is told apart by its ending; anything else is data. */
+const isModel = (chosen: File) => chosen.name.toLowerCase().endsWith(MODEL_ENDING);
+
+/** Leaves an opened model for the first screen. */
+function startAfresh() {
+  file = undefined;
+  targetSelect.value = '';
+  forget();
+  $('work').hidden = true;
+  $('drop').hidden = false;
+  say('');
+}
+
 // ── Filling in another file ──────────────────────────────────────────────────
 
 function sayApply(message: string, error = false) {
@@ -491,9 +574,9 @@ function sayApply(message: string, error = false) {
 }
 
 async function fill(chosen: File, sheet?: number) {
-  if (!trained || !worker) return;
+  if (!ready || !worker) return;
   const mine = ++generation;
-  const { message, target, inputs: learned } = trained;
+  const { target, inputs: learned, labels } = ready;
   secondFile = chosen;
   $('filled').hidden = true;
   notes($('apply-notes'), []);
@@ -504,7 +587,7 @@ async function fill(chosen: File, sheet?: number) {
     const read = await second.open(chosen, sheet);
     if (mine !== generation) return;
     fillSheets($('apply-sheet-field'), $<HTMLSelectElement>('apply-sheet'), read);
-    const { found, missing } = findColumns(learned.map((u) => u.column.name), read.columns);
+    const { found, missing } = findColumns(learned.map((i) => i.name), read.columns);
     if (missing.length) {
       sayApply(missingMessage(chosen.name, missing), true);
       return;
@@ -530,7 +613,7 @@ async function fill(chosen: File, sheet?: number) {
     if (done?.type !== 'predicted' || done.rows !== read.total) throw new Error('Some rows got no guess');
     await second.rows('DROP VIEW IF EXISTS filled');
     await guesses.open(new File([done.csv], 'guesses.csv'));
-    await second.rows(resultSql('fill', 'guess', 'filled', target, message.report.task === 'classification' ? message.labels : undefined, read.columns.map((c) => c.name)));
+    await second.rows(resultSql('fill', 'guess', 'filled', target, labels, read.columns.map((c) => c.name)));
     const unseen = done.unseen;
     notes($('apply-notes'), checkFit(fits.map((f, i) => ({ ...f, unseen: unseen[i] }))).map((n: Notice) => ({ text: n.text })));
     renderTable(await second.previewOf('filled', PREVIEW_ROWS), read.columns.length);
@@ -561,8 +644,12 @@ function renderTable({ header, rows }: Rows, own: number) {
 // ── Downloads ────────────────────────────────────────────────────────────────
 
 function save(bytes: Uint8Array | ArrayBuffer, extension: string, type: string) {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
-  el('a', { href: url, download: toFilename($<HTMLInputElement>('filename').value, extension) }).click();
+  download(bytes as BlobPart, toFilename($<HTMLInputElement>('filename').value, extension), type);
+}
+
+function download(bytes: BlobPart, name: string, type: string) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  el('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
@@ -610,7 +697,10 @@ function wirePicker(button: string, picker: string, then: (chosen: File) => void
   };
 }
 wirePicker('choose', 'picker', (chosen) => void open(chosen));
+wirePicker('open-model', 'model-picker', (chosen) => void openModel(chosen));
 wirePicker('apply-choose', 'apply-picker', (chosen) => void fill(chosen));
+$('learn-instead').onclick = startAfresh;
+$('save-model').onclick = () => trained && download(modelText, toFilename(`${trained.target}-model`, MODEL_ENDING.slice(1)), 'application/json');
 $('another').onclick = () => $<HTMLInputElement>('picker').click();
 $<HTMLSelectElement>('sheet').onchange = (e) => file && void open(file, Number((e.target as HTMLSelectElement).value));
 $<HTMLSelectElement>('apply-sheet').onchange = (e) => secondFile && void fill(secondFile, Number((e.target as HTMLSelectElement).value));
@@ -664,7 +754,8 @@ window.addEventListener('drop', (e) => {
     return;
   }
   // Once there is a model, a file dropped on its card is the one to fill in.
-  if (trained && (e.target as HTMLElement | null)?.closest('#apply')) void fill(files[0]!);
+  if (isModel(files[0]!)) void openModel(files[0]!);
+  else if (ready && (e.target as HTMLElement | null)?.closest('#apply')) void fill(files[0]!);
   else void open(files[0]!);
 });
 
